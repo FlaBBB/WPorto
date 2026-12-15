@@ -1,14 +1,13 @@
 ---
 /**
- * The writeup itself: one investigation in five chapters.
+ * The writeup: a cover story.
  *
- * The article keeps what the site can hold honestly — the event, the result, and
- * each challenge's approach — and links the full post per challenge for the
- * screenshots, tool output and listings. The chapter rail on the left is the
- * article's own contents; it follows the reading position and holds still while
- * the chapters move.
+ * The event's own image fills the cover behind the title, the facts print on a
+ * cobalt band, and the article below is set as one measured column with the
+ * chapters hanging in the margin. The full posts stay on Medium.
  */
-import Doc from "../../layouts/Doc.astro";
+import Night from "../../layouts/Night.astro";
+import Glyph from "../../components/art/Glyph.astro";
 import { WRITING, padIndex, writingProfile } from "../../lib/writing";
 
 export function getStaticPaths() {
@@ -20,138 +19,250 @@ export function getStaticPaths() {
 
 const { writeup } = Astro.props;
 const writeupPath = `/writing/${writeup.slug}/`;
+
+const GLYPHS: Record<string, string> = {
+  serial: "serial",
+  "ida-ghidra-me": "chunks",
+  nyann: "vm",
+  "average-flag-checker": "assembly",
+  wannaflag: "seh",
+};
 ---
 
-<Doc
+<Night
   title={`${writeup.title} — Fikri Muhammad Abdillah`}
   metaDescription={writeup.deck}
   path={writeupPath}
   ogType="article"
 >
   <article aria-labelledby="article-heading">
-    <header class="d-wrap d-article-hero" data-label="Writeup">
-      <nav class="d-crumb" aria-label="Breadcrumb">
-        <a href="/writing/">Writing</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{writeup.event}</span>
-      </nav>
+    <section class="spread article-cover cover-page">
+      <div class="spread-art article-cover-art" data-in>
+        <img
+          src={writeup.cover.src}
+          alt={writeup.cover.alt}
+          width="1324"
+          height="660"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+      <p class="vlabel vlabel--left">{writeup.kind} — {writeup.dateLabel}</p>
+      <span class="folio folio--top" aria-hidden="true">05</span>
 
-      <h1 id="article-heading" class="d-article-title" data-in>{writeup.title}</h1>
-
-      <div class="d-grid" style="margin-top: clamp(1.4rem, 3vh, 2.2rem)">
-        <p class="d-article-deck" data-in>
-          {writeup.deck}
-        </p>
-        <p class="d-meta d-article-kicker" data-in>
-          {writeup.kind} · {writeup.dateLabel}
-        </p>
+      <div class="cover-aside" data-in>
+        <nav class="n-crumb" aria-label="Breadcrumb">
+          <a href="/writing/">Writing</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{writeup.event}</span>
+        </nav>
       </div>
 
-      <dl class="d-article-facts" data-in>
-        <div>
-          <dt>Event</dt>
-          <dd>{writeup.event}</dd>
-        </div>
-        <div>
-          <dt>Result</dt>
-          <dd>{writeup.result}</dd>
-        </div>
-        <div>
-          <dt>Contribution</dt>
-          <dd>{writeup.contribution}</dd>
-        </div>
-      </dl>
-    </header>
+      <div class="spread-body">
+        <h1 id="article-heading" class="cover-title" data-in>
+          {writeup.title}
+        </h1>
+        <p class="cover-lede" data-in>{writeup.deck}</p>
+      </div>
 
-    <figure class="d-wrap d-cover">
-      <img
-        src={writeup.cover.src}
-        alt={writeup.cover.alt}
-        width="1324"
-        height="660"
-        loading="eager"
-        decoding="async"
-      />
-    </figure>
+      <div class="spread-band spread-band--cobalt">
+        <ul>
+          <li>{writeup.event}</li>
+          <li>{writeup.result}</li>
+          <li>{writeup.contribution}</li>
+        </ul>
+        <a href="#serial">Chapters ↓</a>
+      </div>
+    </section>
 
-    <div class="d-wrap d-article-body">
-      <nav class="d-chapter-nav" aria-label="Chapters">
-        <p class="d-chapter-nav-title">Chapters</p>
-        {writeup.challenges.map((challenge, index) => (
-          <a href={`#${challenge.slug}`} data-chapter-link={challenge.slug}>
-            <span class="d-chapter-nav-num" aria-hidden="true">{padIndex(index)}</span>
-            <span>{challenge.label}</span>
-          </a>
-        ))}
-      </nav>
+    <section class="n-band" aria-label="The article">
+      <div class="n-wrap article-grid">
+        <p class="article-intro" data-in>
+          TCP1P International 2024 ran for two days in October, and I played it with
+          team Serikat Newbie Indonesia. We finished 10th overall and 4th among
+          Indonesian teams; my part was five reverse-engineering challenges. They are
+          collected here in the order the writeup presents them — cheapest first —
+          because that order is also the story: each one asks for a different kind of
+          attention, and the last one asks for all of them at once.
+        </p>
 
-      <p class="d-article-intro" data-in>
-        TCP1P International 2024 ran for two days in October, and I played it with
-        team Serikat Newbie Indonesia. We finished 10th overall and 4th among
-        Indonesian teams; my part was five reverse-engineering challenges. They are
-        collected here in the order the writeup presents them — cheapest first —
-        because that order is also the story: each one asks for a different kind of
-        attention, and the last one asks for all of them at once.
-      </p>
-
-      <div class="d-chapters">
-        {writeup.challenges.map((challenge, index) => (
-          <section
-            class="d-chapter"
-            id={challenge.slug}
-            data-chapter-id={challenge.slug}
-            data-label={challenge.name}
-            aria-labelledby={`${challenge.slug}-title`}
-          >
-            <div class="d-chapter-head">
-              <span class="d-record-num" aria-hidden="true">{padIndex(index)}</span>
-              <h2 id={`${challenge.slug}-title`} class="d-chapter-name">
-                {challenge.name}
-              </h2>
-              <span class="d-chapter-points">{challenge.points}</span>
-            </div>
-            <p class="d-chapter-deck">{challenge.deck}</p>
-            <p class="d-chapter-approach">{challenge.approach}</p>
-            <a class="d-link" href={challenge.href}>
-              Full writeup for {challenge.name}
-              <span class="d-arrow" aria-hidden="true">↗</span>
+        <nav class="n-chapter-nav" aria-label="Chapters">
+          <p class="n-chapter-nav-title">Chapters</p>
+          {writeup.challenges.map((challenge, index) => (
+            <a href={`#${challenge.slug}`} data-chapter-link={challenge.slug}>
+              <span class="n-chapter-nav-num" aria-hidden="true">{padIndex(index)}</span>
+              <span>{challenge.label}</span>
             </a>
-          </section>
-        ))}
+          ))}
+        </nav>
 
-        <div class="d-article-close">
-          <h2 class="d-h2" data-in>What the set has in common</h2>
-          <p data-in>
-            None of these are broken by a single trick. Each one is broken by noticing
-            that a tool is telling you a smaller story than the binary is: a decompiler
-            that stops at the first return, a virtual machine standing between you and
-            the code, an exception handler that only runs when the program is already
-            failing. The work is to find the layer the tool leaves out, then read it on
-            its own terms.
-          </p>
-          <p data-in>
-            The full posts keep the screenshots and the solver listings, which is why
-            each challenge links out to Medium rather than being reproduced here.
-          </p>
+        <div class="n-chapters">
+          {writeup.challenges.map((challenge, index) => (
+            <section
+              class="n-chapter"
+              id={challenge.slug}
+              data-chapter-id={challenge.slug}
+              aria-labelledby={`${challenge.slug}-title`}
+            >
+              <div class="n-chapter-head">
+                <span class="n-record-num" aria-hidden="true">{padIndex(index)}</span>
+                <span class="n-chapter-glyph" aria-hidden="true">
+                  <Glyph name={GLYPHS[challenge.slug] ?? "serial"} size={26} />
+                </span>
+                <h2 id={`${challenge.slug}-title`} class="n-chapter-name">{challenge.name}</h2>
+                <span class="n-chapter-points">{challenge.points}</span>
+              </div>
+              <p class="n-chapter-deck">{challenge.deck}</p>
+              <p class="n-chapter-approach">{challenge.approach}</p>
+              <a class="n-link" href={challenge.href}>
+                Full writeup for {challenge.name}
+                <span class="n-arrow" aria-hidden="true">↗</span>
+              </a>
+            </section>
+          ))}
+
+          <div class="n-article-close">
+            <p class="n-eyebrow" data-in><i></i>Afterword</p>
+            <h2 class="pull-quote" data-in>
+              “Find the layer<br />the tool leaves out.”
+            </h2>
+            <p data-in>
+              None of these are broken by a single trick. Each one is broken by noticing
+              that a tool is telling you a smaller story than the binary is: a decompiler
+              that stops at the first return, a virtual machine standing between you and
+              the code, an exception handler that only runs when the program is already
+              failing.
+            </p>
+            <p data-in>
+              The full posts keep the screenshots and the solver listings, which is why
+              each challenge links out to Medium rather than being reproduced here.
+            </p>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <footer class="d-wrap d-article-footer">
-      <p class="d-meta">
-        Originally published on Medium, {writeup.dateLabel}
-      </p>
-      <div class="d-article-footer-links">
-        <a class="d-link" href={writeup.href}>
-          Read the original post <span class="d-arrow" aria-hidden="true">↗</span>
+    <footer class="n-wrap n-article-footer">
+      <p class="n-mono">Originally published on Medium, {writeup.dateLabel}</p>
+      <div class="n-article-footer-links">
+        <a class="n-link" href={writeup.href}>
+          Read the original post <span class="n-arrow" aria-hidden="true">↗</span>
         </a>
-        <a class="d-link" href={writingProfile}>
-          More writing on Medium <span class="d-arrow" aria-hidden="true">↗</span>
+        <a class="n-link" href={writingProfile}>
+          More writing on Medium <span class="n-arrow" aria-hidden="true">↗</span>
         </a>
-        <a class="d-link" href="/writing/">
-          All writing <span class="d-arrow" aria-hidden="true">↗</span>
+        <a class="n-link" href="/writing/">
+          All writing <span class="n-arrow" aria-hidden="true">↗</span>
         </a>
       </div>
     </footer>
   </article>
-</Doc>
+</Night>
+
+<style>
+  .article-cover-art {
+    left: 42%;
+    right: 0;
+    top: 0;
+    bottom: 0;
+  }
+
+  .article-cover-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+
+  .cover-aside {
+    position: absolute;
+    left: var(--pad);
+    z-index: 3;
+    top: calc(var(--bar) + clamp(1.6rem, 5vh, 3.4rem));
+  }
+
+  .article-cover .spread-body {
+    max-width: 34rem;
+  }
+
+  .article-cover .cover-title {
+    font-size: clamp(2.3rem, 4.6vw, 4.6rem);
+    max-width: 12ch;
+  }
+
+  .folio--top {
+    top: calc(var(--bar) + 1rem);
+    bottom: auto;
+    right: -0.04em;
+  }
+
+  .article-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+
+  .article-intro {
+    grid-column: 2 / span 6;
+    font-family: var(--font-serif);
+    font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  .article-intro::first-letter {
+    float: left;
+    padding-right: 0.55rem;
+    font-family: var(--font-serif);
+    font-size: 5.4rem;
+    line-height: 0.76;
+    color: var(--wine);
+  }
+
+  .n-chapter-nav {
+    grid-column: 10 / -1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: calc(var(--bar) + 1.6rem);
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding-top: 0.4rem;
+  }
+
+  .n-chapters {
+    grid-column: 2 / span 7;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    margin-top: clamp(2rem, 5vh, 3rem);
+  }
+
+  .pull-quote {
+    max-width: 16ch;
+    margin: 1.4rem 0 1.6rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(2rem, 3.6vw, 3.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: var(--wine);
+  }
+
+  @media (max-width: 1000px) {
+    .article-intro,
+    .n-chapters {
+      grid-column: 1 / -1;
+    }
+
+    .n-chapter-nav {
+      display: none;
+    }
+
+    .cover-aside {
+      position: static;
+      margin-bottom: 1rem;
+    }
+  }
+</style>

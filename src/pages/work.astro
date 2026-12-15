@@ -1,125 +1,192 @@
 ---
 /**
- * Work: the three public repositories.
+ * Work: a cover, a reel, a colophon.
  *
- * The index at the top is the page's one pointer-filled moment: hovering a name
- * brings that project's plate up beside the pointer. Each project then gets a
- * full plate of its own — copy on the left, the source-derived visual on the
- * right — so the page reads as three studies rather than a list of links.
+ * The cover lets the first plate take the right half and the index sit in a
+ * cobalt band at the foot. The three projects are then a horizontal reel: the
+ * page scrolls sideways through them while the rest of the site scrolls down.
+ * On a phone the reel becomes a stack.
  */
-import Doc from "../layouts/Doc.astro";
+import Night from "../layouts/Night.astro";
+import Bloom from "../components/art/Bloom.astro";
+import ProjectPlate from "../components/art/ProjectPlate.astro";
+import Marginalia from "../components/art/Marginalia.astro";
+import PlateSlot from "../components/art/PlateSlot.astro";
+import Shards from "../components/art/Shards.astro";
+import Decoration from "../components/art/Decoration.astro";
+import { ART } from "../lib/art";
 import { ownerName, projects } from "../lib/portfolio";
 ---
 
-<Doc
+<Night
   title={`Work — ${ownerName}`}
   metaDescription="Public repositories: realtime and web applications, and agentic workflow tooling."
   path="/work/"
 >
-  <section class="d-hero" data-label="Index" aria-labelledby="work-title">
-    <div class="d-wrap d-hero-top">
-      <div class="d-hero-title">
-        <p class="d-eyebrow" data-in>Work — 02</p>
-        <h1 id="work-title" class="d-display">
-          <span class="d-line"><span data-line>Three</span></span>{" "}
-          <span class="d-line"><span data-line>repositories,</span></span>{" "}
-          <span class="d-line"><span data-line>open to read.</span></span>
-        </h1>
-      </div>
+  <section class="spread cover-page work-cover" aria-labelledby="work-title">
+    <div class="spread-art spread-art--bleed-right work-cover-art" data-in>
+      <PlateSlot src={ART.wordychain} alt="WordyChain: five layered planes, one per package">
+        <ProjectPlate project={projects[0]} />
+      </PlateSlot>
+    </div>
+    <Decoration class="work-shards" src={ART.decorShards}>
+      <Shards />
+    </Decoration>
+    <p class="vlabel vlabel--left">Work — 02 <i></i> Selected source</p>
+    <span class="folio folio--top" aria-hidden="true">02</span>
+    <div class="work-note"><Marginalia text="five packages, one surface" arrow="down" /></div>
 
-      <div class="d-hero-aside">
-        <p class="d-lede" data-in data-delay="0.15">
-          Realtime and web applications, and the tooling that keeps an agentic
-          workflow honest. Each entry says what the project is and links the
-          source.
-        </p>
-      </div>
+    <div class="cover-aside" data-in data-delay="0.2">
+      <p class="cover-lede">
+        Realtime and web applications, and the tooling that keeps an agentic
+        workflow honest. Each plate diagrams what the source argues; every one
+        links the repository it describes.
+      </p>
     </div>
 
-    <div class="d-wrap">
-      <nav class="d-work-index" data-work-index aria-label="Projects on this page">
+    <div class="spread-body">
+      <div class="cover-meta" data-in>
+        <span>Three repositories</span>
+        <span aria-hidden="true">·</span>
+        <span>Public source</span>
+        <span aria-hidden="true">·</span>
+        <span>2024 — 2026</span>
+      </div>
+      <h1 id="work-title" class="cover-title cover-title--wide">
+        <span class="n-line"><span data-line>Three</span></span>{" "}
+        <span class="n-line"><span data-line>repositories,</span></span>{" "}
+        <span class="n-line"><span data-line class="n-spot">open to read.</span></span>
+      </h1>
+    </div>
+
+    <div class="spread-band spread-band--cobalt">
+      <ul>
         {projects.map((project) => (
-          <a class="d-work-row" href={`#${project.id}`} data-preview={project.id}>
-            <span class="d-work-row-num" aria-hidden="true">{project.index}</span>
-            <span class="d-work-row-name">{project.name}</span>
-            <span class="d-work-row-kind">{project.kind}</span>
-          </a>
+          <li><a href={`#${project.id}`}>{project.index} — {project.name}</a></li>
         ))}
-        <div class="d-work-preview" data-work-preview data-shown="false" aria-hidden="true">
-          {projects.map((project) => (
-            <img
-              src={project.image}
-              alt=""
-              width="1600"
-              height="1067"
-              loading="lazy"
-              decoding="async"
-              data-preview={project.id}
-            />
-          ))}
-        </div>
-      </nav>
+      </ul>
+      <a href="#reel">Scroll the reel ↓</a>
+    </div>
+  </section>
 
-      <div class="d-hero-foot" style="margin-top: 1.4rem">
-        <span class="d-meta" data-in>Every repository links its own source</span>
-        <span class="d-scroll" data-in>Read on <i></i></span>
+  <section class="reel" id="reel" data-reel aria-label="The three repositories">
+    <div class="reel-sticky">
+      <div class="reel-track" data-reel-track>
+        {projects.map((project) => (
+          <article class="reel-item" id={project.id}>
+            <div class="reel-plate">
+              <PlateSlot src={ART[project.id]} alt={`${project.name}: ${project.deck}`}>
+                <ProjectPlate project={project} />
+              </PlateSlot>
+            </div>
+            <div class="reel-copy">
+              <p class="reel-index">{project.index} — {project.kind}</p>
+              <h2 class="reel-name">{project.name}</h2>
+              <p class="reel-note">{project.narrative}</p>
+              <ul class="n-chips" aria-label={project.structureLabel}>
+                {project.structure.map((item) => <li class="n-tag">{item}</li>)}
+              </ul>
+              <a class="n-link" href={project.href}>
+                Source: {project.name} <span class="n-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   </section>
 
-  <section class="d-sec d-sec--tight" data-label="Projects" aria-label="The repositories">
-    <div class="d-wrap">
-      {projects.map((project) => (
-        <article class="d-project" id={project.id}>
-          <div class="d-project-copy">
-            <p class="d-project-index" data-in>{project.index} — {project.kind}</p>
-            <h2 class="d-project-name" data-in>{project.name}</h2>
-            <p class="d-project-note" data-in>{project.narrative}</p>
-            <ul class="d-chips" data-in aria-label={project.structureLabel}>
-              {project.structure.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-            <a class="d-link" data-in href={project.href}>
-              Source: {project.name} <span class="d-arrow" aria-hidden="true">↗</span>
-            </a>
-          </div>
-
-          <figure class="d-project-media" data-index={project.index}>
-            <img
-              src={project.image}
-              alt={`Source-derived visual for ${project.name}: ${project.deck}`}
-              width="1600"
-              height="1067"
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-        </article>
-      ))}
+  <section class="spread spread--ink" aria-labelledby="work-close">
+    <Bloom variant="band" />
+    <div class="spread-body">
+      <p class="n-eyebrow" data-in><i></i>After the plates</p>
+      <h2 id="work-close" class="cover-title" data-in>
+        The source<br />is <span class="n-spot">the argument.</span>
+      </h2>
+      <p class="cover-lede" data-in style="max-width: 34ch">
+        Nothing here asks to be taken on trust. Each plate links the repository it
+        describes, and the repository is the part that can be read, run and checked.
+      </p>
+      <a class="n-link" data-in href="https://github.com/FlaBBB">
+        github.com/FlaBBB <span class="n-arrow" aria-hidden="true">↗</span>
+      </a>
     </div>
+    <span class="folio" aria-hidden="true">03</span>
   </section>
+</Night>
 
-  <section class="d-band d-sec" data-label="Source" aria-labelledby="work-close">
-    <div class="d-wrap">
-      <div class="d-grid">
-        <div class="d-band-copy">
-          <p class="d-eyebrow" data-in>After the plates</p>
-          <h2 id="work-close" class="d-h2" data-in style="margin-top: 1.2rem">
-            The source is the argument.
-          </h2>
-        </div>
-        <div class="d-band-side">
-          <p class="d-prose" data-in style="color: var(--d-deep-muted)">
-            Nothing on this page asks to be taken on trust. Each project links to the
-            repository it describes, and the repository is the part that can be read,
-            run and checked.
-          </p>
-          <a class="d-link" data-in href="https://github.com/FlaBBB" style="color: var(--d-accent-soft)">
-            github.com/FlaBBB <span class="d-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-</Doc>
+<style>
+  .work-shards {
+    z-index: 1;
+    left: -3.5rem;
+    top: 8%;
+    width: clamp(11rem, 16vw, 16rem);
+  }
+
+  .work-note {
+    position: absolute;
+    z-index: 4;
+    right: 6%;
+    top: 12%;
+  }
+
+  .work-cover-art {
+    left: 38%;
+    right: 4%;
+    bottom: 12%;
+    top: 10%;
+  }
+
+  .work-cover-art .plate {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+  }
+
+  .cover-aside {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--bar) + clamp(1.6rem, 5vh, 3.4rem));
+    right: var(--pad);
+    width: min(24rem, 30vw);
+  }
+
+  .folio--top {
+    top: calc(var(--bar) + 1rem);
+    bottom: auto;
+    right: -0.04em;
+  }
+
+  .spread--ink .folio {
+    -webkit-text-stroke-color: rgba(243, 236, 222, 0.28);
+  }
+
+  @media (max-width: 900px) {
+    .cover-aside {
+      position: static;
+      width: auto;
+      margin-bottom: 1.2rem;
+    }
+
+    .work-shards {
+    z-index: 1;
+    left: -3.5rem;
+    top: 8%;
+    width: clamp(11rem, 16vw, 16rem);
+  }
+
+  .work-note {
+    position: absolute;
+    z-index: 4;
+    right: 6%;
+    top: 12%;
+  }
+
+  .work-cover-art {
+      left: 0;
+      right: 0;
+      top: 18%;
+      bottom: 12%;
+    }
+  }
+</style>

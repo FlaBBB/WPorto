@@ -57,3 +57,44 @@
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
+
+/*
+  Bodoni Moda: the editorial display face. High-contrast didone, drawn for
+  fashion and books; it carries the page titles while Schibsted keeps the
+  interface and IBM Plex Mono keeps the labels. Self-hosted from the same
+  open-licensed family as the others, with its OFL text beside the file.
+*/
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/bodoni-moda-var.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/bodoni-moda-italic-var.woff2") format("woff2");
+}
+
+:root {
+  --font-serif: "Bodoni Moda", "Iowan Old Style", Georgia, serif;
+}
+
+/*
+  Caveat: the marginal hand. Annotations, arrows and the small asides are
+  written, not set — the one place where the page is allowed a human hand.
+*/
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/caveat-var.woff2") format("woff2");
+}
+
+:root {
+  --font-hand: "Caveat", "Segoe Script", cursive;
+}

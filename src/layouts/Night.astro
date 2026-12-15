@@ -1,0 +1,127 @@
+---
+/**
+ * The night shell: a thin bar, the page, a quiet footer.
+ *
+ * The opening has its own layout and its own sky; these pages continue that sky.
+ * The bar names the four rooms and never covers more than a line; the artwork
+ * is the page's, not the chrome's.
+ */
+import { FLAB_FILL_RULE, FLAB_PATH, FLAB_VIEWBOX } from "../lib/flabMark";
+import { description, email, githubProfile, linkedInProfile, ownerName } from "../lib/portfolio";
+import "../styles/fonts.css";
+import "../styles/night.css";
+
+const {
+  title,
+  metaDescription = description,
+  path,
+  ogType = "website",
+} = Astro.props as {
+  title: string;
+  metaDescription?: string;
+  path: string;
+  ogType?: "website" | "article";
+};
+
+const ROUTES = [
+  { href: "/about/", label: "About", num: "01" },
+  { href: "/work/", label: "Work", num: "02" },
+  { href: "/challenges/", label: "Challenges", num: "03" },
+  { href: "/writing/", label: "Writing", num: "04" },
+];
+
+const isCurrent = (href: string) =>
+  href === "/writing/" ? path.startsWith("/writing/") : path === href;
+
+const url = `https://flab.my.id${path}`;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en" class="night">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={metaDescription} />
+    <meta name="theme-color" content="#05040b" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={url} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={metaDescription} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={url} />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/schibsted-grotesk-var.woff2"
+      crossorigin
+    />
+  </head>
+  <body class="night-body">
+    <a class="n-skip" href="#main">Skip to content</a>
+    <div class="n-progress" aria-hidden="true"><span data-night-progress></span></div>
+    <div class="n-grain" aria-hidden="true"></div>
+
+    <header class="n-top">
+      <a class="n-brand" href="/" aria-label={`${ownerName} — opening`}>
+        <svg class="n-brand-mark" viewBox={`0 0 ${FLAB_VIEWBOX.width} ${FLAB_VIEWBOX.height}`} aria-hidden="true">
+          <path d={FLAB_PATH} fill="currentColor" fill-rule={FLAB_FILL_RULE} />
+        </svg>
+        <span class="n-brand-name">{ownerName}</span>
+      </a>
+
+      <nav class="n-nav" aria-label="Site">
+        <ul>
+          {ROUTES.map((route) => (
+            <li>
+              <a href={route.href} aria-current={isCurrent(route.href) ? "page" : undefined}>
+                <span class="n-nav-num" aria-hidden="true">{route.num}</span>
+                <span>{route.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <p class="n-bar-meta">flab.my.id</p>
+    </header>
+
+    <main id="main" class="n-main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="n-footer">
+      <div class="n-wrap">
+        <div class="n-footer-top">
+          <a class="n-footer-brand" href="/" aria-label={`${ownerName} — opening`}>
+            <svg viewBox={`0 0 ${FLAB_VIEWBOX.width} ${FLAB_VIEWBOX.height}`} aria-hidden="true">
+              <path d={FLAB_PATH} fill="currentColor" fill-rule={FLAB_FILL_RULE} />
+            </svg>
+          </a>
+          <p class="n-mono">Public work, public sources</p>
+          <ul class="n-footer-links">
+            <li><a href={githubProfile}>GitHub ↗</a></li>
+            <li><a href={linkedInProfile}>LinkedIn ↗</a></li>
+            <li><a href={`mailto:${email}`}>Email ↗</a></li>
+          </ul>
+        </div>
+        <div class="n-footer-base">
+          <span>{ownerName}</span>
+          <span>© {year}</span>
+          <span>flab.my.id</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import { initNightMotion } from "../lib/nightMotion";
+
+      initNightMotion();
+    </script>
+  </body>
+</html>

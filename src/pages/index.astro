@@ -1,60 +1,216 @@
 ---
 /**
- * The home page: the opening, and nothing else.
+ * The cover.
  *
- * The mark is the door. It holds the viewport until the visitor clicks it, then
- * breaks into a star cloud while the surface lifts from the opening's dark to
- * the site's paper, and hands over to About. The rest of the site is behind it,
- * one page per route, so this page carries no sections of its own.
+ * Not a splash screen and not a scroll scene: the first page of the monograph.
+ * A wine sheet, the monogram printed on it, the name set as the title, and the
+ * four routes printed at the foot as the book's contents. The way in is the
+ * contents themselves.
  */
-import FlabSculpture from "../components/FlabSculpture.svelte";
-import Portfolio from "../layouts/Portfolio.astro";
+import Night from "../layouts/Night.astro";
+import Sigil from "../components/art/Sigil.astro";
+import PatternStrip from "../components/art/PatternStrip.astro";
+import Marginalia from "../components/art/Marginalia.astro";
 import { ownerName } from "../lib/portfolio";
+
+const ROUTES = [
+  { href: "/about/", num: "01", label: "About" },
+  { href: "/work/", num: "02", label: "Work" },
+  { href: "/challenges/", num: "03", label: "Challenges" },
+  { href: "/writing/", num: "04", label: "Writing" },
+];
 ---
 
-<Portfolio
-  title={`${ownerName} — flab`}
+<Night
+  title={`${ownerName} — portfolio`}
   metaDescription="Fikri Muhammad Abdillah — TypeScript across web and realtime applications, agentic workflow tooling, and Capture The Flag."
   path="/"
-  variant="opening"
 >
-  <section id="identity" aria-label="Identity">
-    <FlabSculpture client:media="(prefers-reduced-motion: no-preference)" />
+  <section class="spread cover-sheet cover-page" aria-labelledby="cover-title">
+    <div class="spread-art cover-art" data-in>
+      <Sigil tone="wine" label={`The ${ownerName} monogram`} />
+    </div>
+    <div class="cover-spine" aria-hidden="true"><PatternStrip tone="wine" /></div>
+    <div class="cover-note"><Marginalia text="the monogram, printed twice" arrow="curve" /></div>
+    <p class="vlabel vlabel--left">Portfolio — 2026 <i></i> Selected work</p>
+    <span class="folio folio--top" aria-hidden="true">00</span>
+
+    <div class="spread-body">
+      <p class="cover-meta" data-in>
+        <span>Fikri Muhammad Abdillah</span>
+        <span aria-hidden="true">·</span>
+        <span>TypeScript, web &amp; realtime</span>
+        <span aria-hidden="true">·</span>
+        <span>2024 — 2026</span>
+      </p>
+
+      <h1 id="cover-title" class="cover-title cover-name">
+        <span class="n-line"><span data-line>Fikri</span></span>
+        <span class="n-line"><span data-line>Muhammad</span></span>
+        <span class="n-line"><span data-line class="cover-name-italic">Abdillah</span></span>
+      </h1>
+
+      <a class="cover-enter" href="/about/" data-in data-delay="0.2">
+        Open the portfolio <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <p class="cover-texture" aria-hidden="true">
+      {Array.from({ length: 4 }).map(() => "Fikri Muhammad Abdillah — selected work 2024–2026 — ").join("")}
+    </p>
+
+    <nav class="spread-band cover-contents" aria-label="Contents">
+      <ul>
+        {ROUTES.map((route) => (
+          <li>
+            <a href={route.href}>
+              <span class="cover-contents-num" aria-hidden="true">{route.num}</span>
+              {route.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href="/challenges/">The citation ↗</a>
+    </nav>
   </section>
-
-  <!--
-    The door without the sculpture. The mark opens the site from script; when the
-    island cannot hydrate (JavaScript off) or is not wanted (reduced motion), this
-    plain link is the only way out of the opening, so it stands in for the mark.
-  -->
-  <a class="opening-entry" href="/about/">Open the portfolio <span aria-hidden="true">↗</span></a>
-
-  <h1 class="visually-hidden">{ownerName}</h1>
-</Portfolio>
+</Night>
 
 <style>
-  .opening-entry {
-    display: none;
+  .cover-sheet {
+    background: #511f27;
+    color: var(--paper);
+    --ink: #f3ecde;
+    --ink-soft: #e3cfc6;
+    --ink-faint: #c9a9a2;
+    --rule: rgba(243, 236, 222, 0.24);
+    --wine: #e3b7b4;
+    --gold: #d9b478;
   }
-  :global(html:not(.motion)) .opening-entry {
-    position: fixed;
-    left: 50%;
-    bottom: 2.5rem;
-    transform: translateX(-50%);
+
+  .cover-art {
+    left: 44%;
+    right: -6%;
+    top: 4%;
+    bottom: 8%;
+  }
+
+  .cover-art .sigil {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .cover-name {
+    font-size: clamp(3.4rem, 8.6vw, 8.8rem);
+    line-height: 0.88;
+  }
+
+  .cover-spine {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: clamp(2rem, 2.8vw, 3rem);
+  }
+
+  .cover-note {
+    position: absolute;
+    z-index: 4;
+    right: 26%;
+    bottom: 17%;
+  }
+
+  .cover-texture {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    top: 0;
+    overflow: hidden;
+    padding: 0.45rem var(--pad);
+    border-bottom: 1px solid rgba(243, 236, 222, 0.14);
+    color: rgba(243, 236, 222, 0.32);
+    font: 500 0.5rem/1.4 var(--font-mono);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .cover-name-italic {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .cover-enter {
     display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 0.75rem;
-    color: var(--opening-ink);
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    letter-spacing: 0.02em;
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
+    align-items: baseline;
+    gap: 0.6rem;
+    align-self: flex-start;
+    margin-top: 0.6rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--gold);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.3rem, 2vw, 1.7rem);
+    color: var(--gold);
+    transition: color 0.25s var(--night-ease), gap 0.25s var(--night-ease);
   }
-  :global(html:not(.motion)) .opening-entry:focus-visible {
-    outline: 2px solid var(--opening-accent);
-    outline-offset: 4px;
+
+  .cover-enter:hover {
+    color: var(--paper);
+    gap: 1rem;
+  }
+
+  .cover-contents {
+    background: #3d151c;
+    border-top: 1px solid rgba(243, 236, 222, 0.2);
+  }
+
+  .cover-contents ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 2.4rem;
+  }
+
+  .cover-contents a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    color: var(--paper);
+    font: 500 0.6875rem/1.5 var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: color 0.2s var(--night-ease);
+  }
+
+  .cover-contents a:hover {
+    color: var(--gold);
+  }
+
+  .cover-contents-num {
+    color: var(--gold);
+    font-size: 0.5625rem;
+  }
+
+  .cover-sheet .folio {
+    -webkit-text-stroke-color: rgba(243, 236, 222, 0.22);
+  }
+
+  @media (max-width: 900px) {
+    .cover-art {
+      left: 20%;
+      right: -20%;
+      top: 10%;
+      bottom: 20%;
+    }
+
+    .cover-name {
+      font-size: clamp(2.8rem, 14vw, 4.2rem);
+    }
+
+    .cover-contents ul {
+      gap: 0.3rem 1.2rem;
+    }
   }
 </style>

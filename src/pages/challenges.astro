@@ -1,13 +1,17 @@
 ---
 /**
- * Challenges: the twenty-two authored CTF challenges.
+ * Challenges: the set as a printed chart and a contact sheet.
  *
- * The hero states the set as numbers; the matrix below is the set itself,
- * grouped by event and filterable by category. Nothing here is a writeup — the
- * repository is the citation, so each row names the challenge and links out
- * through the one source that carries all of them.
+ * The cover is the chart itself, with the statement printed over it and the
+ * counts on a wine band at the foot. Below, the twenty-two challenges are a
+ * contact sheet — one cell per challenge, grouped by event, filtered by hand.
  */
-import Doc from "../layouts/Doc.astro";
+import Night from "../layouts/Night.astro";
+import ChallengeMap from "../components/art/ChallengeMap.astro";
+import Glyph from "../components/art/Glyph.astro";
+import Marginalia from "../components/art/Marginalia.astro";
+import PlateSlot from "../components/art/PlateSlot.astro";
+import { ART } from "../lib/art";
 import { ownerName } from "../lib/portfolio";
 
 const REPO = "https://github.com/FlaBBB/ctf-challenges";
@@ -49,7 +53,6 @@ const FAMILIES: Record<string, string> = {
   Web: "web",
   Blockchain: "blockchain",
 };
-
 const familyOf = (category: string) =>
   category.startsWith("Reverse") ? "reverse" : (FAMILIES[category] ?? "other");
 
@@ -60,13 +63,7 @@ const LEVELS: Record<Challenge["difficulty"], number> = {
   Hard: 4,
 };
 
-const EVENTS = Array.from(new Set(CHALLENGES.map((challenge) => challenge.event)));
-const byEvent = EVENTS.map((event) => ({
-  event,
-  challenges: CHALLENGES.filter((challenge) => challenge.event === event),
-}));
-
-const FIXED_ORDER = [
+const ORDER = [
   "SNI CTF 2024",
   "Seleksi Internal LKS 2024",
   "Cyber Sentrix 2024",
@@ -77,14 +74,14 @@ const FIXED_ORDER = [
   "PLAYIT CTF 2026",
 ];
 
-const groups = FIXED_ORDER.map((event) => ({
+const groups = ORDER.map((event) => ({
   event,
-  challenges: byEvent.find((group) => group.event === event)?.challenges ?? [],
+  challenges: CHALLENGES.filter((challenge) => challenge.event === event),
 }));
 
 const counts = {
   total: CHALLENGES.length,
-  events: EVENTS.length,
+  events: groups.length,
   reverse: CHALLENGES.filter((challenge) => challenge.category.startsWith("Reverse")).length,
   hard: CHALLENGES.filter((challenge) => challenge.difficulty === "Hard").length,
 };
@@ -110,99 +107,106 @@ const filters = [
 ];
 ---
 
-<Doc
+<Night
   title={`Challenges — ${ownerName}`}
   metaDescription="Twenty-two CTF challenges authored across eight events, with source, the shipped artifact, and a solver or written route."
   path="/challenges/"
 >
-  <section class="d-hero" data-label="Overview" aria-labelledby="challenges-title">
-    <div class="d-wrap d-hero-top">
-      <div class="d-hero-title">
-        <p class="d-eyebrow" data-in>Challenges — 03</p>
-        <h1 id="challenges-title" class="d-display">
-          <span class="d-line"><span data-line>Challenges</span></span>{" "}
-          <span class="d-line"><span data-line>that attack <span class="d-accent">the tool,</span></span>{" "}</span>
-          <span class="d-line"><span data-line>not the data.</span></span>
-        </h1>
-      </div>
+  <section class="spread cover-page chal-cover" aria-labelledby="challenges-title">
+    <div class="spread-art challenge-cover-art" data-in>
+      <PlateSlot src={ART.challengesCover} alt="Twenty-two challenges gathered into eight events">
+        <ChallengeMap labels={false} />
+      </PlateSlot>
+    </div>
+    <p class="vlabel vlabel--left">Challenges — 03 <i></i> The set</p>
+    <span class="folio folio--top" aria-hidden="true">03</span>
+    <div class="chal-note"><Marginalia text="twenty-two nodes" arrow="down" /></div>
 
-      <div class="d-hero-aside">
-        <p class="d-lede" data-in data-delay="0.15">
-          {counts.total} challenges across {counts.events} events. Every one ships its
-          source, the artifact players received, and a solver or a written route — so
-          the claim belongs to the repository, not to this page.
-        </p>
-        <a class="d-link" data-in data-delay="0.25" href={REPO} style="align-self: flex-start">
-          Source on GitHub <span class="d-arrow" aria-hidden="true">↗</span>
-        </a>
-      </div>
+    <div class="cover-aside" data-in data-delay="0.2">
+      <p class="cover-lede">
+        {counts.total} challenges across {counts.events} events. Every one ships its
+        source, the artifact players received, and a solver or a written route — so
+        the claim belongs to the repository, not to this page.
+      </p>
+      <a class="n-link" href={REPO} style="margin-top: 1rem">
+        Source on GitHub <span class="n-arrow" aria-hidden="true">↗</span>
+      </a>
     </div>
 
-    <div class="d-wrap">
-      <div class="d-stats">
-        <div class="d-stat" data-in>
-          <strong class="d-count">{counts.total}</strong>
-          <span>Authored</span>
-        </div>
-        <div class="d-stat" data-in>
-          <strong class="d-count">{counts.events}</strong>
-          <span>Events</span>
-        </div>
-        <div class="d-stat" data-in>
-          <strong class="d-count">{counts.reverse}</strong>
-          <span>Reverse engineering</span>
-        </div>
-        <div class="d-stat" data-in>
-          <strong class="d-count">{counts.hard}</strong>
-          <span>Rated hard</span>
-        </div>
+    <div class="spread-body">
+      <div class="cover-meta" data-in>
+        <span>Authored CTF challenges</span>
+        <span aria-hidden="true">·</span>
+        <span>Eight events</span>
+        <span aria-hidden="true">·</span>
+        <span>One citation</span>
       </div>
+      <h1 id="challenges-title" class="cover-title">
+        <span class="n-line"><span data-line>Challenges</span></span>{" "}
+        <span class="n-line"><span data-line>that attack <span class="n-spot">the tool,</span></span></span>
+        <span class="n-line"><span data-line>not the data.</span></span>
+      </h1>
+    </div>
+
+    <div class="spread-band spread-band--wine">
+      <ul>
+        <li>{counts.total} authored</li>
+        <li>{counts.events} events</li>
+        <li>{counts.reverse} reverse</li>
+        <li>{counts.hard} rated hard</li>
+      </ul>
+      <a href="#set">Read the sheet ↓</a>
     </div>
   </section>
 
-  <section class="d-sec d-sec--tight" data-label="The set" aria-labelledby="matrix-title">
-    <div class="d-wrap">
-      <h2 id="matrix-title" class="visually-hidden">The challenge set, by event</h2>
-
-      <div class="d-toolbar">
-        <div class="d-filters" role="group" aria-label="Filter challenges by category">
-          {filters.map((filter) => (
-            <button
-              class="d-filter"
-              type="button"
-              data-filter={filter.value}
-              aria-pressed={filter.value === "all" ? "true" : "false"}
-            >
-              {filter.label} <span class="d-count">{filter.count}</span>
-            </button>
-          ))}
+  <section class="n-band" id="set" aria-labelledby="matrix-title">
+    <div class="n-wrap">
+      <div class="sheet-head">
+        <div>
+          <p class="n-eyebrow" data-in><i></i>The set, by event</p>
+          <h2 id="matrix-title" class="n-h2" data-in style="margin-top: 1rem">
+            Twenty-two cells, eight nights.
+          </h2>
         </div>
-        <p class="d-matrix-count" data-matrix-count aria-live="polite">{counts.total} shown</p>
+        <div class="sheet-tools" data-in>
+          <div class="n-filters" role="group" aria-label="Filter challenges by category">
+            {filters.map((filter) => (
+              <button
+                class="n-filter"
+                type="button"
+                data-filter={filter.value}
+                aria-pressed={filter.value === "all" ? "true" : "false"}
+              >
+                {filter.label} <span class="n-num">{filter.count}</span>
+              </button>
+            ))}
+          </div>
+          <p class="n-mono" data-matrix-count aria-live="polite">{counts.total} shown</p>
+        </div>
       </div>
 
       <div data-matrix>
         {groups.map((group) => (
-          <div class="d-event" data-event data-total={group.challenges.length}>
-            <div>
-              <h3 class="d-event-name">{group.event}</h3>
-              <span class="d-event-meta">
+          <div class="sheet-group" data-event data-total={group.challenges.length}>
+            <p class="sheet-event">
+              <span>{group.event}</span>
+              <span class="n-event-meta">
                 {group.challenges.length} challenge{group.challenges.length === 1 ? "" : "s"}
               </span>
-            </div>
-            <ul class="d-challenge-list">
+            </p>
+            <ul class="sheet">
               {group.challenges.map((challenge) => (
-                <li
-                  class="d-challenge"
-                  data-challenge
-                  data-family={familyOf(challenge.category)}
-                >
-                  <span class="d-challenge-name">{challenge.name}</span>
-                  <span class="d-challenge-cat">{challenge.category}</span>
-                  <span class="d-diff" data-level={LEVELS[challenge.difficulty]}>
-                    <span class="d-diff-bars" aria-hidden="true">
-                      <i></i><i></i><i></i><i></i>
+                <li class="sheet-cell" data-challenge data-family={familyOf(challenge.category)}>
+                  <span class="sheet-mark" aria-hidden="true">
+                    <Glyph name={familyOf(challenge.category)} size={22} />
+                  </span>
+                  <span class="sheet-name">{challenge.name}</span>
+                  <span class="sheet-meta">
+                    <span>{challenge.category}</span>
+                    <span class="n-diff" data-level={LEVELS[challenge.difficulty]}>
+                      <span class="n-diff-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                      <span class="n-diff-label">{challenge.difficulty}</span>
                     </span>
-                    <span class="d-diff-label">{challenge.difficulty}</span>
                   </span>
                 </li>
               ))}
@@ -213,26 +217,110 @@ const filters = [
     </div>
   </section>
 
-  <section class="d-band d-sec" data-label="Citation" aria-labelledby="challenges-close">
-    <div class="d-wrap">
-      <div class="d-grid">
-        <div class="d-band-copy">
-          <p class="d-eyebrow" data-in>The citation</p>
-          <h2 id="challenges-close" class="d-h2" data-in style="margin-top: 1.2rem">
-            The repository carries the claim.
-          </h2>
-        </div>
-        <div class="d-band-side">
-          <p class="d-prose" data-in style="color: var(--d-deep-muted)">
-            Source, the shipped artifact, and a solver or written route for every one of
-            the {counts.total}. This page names the work; the repository is where it can
-            be checked.
-          </p>
-          <a class="d-link" data-in href={REPO} style="color: var(--d-accent-soft)">
-            github.com/FlaBBB/ctf-challenges <span class="d-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </div>
+  <section class="spread spread--ink" aria-labelledby="challenges-close">
+    <div class="spread-body">
+      <p class="n-eyebrow" data-in><i></i>The citation</p>
+      <h2 id="challenges-close" class="cover-title" data-in>
+        The repository<br />carries <span class="n-spot">the claim.</span>
+      </h2>
+      <p class="cover-lede" data-in style="max-width: 34ch">
+        Source, the shipped artifact, and a solver or written route for every one of
+        the {counts.total}. This page names the work; the repository is where it can
+        be checked.
+      </p>
+      <a class="n-link" data-in href={REPO}>
+        github.com/FlaBBB/ctf-challenges <span class="n-arrow" aria-hidden="true">↗</span>
+      </a>
     </div>
+    <span class="folio" aria-hidden="true">04</span>
   </section>
-</Doc>
+</Night>
+
+<style>
+  .chal-note {
+    position: absolute;
+    z-index: 4;
+    right: 7%;
+    top: 12%;
+  }
+
+  .challenge-cover-art {
+    inset: 0;
+  }
+
+  .challenge-cover-art .challenge-map {
+    height: 100%;
+  }
+
+
+
+  .cover-aside {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--bar) + clamp(1.6rem, 5vh, 3.4rem));
+    right: var(--pad);
+    width: min(23rem, 28vw);
+  }
+
+  .folio--top {
+    top: calc(var(--bar) + 1rem);
+    bottom: auto;
+    right: -0.04em;
+  }
+
+  .spread--ink .folio {
+    -webkit-text-stroke-color: rgba(243, 236, 222, 0.28);
+  }
+
+  .sheet-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--gap);
+    align-items: end;
+    margin-bottom: clamp(1.6rem, 4vh, 2.6rem);
+  }
+
+  .sheet-tools {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.7rem;
+  }
+
+  .sheet-group + .sheet-group {
+    margin-top: 2.2rem;
+  }
+
+  .sheet-group[hidden],
+  [data-challenge][hidden] {
+    display: none;
+  }
+
+  .sheet-cell .n-diff {
+    justify-self: start;
+  }
+
+  .sheet-cell .n-diff-label {
+    display: none;
+  }
+
+  .sheet-cell .n-diff-bars i {
+    width: 0.55rem;
+  }
+
+  @media (max-width: 900px) {
+    .cover-aside {
+      position: static;
+      width: auto;
+      margin-bottom: 1.2rem;
+    }
+
+    .sheet-head {
+      grid-template-columns: 1fr;
+    }
+
+    .sheet-tools {
+      align-items: flex-start;
+    }
+  }
+</style>

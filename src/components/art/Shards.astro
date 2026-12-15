@@ -1,0 +1,30 @@
+---
+/**
+ * Flat shards: six cut triangles of rose, gold, jade, wine and cobalt with ink
+ * edges. Collage material for a corner — cropped by the page, never a box.
+ */
+type Props = { class?: string };
+const { class: className = "" } = Astro.props;
+---
+
+<svg class:list={["shards", className]} viewBox="0 0 420 420" aria-hidden="true" focusable="false">
+  <g stroke="#221b18" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M12 300 148 118 188 318Z" fill="#e3b7b4" />
+    <path d="M150 58 262 18 302 158Z" fill="#d9b478" />
+    <path d="M248 222 380 182 342 342Z" fill="#7d9a8f" />
+    <path d="M96 318 218 358 156 404Z" fill="#6d2a34" />
+    <path d="M300 60 382 20 404 140Z" fill="#2d3557" />
+    <path d="M196 150 252 214 188 236Z" fill="#f3ecde" />
+  </g>
+  <g fill="none" stroke="#221b18" stroke-width="0.8" opacity="0.5">
+    <path d="M40 330 120 200M180 80 240 160M300 240 350 320" />
+  </g>
+</svg>
+
+<style>
+  .shards {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

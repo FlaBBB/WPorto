@@ -1,0 +1,30 @@
+---
+/**
+ * A decorative image slot.
+ *
+ * The drawn ornament is passed as children; a generated shape can replace it
+ * through `src` and still blend into the paper with multiply. Position is the
+ * page's job — this component only guarantees the crop and the blend.
+ */
+type Props = { src?: string; class?: string };
+const { src, class: className = "" } = Astro.props;
+---
+
+<div class:list={["decoration", className]} aria-hidden="true">
+  {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <slot />}
+</div>
+
+<style>
+  .decoration {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .decoration > :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+</style>

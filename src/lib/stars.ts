@@ -25,8 +25,8 @@ export const DENSE_GLYPHS = new Set(["•", "✳", "✦", "✧", "﹡", "✶", "
  * page's own deep plum and the accent is the darker violet. A star is always
  * darker than its ground, never lighter.
  */
-export const STAR_INK = "236, 232, 244";
-export const STAR_VIOLET = "167, 139, 250";
+export const STAR_INK = "246, 236, 220";
+export const STAR_VIOLET = "201, 164, 106";
 /** The paper-ground inks: deep plum and the site accent, both darker than paper. */
 export const STAR_INK_ON_PAPER = "26, 23, 32";
 export const STAR_VIOLET_ON_PAPER = "58, 38, 148";
@@ -36,8 +36,8 @@ export const STAR_VIOLET_ON_PAPER = "58, 38, 148";
  * of a canvas. The plum is the Contact band's ink, so a star drawn on that band
  * keeps its contrast.
  */
-export const STAR_INK_HEX = "#ece8f4";
-export const STAR_PLUM_HEX = "#1b1430";
+export const STAR_INK_HEX = "#f6ecdc";
+export const STAR_PLUM_HEX = "#2a211c";
 
 /**
  * Tone thresholds above which a star takes the violet accent. The opening field

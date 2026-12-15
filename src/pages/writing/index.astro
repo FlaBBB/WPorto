@@ -1,123 +1,210 @@
 ---
 /**
- * Writing: the published writeup, cut into the chapters it already has.
+ * Writing: a cover, one story, five cards.
  *
- * There is one writeup, so the page does not pretend to be an archive. It puts
- * the feature on screen as a plate, then prints the five chapters as the
- * contents of that one investigation, each linking to its anchor in the article.
+ * The cover puts the event's own image on the right and the statement across it;
+ * the gold band prints the edition. The story is one column with the facts in
+ * the margin, and the chapters are a filmstrip of five cards, each one a way in.
  */
-import Doc from "../../layouts/Doc.astro";
+import Night from "../../layouts/Night.astro";
+import Glyph from "../../components/art/Glyph.astro";
+import Marginalia from "../../components/art/Marginalia.astro";
 import { WRITING, padIndex, writingProfile } from "../../lib/writing";
 
 const latest = WRITING[0];
 const writeupPath = `/writing/${latest.slug}/`;
+
+const GLYPHS: Record<string, string> = {
+  serial: "serial",
+  "ida-ghidra-me": "chunks",
+  nyann: "vm",
+  "average-flag-checker": "assembly",
+  wannaflag: "seh",
+};
 ---
 
-<Doc
+<Night
   title="Writing — Fikri Muhammad Abdillah"
   metaDescription="Reverse-engineering writeups by Fikri Muhammad Abdillah: the TCP1P International 2024 challenges, solved and written up."
   path="/writing/"
 >
-  <section class="d-hero" data-label="Writing" aria-labelledby="writing-title">
-    <div class="d-wrap d-hero-top">
-      <div class="d-hero-title">
-        <p class="d-eyebrow" data-in>Writing — 04</p>
-        <h1 id="writing-title" class="d-display">
-          <span class="d-line"><span data-line>Writeups,</span></span>{" "}
-          <span class="d-line"><span data-line>kept in</span></span>{" "}
-          <span class="d-line"><span data-line class="d-accent">the open.</span></span>
-        </h1>
-      </div>
+  <section class="spread writing-cover cover-page" aria-labelledby="writing-title">
+    <div class="spread-art spread-art--bleed-right writing-cover-art" data-in>
+      <img
+        src={latest.image}
+        alt={latest.cover.alt}
+        width={latest.imageSize.width}
+        height={latest.imageSize.height}
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+    <p class="vlabel vlabel--left">Writing — 04 <i></i> One investigation</p>
+    <span class="folio folio--top" aria-hidden="true">04</span>
+    <div class="writing-note"><Marginalia text="the full post is on Medium" arrow="right" /></div>
 
-      <div class="d-hero-aside">
-        <p class="d-lede" data-in data-delay="0.15">
-          Reverse-engineering challenges, written up while they were still fresh:
-          how each binary was read, what the tools hid, and how the flag came out.
-        </p>
-        <p class="d-meta" data-in data-delay="0.25">
-          {WRITING.length} writeup{WRITING.length === 1 ? "" : "s"} · last published {latest?.dateLabel}
-        </p>
+    <div class="spread-body">
+      <div class="cover-meta" data-in>
+        <span>{WRITING.length} writeup{WRITING.length === 1 ? "" : "s"}</span>
+        <span aria-hidden="true">·</span>
+        <span>Last published {latest?.dateLabel}</span>
+        <span aria-hidden="true">·</span>
+        <span>Full posts on Medium</span>
       </div>
+      <p class="cover-lede" data-in data-delay="0.15" style="max-width: 34ch">
+        Reverse-engineering challenges, written up while they were still fresh: how
+        each binary was read, what the tools hid, and how the flag came out.
+      </p>
+      <h1 id="writing-title" class="cover-title">
+        <span class="n-line"><span data-line>Writeups,</span></span>{" "}
+        <span class="n-line"><span data-line>kept in</span></span>
+        <span class="n-line"><span data-line class="n-spot">the open.</span></span>
+      </h1>
     </div>
 
-    <div class="d-wrap">
-      <ol class="d-hero-strip" data-in aria-label="Chapters in this writeup">
+    <div class="spread-band spread-band--gold">
+      <ul>
+        <li>{latest.event}</li>
+        <li>{latest.dateLabel}</li>
+        <li>{latest.result}</li>
+        <li>{latest.contribution}</li>
+      </ul>
+      <a href={writeupPath}>Read the writeup ↗</a>
+    </div>
+  </section>
+
+  <section class="n-band" aria-labelledby="story-title">
+    <div class="n-wrap">
+      <div class="story">
+        <p class="n-eyebrow" data-in><i></i>The story</p>
+        <h2 id="story-title" class="n-h2" data-in>
+          One writeup, five rabbit holes.
+        </h2>
+        <p class="n-prose" data-in>{latest.deck}</p>
+        <a class="n-link" data-in href={writeupPath}>
+          Read the full writeup <span class="n-arrow" aria-hidden="true">↗</span>
+        </a>
+        <p class="n-mono story-note" data-in>
+          {latest.result} · {latest.contribution}
+        </p>
+      </div>
+
+      <div class="cards" data-in aria-label="Chapters in the writeup">
         {latest.challenges.map((challenge, index) => (
-          <li>
-            <span class="d-count" aria-hidden="true">{padIndex(index)}</span>
-            <span>{challenge.label}</span>
-          </li>
-        ))}
-      </ol>
-      <div class="d-hero-foot">
-        <span class="d-meta" data-in>Full posts on Medium, structure and approach here</span>
-        <span class="d-scroll" data-in>Read on <i></i></span>
-      </div>
-    </div>
-  </section>
-
-  <section class="d-sec d-sec--tight" data-label="Feature" aria-labelledby="feature-title">
-    <div class="d-wrap">
-      <article class="d-feature">
-        <figure class="d-feature-media">
-          <img
-            src={latest.image}
-            alt={latest.cover.alt}
-            width={latest.imageSize.width}
-            height={latest.imageSize.height}
-            loading="eager"
-            decoding="async"
-          />
-        </figure>
-
-        <div class="d-feature-body">
-          <p class="d-feature-meta">
-            <time datetime={latest.date}>{latest.dateLabel}</time>
-            <span aria-hidden="true">·</span>
-            <span>{latest.event}</span>
-          </p>
-          <h2 id="feature-title" class="d-feature-title">
-            <a href={writeupPath}>{latest.title}</a>
-          </h2>
-          <p class="d-feature-deck">{latest.deck}</p>
-          <p class="d-feature-result">{latest.result} · {latest.contribution}</p>
-          <a class="d-link" href={writeupPath}>
-            Read the writeup <span class="d-arrow" aria-hidden="true">↗</span>
+          <a class="card" href={`${writeupPath}#${challenge.slug}`}>
+            <span class="card-num" aria-hidden="true">{padIndex(index)}</span>
+            <span class="card-mark" aria-hidden="true">
+              <Glyph name={GLYPHS[challenge.slug] ?? "serial"} size={26} />
+            </span>
+            <span class="card-name">{challenge.name}</span>
+            <span class="card-meta">{challenge.points}</span>
           </a>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <section class="d-sec" data-label="Contents" aria-labelledby="inside-title">
-    <div class="d-wrap">
-      <div class="d-contents">
-        <div class="d-contents-head">
-          <h2 id="inside-title">Inside</h2>
-          <span class="d-meta">{latest.challenges.length} chapters</span>
-        </div>
-
-        <ol>
-          {latest.challenges.map((challenge, index) => (
-            <li data-in>
-              <a class="d-chapter-row" href={`${writeupPath}#${challenge.slug}`}>
-                <span class="d-chapter-row-num" aria-hidden="true">{padIndex(index)}</span>
-                <span>
-                  <span class="d-chapter-row-name">{challenge.name}</span>
-                  <span class="d-chapter-row-deck">{challenge.deck}</span>
-                </span>
-                <span class="d-chapter-row-points">{challenge.points}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
+        ))}
       </div>
 
-      <p class="d-meta" style="margin-top: 2.2rem">
-        <a class="d-link" href={writingProfile} style="font-weight: 500">
-          More on Medium <span class="d-arrow" aria-hidden="true">↗</span>
+      <p class="n-mono" style="margin-top: 1.6rem" data-in>
+        <a class="n-link" href={writingProfile} style="font-weight: 500">
+          More on Medium <span class="n-arrow" aria-hidden="true">↗</span>
         </a>
       </p>
     </div>
   </section>
-</Doc>
+</Night>
+
+<style>
+  .writing-note {
+    position: absolute;
+    z-index: 4;
+    left: 36%;
+    bottom: 15%;
+  }
+
+  .writing-cover-art {
+    left: 46%;
+    right: 0;
+    top: 0;
+    bottom: 0;
+  }
+
+  .writing-cover .spread-body {
+    max-width: 34rem;
+  }
+
+  .writing-cover .cover-title {
+    font-size: clamp(2.4rem, 4.6vw, 4.4rem);
+    max-width: 11ch;
+  }
+
+  .writing-cover-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 40% 50%;
+  }
+
+
+
+  .folio--top {
+    top: calc(var(--bar) + 1rem);
+    bottom: auto;
+    right: -0.04em;
+  }
+
+  .story {
+    display: grid;
+    grid-template-columns: 2fr minmax(16rem, 24rem);
+    gap: var(--gap);
+    align-items: end;
+    margin-bottom: clamp(2.4rem, 6vh, 4rem);
+  }
+
+  .story .n-eyebrow,
+  .story .n-h2,
+  .story .n-link {
+    grid-column: 1;
+  }
+
+  .story .n-h2 {
+    margin-top: 1rem;
+    max-width: 16ch;
+  }
+
+  .story .n-prose {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: end;
+  }
+
+  .story-note {
+    grid-column: 2;
+    align-self: end;
+  }
+
+  .card-name {
+    font-style: normal;
+  }
+
+  @media (max-width: 900px) {
+    .writing-note {
+    position: absolute;
+    z-index: 4;
+    left: 36%;
+    bottom: 15%;
+  }
+
+  .writing-cover-art {
+      left: 0;
+      top: 45%;
+    }
+
+    .story {
+      grid-template-columns: 1fr;
+    }
+
+    .story .n-prose,
+    .story-note {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+</style>

@@ -1,12 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * The site is a set of documents behind one opening. These tests hold the
- * shell, the routes, and the content each route is responsible for, at the seam
- * a visitor actually uses: the built page in a real browser.
- *
- * The document shell is the spine (`d-nav`, `doc-mark`) and the page; the
- * opening keeps its own shell and is tested in `sculpture.spec.ts`.
+ * The site is a set of documents behind one opening, in one night. These tests
+ * hold the shell, the routes, the artwork each page promises, and the content
+ * each route is responsible for, at the seam a visitor actually uses.
  */
 
 const DOC_ROUTES = [
@@ -19,46 +16,41 @@ const DOC_ROUTES = [
 const WRITEUP = "/writing/tcp1p-international-2024/";
 const CHAPTERS = ["serial", "ida-ghidra-me", "nyann", "average-flag-checker", "wannaflag"];
 
-test.describe("Opening", () => {
-  test("is the mark, the door, and nothing else", async ({ page }) => {
+test.describe("Cover", () => {
+  test("is the cover: the name, the contents and the way in", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.getByRole("button", { name: "Open the portfolio" })).toBeVisible();
-    await expect(page.locator(".d-nav")).toHaveCount(0);
+    await expect(page.locator("h1")).toContainText("Fikri");
+    await expect(page.locator(".cover-enter")).toHaveAttribute("href", "/about/");
+    await expect(page.locator(".cover-contents ul a")).toHaveCount(4);
+    await expect(page.locator(".n-nav a")).toHaveCount(4);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       "https://flab.my.id/",
     );
+    await expect(page.locator("#loading-screen")).toHaveCount(0);
   });
 
-  test("hands over to About when the mark is clicked", async ({ page }) => {
+  test("hands over to About from the cover", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Open the portfolio" }).click();
+    await page.locator(".cover-enter").click();
     await expect(page).toHaveURL(/\/about\/$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { level: 1 })).toContainText("explain");
-  });
-
-  test("ships the loading screen and no rail in the static HTML", async ({
-    request,
-  }) => {
-    const html = await (await request.get("/")).text();
-    expect(html).toContain('id="loading-screen"');
-    expect(html).not.toContain("d-spine");
-    expect(html).toContain("data-has-opening");
   });
 });
 
 test.describe("Document shell", () => {
   for (const route of DOC_ROUTES) {
-    test(`${route.label} renders the spine and marks itself current`, async ({
+    test(`${route.label} renders the night shell and marks itself current`, async ({
       page,
     }) => {
       await page.goto(route.path);
-      await expect(page.locator(".d-nav a")).toHaveCount(4);
-      const current = page.locator('.d-nav a[aria-current="page"]');
+      await expect(page.locator("html")).toHaveClass(/night/);
+      await expect(page.locator(".n-nav a")).toHaveCount(4);
+      const current = page.locator('.n-nav a[aria-current="page"]');
       await expect(current).toHaveCount(1);
       await expect(current).toContainText(route.label);
-      await expect(page.locator(".doc-mark")).toHaveAttribute("href", "/");
+      await expect(page.locator(".n-brand")).toHaveAttribute("href", "/");
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         "href",
@@ -85,11 +77,11 @@ test.describe("Document shell", () => {
     expect(seen.size).toBeGreaterThan(DOC_ROUTES.length);
   });
 
-  test("keeps the spine reachable on a narrow screen", async ({ page }) => {
+  test("keeps the night shell reachable on a narrow screen", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/about/");
-    await expect(page.locator(".d-nav a")).toHaveCount(4);
-    await expect(page.locator(".d-nav a").first()).toBeVisible();
+    await expect(page.locator(".n-nav a")).toHaveCount(4);
+    await expect(page.locator(".n-nav a").first()).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
@@ -103,14 +95,14 @@ test.describe("About", () => {
   }) => {
     await page.goto("/about/");
     await expect(page.locator("h1")).toContainText("systems that explain themselves");
-    await expect(page.locator(".d-principles > .d-principle")).toHaveCount(3);
-    await expect(page.locator(".d-record details")).toHaveCount(6);
-    await expect(page.locator(".d-ledger > .d-record")).toHaveCount(6);
+    await expect(page.locator(".panel")).toHaveCount(3);
+    await expect(page.locator(".n-record details")).toHaveCount(6);
+    await expect(page.locator(".n-ledger > .n-record")).toHaveCount(6);
   });
 
   test("opens one evidence record at a time", async ({ page }) => {
     await page.goto("/about/");
-    const records = page.locator(".d-record details");
+    const records = page.locator(".n-record details");
     await expect(records.first()).toHaveAttribute("open", "");
     await expect(records.nth(1)).not.toHaveAttribute("open", "");
     await records.nth(1).locator("summary").click();
@@ -118,42 +110,48 @@ test.describe("About", () => {
     await expect(records.first()).not.toHaveAttribute("open", "");
   });
 
-  test("carries three text-first contact paths", async ({ page }) => {
+  test("closes with the three text-first contact paths", async ({ page }) => {
     await page.goto("/about/");
-    const links = page.locator(".d-contact-links a");
+    const links = page.locator(".n-portal-links a");
     await expect(links).toHaveCount(3);
     await expect(links.nth(0)).toHaveAttribute("href", /^https:\/\/github\.com\/FlaBBB/);
     await expect(links.nth(1)).toHaveAttribute("href", /^https:\/\/.*linkedin\.com/);
     await expect(links.nth(2)).toHaveAttribute("href", /^mailto:/);
   });
+
+  test("draws the sigil into the contact portal", async ({ page }) => {
+    await page.goto("/about/");
+    await expect(page.locator(".n-portal-sigil .sigil")).toBeVisible();
+  });
 });
 
 test.describe("Work", () => {
-  test("lists the three repositories and their plates", async ({ page }) => {
+  test("lists the three repositories and draws a plate for each", async ({ page }) => {
     await page.goto("/work/");
-    await expect(page.locator(".d-work-row")).toHaveCount(3);
-    const plates = page.locator(".d-project");
-    await expect(plates).toHaveCount(3);
+    const panels = page.locator(".reel-item");
+    await expect(panels).toHaveCount(3);
+    await expect(page.locator(".reel-item .plate")).toHaveCount(3);
     for (let index = 0; index < 3; index += 1) {
       await expect(
-        plates.nth(index).locator('a[href^="https://github.com/FlaBBB/"]'),
+        panels.nth(index).locator('a[href^="https://github.com/FlaBBB/"]'),
       ).toHaveCount(1);
     }
-    await expect(page.locator(".d-work-row-name").first()).toHaveText("WordyChain");
+    await expect(page.locator(".reel-name").first()).toHaveText("WordyChain");
+    await expect(page.locator(".spread-band ul a")).toHaveCount(3);
   });
 
-  test("answers the pointer over the index with the project plate", async ({
-    page,
-  }) => {
+  test("upgrades the reel to a pinned horizontal scroll", async ({ page }) => {
     await page.goto("/work/");
-    const preview = page.locator("[data-work-preview]");
-    await expect(preview).toHaveAttribute("data-shown", "false");
-    await page.locator(".d-work-row").nth(1).hover();
-    await expect(preview).toHaveAttribute("data-shown", "true");
-    await expect(preview.locator('img[data-active="true"]')).toHaveAttribute(
-      "src",
-      /jmc\.webp$/,
-    );
+    await expect(page.locator(".reel")).toHaveClass(/reel--live/);
+    const track = page.locator("[data-reel-track]");
+    const before = await track.evaluate((el) => getComputedStyle(el).transform);
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, 2400);
+    });
+    await page.waitForTimeout(700);
+    const after = await track.evaluate((el) => getComputedStyle(el).transform);
+    expect(after).not.toBe(before);
   });
 });
 
@@ -162,37 +160,39 @@ test.describe("Challenges", () => {
     page,
   }) => {
     await page.goto("/challenges/");
-    await expect(page.locator(".d-challenge")).toHaveCount(22);
-    await expect(page.locator(".d-event")).toHaveCount(8);
-    await expect(page.locator(".d-event .d-event-name").first()).toBeVisible();
-    await expect(page.locator('.d-diff[data-level="4"]')).toHaveCount(6);
+    await expect(page.locator(".sheet-cell")).toHaveCount(22);
+    await expect(page.locator(".sheet-group")).toHaveCount(8);
+    await expect(page.locator(".sheet-event").first()).toBeVisible();
+    await expect(page.locator('.n-diff[data-level="4"]')).toHaveCount(6);
     await expect(page.locator('a[href="https://github.com/FlaBBB/ctf-challenges"]')).toHaveCount(2);
+    await expect(page.locator(".challenge-map")).toBeVisible();
   });
 
   test("filters the set and keeps the group counts honest", async ({ page }) => {
     await page.goto("/challenges/");
     await page.getByRole("button", { name: /^Reverse/ }).click();
-    await expect(page.locator(".d-challenge:not([hidden])")).toHaveCount(15);
-    await expect(page.locator(".d-event:not([hidden])")).toHaveCount(7);
+    await expect(page.locator(".sheet-cell:not([hidden])")).toHaveCount(15);
+    await expect(page.locator(".sheet-group:not([hidden])")).toHaveCount(7);
     await expect(page.locator("[data-matrix-count]")).toHaveText("15 shown");
-    await expect(page.locator(".d-event:not([hidden]) .d-event-meta").first()).toHaveText(
+    await expect(page.locator(".sheet-group:not([hidden]) .n-event-meta").first()).toHaveText(
       "2 challenges",
     );
     await page.getByRole("button", { name: /^All/ }).click();
-    await expect(page.locator(".d-challenge:not([hidden])")).toHaveCount(22);
+    await expect(page.locator(".sheet-cell:not([hidden])")).toHaveCount(22);
   });
 });
 
 test.describe("Writing", () => {
   test("lists the writeup and its five challenges as contents", async ({ page }) => {
     await page.goto("/writing/");
-    await expect(page.locator(".d-feature-title a")).toHaveAttribute("href", WRITEUP);
-    const chapters = page.locator(".d-contents .d-chapter-row");
+    await expect(page.locator(`.spread-band a[href="${WRITEUP}"]`)).toHaveCount(1);
+    const chapters = page.locator(".cards .card");
     await expect(chapters).toHaveCount(5);
     const hrefs = await chapters.evaluateAll((anchors) =>
       anchors.map((anchor) => anchor.getAttribute("href")),
     );
     expect(hrefs).toEqual(CHAPTERS.map((slug) => `${WRITEUP}#${slug}`));
+    await expect(page.locator(".writing-cover-art img")).toBeVisible();
   });
 
   test("reads one writeup as one investigation with five chapters", async ({
@@ -200,18 +200,17 @@ test.describe("Writing", () => {
   }) => {
     await page.goto(WRITEUP);
     await expect(page.locator("#article-heading")).toBeVisible();
-    await expect(page.locator(".d-article-facts > div")).toHaveCount(3);
-    const chapters = page.locator(".d-chapters .d-chapter");
+    await expect(page.locator(".article-cover .spread-band li")).toHaveCount(3);
+    const chapters = page.locator(".n-chapters .n-chapter");
     await expect(chapters).toHaveCount(5);
     for (const slug of CHAPTERS) await expect(page.locator(`#${slug}`)).toHaveCount(1);
-    await expect(
-      chapters.first().locator('a[href^="https://medium.com/"]'),
-    ).toHaveCount(1);
+    await expect(chapters.first().locator('a[href^="https://medium.com/"]')).toHaveCount(1);
+    await expect(page.locator(".article-cover-art img")).toBeVisible();
   });
 
   test("advances the reading line as the article is read", async ({ page }) => {
     await page.goto(WRITEUP);
-    const bar = page.locator("[data-reading-progress]");
+    const bar = page.locator("[data-night-progress]");
     const scale = () =>
       bar.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a);
     expect(await scale()).toBeLessThan(0.05);
@@ -225,43 +224,41 @@ test.describe("Writing", () => {
   test("marks the chapter being read in the rail", async ({ page }) => {
     await page.goto(WRITEUP);
     await page.locator("#wannaflag").scrollIntoViewIfNeeded();
-    await expect(
-      page.locator('.d-chapter-nav a[aria-current="true"]'),
-    ).toContainText("SEH");
+    await expect(page.locator('.n-chapter-nav a[aria-current="true"]')).toContainText("SEH");
   });
 });
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("offers the static entry from the opening", async ({ page }) => {
+  test("offers the door from the cover", async ({ page }) => {
     await page.goto("/");
-    const entry = page.locator(".opening-entry");
+    const entry = page.locator(".cover-enter");
     await expect(entry).toBeVisible();
     await expect(entry).toHaveAttribute("href", "/about/");
     await entry.click();
     await expect(page).toHaveURL(/\/about\/$/);
   });
 
-  test("keeps the writeup contents and the spine", async ({ page }) => {
+  test("keeps the writeup contents and the shell", async ({ page }) => {
     await page.goto(WRITEUP);
-    await expect(page.locator(".d-chapters .d-chapter")).toHaveCount(5);
-    await expect(page.locator(".d-nav a")).toHaveCount(4);
+    await expect(page.locator(".n-chapters .n-chapter")).toHaveCount(5);
+    await expect(page.locator(".n-nav a")).toHaveCount(4);
   });
 
   test("keeps the About evidence and contact paths", async ({ page }) => {
     await page.goto("/about/");
-    await expect(page.locator(".d-principles > .d-principle")).toHaveCount(3);
-    await expect(page.locator(".d-contact-links a")).toHaveCount(3);
-    await expect(page.locator(".d-record details")).toHaveCount(6);
+    await expect(page.locator(".panel")).toHaveCount(3);
+    await expect(page.locator(".n-portal-links a")).toHaveCount(3);
+    await expect(page.locator(".n-record details")).toHaveCount(6);
   });
 });
 
 test("answers unknown paths with the 404 page", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist/");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Nothing here after hours.",
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Nothing here after hours",
   );
-  await expect(page.locator(".return-link")).toBeVisible();
+  await expect(page.locator(".n-hero .n-link").first()).toBeVisible();
 });

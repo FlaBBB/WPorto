@@ -1,0 +1,26 @@
+---
+/**
+ * A torn paper edge, deterministic: the bottom of this strip is ragged and the
+ * fill is paper, so it can sit over an ink band and make the band read as a
+ * sheet laid on the page rather than a colour block.
+ */
+import { rand } from "../../lib/stars";
+
+const segments = Array.from({ length: 48 }, (_, index) => {
+  const x = (1440 / 47) * index;
+  const y = 16 + rand(index, 71) * 26;
+  return `${x.toFixed(1)} ${y.toFixed(1)}`;
+}).join(" L");
+---
+
+<svg class="torn-edge" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path d={`M0 0 H1440 V14 L${segments} L1440 14 V0 Z`} fill="#f3ecde" />
+</svg>
+
+<style>
+  .torn-edge {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
