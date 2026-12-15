@@ -1,0 +1,26 @@
+---
+/**
+ * Isolated constellation study. It is intentionally absent from the Portfolio
+ * Site's navigation while the Opening → Work → Writing direction is evaluated.
+ */
+import ConstellationPrototype from "../components/ConstellationPrototype.svelte";
+import { projects } from "../lib/portfolio";
+import { TCP1P } from "../lib/writing";
+import "../styles/fonts.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#100d16" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/schibsted-grotesk-var.woff2" crossorigin />
+    <link rel="preload" as="image" href="/images/work/wordychain.webp" />
+  </head>
+  <body>
+    <ConstellationPrototype client:load project={projects[0]} writing={TCP1P} />
+  </body>
+</html>

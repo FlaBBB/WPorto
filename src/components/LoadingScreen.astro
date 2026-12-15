@@ -112,9 +112,9 @@ const markStyle = (star: MarkStar) =>
             <path d={FLAB_PATH} clip-rule={FLAB_FILL_RULE} />
           </clipPath>
           <linearGradient id="flab-loading-sweep" x1="0" y1="0" x2="1" y2="0.4">
-            <stop offset="0" stop-color="rgb(167, 139, 250)" stop-opacity="0" />
-            <stop offset="0.5" stop-color="rgb(167, 139, 250)" stop-opacity="0.22" />
-            <stop offset="1" stop-color="rgb(167, 139, 250)" stop-opacity="0" />
+            <stop offset="0" stop-color="rgb(185, 163, 255)" stop-opacity="0" />
+            <stop offset="0.5" stop-color="rgb(185, 163, 255)" stop-opacity="0.22" />
+            <stop offset="1" stop-color="rgb(185, 163, 255)" stop-opacity="0" />
           </linearGradient>
         </defs>
         <path
@@ -247,11 +247,12 @@ const markStyle = (star: MarkStar) =>
     window.setTimeout(leave, 4500);
 
     /*
-      The screen covers the whole viewport, so a visitor who scrolls is already
-      reading past it. Yield immediately rather than fading a still image over a
-      page they have moved on from.
+      The screen covers the whole viewport, so a visitor who reaches for the page
+      should not have a still image fading over them. Scrolling is deliberately
+      not one of these: the opening is the mark's to open, and a wheel while the
+      prologue is up changes nothing.
     */
-    ["wheel", "touchmove", "keydown", "hashchange"].forEach(function (type) {
+    ["keydown", "hashchange"].forEach(function (type) {
       window.addEventListener(type, leave, { passive: true, once: true });
     });
 
@@ -272,7 +273,7 @@ const markStyle = (star: MarkStar) =>
     inset: 0;
     z-index: 60;
     overflow: hidden;
-    background: var(--background);
+    background: var(--opening-bg);
     /*
       Never take the pointer. The screen is a picture of the opening, not a gate:
       a click or a hit test must reach the page underneath, so the overlay can
@@ -290,7 +291,7 @@ const markStyle = (star: MarkStar) =>
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 50% 50%, transparent 38%, #0e0b14 100%);
+    background: radial-gradient(ellipse at 50% 50%, transparent 38%, #0d0a12 100%);
     opacity: 0.72;
     pointer-events: none;
   }
@@ -303,7 +304,7 @@ const markStyle = (star: MarkStar) =>
   .loading-sky-star {
     position: absolute;
     line-height: 1;
-    color: var(--ink);
+    color: var(--opening-ink);
     opacity: var(--min);
   }
   /*
@@ -321,25 +322,17 @@ const markStyle = (star: MarkStar) =>
       loading-twinkle var(--twinkle) ease-in-out infinite alternate;
   }
   .loading-sky-star-violet {
-    color: var(--accent);
+    color: var(--opening-accent);
   }
 
+  /*
+    No glow. A radial wash behind the mark turns the whole screen into a lamp:
+    the opening is meant to be a dark field with stars on it, and any bright
+    volume behind the mark lifts the ground away from the dark it is supposed to
+    be. The mark carries itself against the stars.
+  */
   .loading-glow {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: min(78vmin, 48rem);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--accent) 20%, transparent),
-      color-mix(in srgb, var(--accent) 6%, transparent) 45%,
-      transparent 70%
-    );
-    /* The animation's midpoint, so the still frame and the moving one match. */
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0.75;
+    display: none;
   }
   .loading-screen[data-live="true"] .loading-glow {
     animation: loading-breathe 7s ease-in-out infinite alternate;
@@ -347,6 +340,11 @@ const markStyle = (star: MarkStar) =>
 
   .loading-core {
     position: absolute;
+    /*
+      The opening is full-bleed: the sculpture centres the mark in the whole
+      viewport and the fixed header floats over it. Offsetting this box by the
+      header would drop the mark by half the offset at the handover.
+    */
     inset: 0;
     display: grid;
     place-items: center;
@@ -371,18 +369,18 @@ const markStyle = (star: MarkStar) =>
     font-weight: 400;
   }
   .loading-star {
-    fill: var(--ink);
+    fill: var(--opening-ink);
     opacity: var(--min);
   }
   .loading-screen[data-live="true"] .loading-star {
     animation: loading-twinkle var(--dur) ease-in-out var(--delay) infinite alternate;
   }
   .loading-star-violet {
-    fill: var(--accent);
+    fill: var(--opening-accent);
   }
 
   .loading-outline {
-    stroke: var(--accent);
+    stroke: var(--opening-accent);
     stroke-width: 1.1;
     stroke-linejoin: round;
     stroke-dasharray: 1;
@@ -397,7 +395,7 @@ const markStyle = (star: MarkStar) =>
     the mark is still visibly made of stars rather than being the plain SVG again.
   */
   .loading-fill {
-    fill: var(--ink);
+    fill: var(--opening-ink);
     opacity: 0.055;
   }
 
@@ -417,13 +415,13 @@ const markStyle = (star: MarkStar) =>
     align-items: center;
     justify-content: center;
     gap: 0.65rem;
-    color: var(--muted-ink);
+    color: var(--opening-muted);
     font: 500 0.6875rem/1 var(--loading-mono);
     letter-spacing: 0.16em;
     text-transform: uppercase;
   }
   .loading-spark {
-    color: var(--accent);
+    color: var(--opening-accent);
     font-size: 0.95rem;
   }
   .loading-screen[data-live="true"] .loading-spark {
@@ -435,13 +433,13 @@ const markStyle = (star: MarkStar) =>
     height: 1px;
     margin-left: 0.35rem;
     overflow: hidden;
-    background: var(--rule);
+    background: color-mix(in srgb, var(--opening-muted) 32%, transparent);
   }
   .loading-bar {
     position: absolute;
     inset: 0 auto 0 0;
     width: 38%;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    background: linear-gradient(90deg, transparent, var(--opening-accent), transparent);
   }
   .loading-screen[data-live="true"] .loading-bar {
     animation: loading-scan 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;

@@ -6,21 +6,12 @@
     AMBIENT_DPR,
     buildField,
     clamp01,
-    easeGather,
-    GATHER_STAGGER,
     MAX_DPR,
-    MAX_ROT_X,
     MAX_ROT_Y,
-    project,
     type Field,
   } from "../lib/sculptureField";
-  import {
-    AMBIENT_VIOLET_TONE,
-    DENSE_GLYPHS,
-    FIELD_VIOLET_TONE,
-    GLYPHS,
-    starColor,
-  } from "../lib/stars";
+  import { createGlyphSprites, type GlyphSprites } from "../lib/sculptureGlyphs";
+  import { drawAmbient, drawField, type SculpturePose } from "../lib/sculptureRender";
 
   declare global {
     interface Window {
@@ -37,11 +28,13 @@
    * `flab` geometry that renders the header logo, so the gathered shape is the
    * real mark rather than an approximation.
    *
-   * Motion is driven by native scroll only. The section is a sticky scene whose
-   * scroll progress breaks the mark into a depth-varied star cloud; reversing the
-   * scroll reforms it, and then the scene leaves. There is no hold: the mark starts
-   * breaking on the first scrolled pixel, so the gesture is continuous with the
-   * page rather than a state the visitor has to enter and leave.
+   * The mark is a door, not a scroll scene. The section holds the viewport and
+   * the page beneath it does not move until the visitor opens the mark: the
+   * click breaks it into a depth-varied star cloud and lifts the surface from
+   * the opening's dark to the site's paper. The mark is the only way in —
+   * scrolling, swiping and stray key presses leave the door closed, so the
+   * opening is never dismissed by an accident of crossing the page. It is a real
+   * button, so the keyboard opens it the way a button is meant to.
    *
    * A second, sparse ambient population drifts on its own clock behind the mark so
    * the sky stays alive at rest without touching the mark's legibility.
@@ -50,6 +43,7 @@
   let scene: HTMLDivElement;
   let sticky: HTMLDivElement;
   let field: HTMLDivElement;
+  let trigger: HTMLButtonElement | undefined;
   let canvas: HTMLCanvasElement | undefined;
   let context: CanvasRenderingContext2D | undefined;
   let ambientCanvas: HTMLCanvasElement | undefined;
@@ -57,6 +51,11 @@
 
   let motionEnabled = $state(false);
   let collapsed = $state(false);
+  /**
+   * Whether the door has been opened. False means the page is held at the
+   * opening: the document does not scroll and the mark is the only way in.
+   */
+  let opened = $state(false);
   // Published as `data-gather` for the tests and for the stylesheet: 1 is fully
   // assembled, 0 fully scattered.
   let built = $state.raw<Field | undefined>(undefined);
@@ -66,140 +65,132 @@
   let ambientDpr = 1;
 
   /**
-   * How far the mark is broken apart, from the scroll position alone.
+   * How far the mark is broken apart.
    *
-   * Scroll is the only input, so this is written by the scroll handler rather than
-   * eased toward a target: a tween here would lag the page and read as the mark
-   * drifting behind the visitor's own scroll.
+   * The click sets a target and the render loop eases toward it, because the
+   * gesture is a single event rather than a continuous input: there is no
+   * visitor-driven position to stay in sync with, so the break can have a shape.
    */
   let gather = $state(1);
+  let gatherTarget = 1;
 
   /**
-   * The opening's identity cue belongs to the assembled mark, so it hands off to
-   * the Intro as the cloud breaks rather than riding the scene's exit up into the
-   * fixed header. It is a function of the scroll alone, like the cloud itself.
+   * How far the handover drift has travelled, 0 to 1.
+   *
+   * The sky slides upward rather than fading in place: the stars keep their
+   * scatter and gain vertical travel, so the gesture reads as the camera pulling
+   * up out of the opening. It runs on its own clock (DRIFT_MS) because the break
+   * and the drift are two different motions that happen to overlap.
+   */
+  let driftProgress = $state(0);
+
+  /**
+   * The opening's identity cue belongs to the assembled mark, so it hands off as
+   * the cloud breaks rather than riding the scene's exit up into the fixed
+   * header. It is a function of the break alone, like the cloud itself.
    */
   let captionFade = $derived(clamp01((gather - 0.55) / 0.35));
 
+  /**
+   * How far the sky has slid up, as a fraction of the viewport.
+   *
+   * The handover does not fade the field in place: the stars travel upward in
+   * parallax, so the gesture reads as the camera pulling up out of the opening
+   * rather than a picture being dimmed. 0 is at rest, 1 is a full viewport of
+   * travel, and it is driven by `driftProgress`.
+   */
+  let parallax = $derived(driftProgress);
+
+  /**
+   * How far the surface has lifted from the opening's dark to the site's paper.
+   *
+   * It runs on the same clock as the drift, so the paper arrives as the sky
+   * leaves the top of the frame. Slightly ahead of the drift so the light is
+   * already moving when the stars start travelling — a ground that changes only
+   * after the sky has gone reads as two separate events.
+   */
+  let surfaceLift = $derived(clamp01(driftProgress * 1.15));
+
+
+  // The header and the page ground sit outside this component, so the lift is
+  // published on the document for them to read.
+  $effect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.style.setProperty(
+      "--surface-lift",
+      surfaceLift.toFixed(3),
+    );
+  });
+
   let frame = 0;
-  let scrollFrame = 0;
   let running = false;
   let visible = true;
   let clock = 0;
+  /** When the previous frame ran, for a break that keeps its wall-clock length. */
+  let lastFrameMs = 0;
+  let lastMainDraw = 0;
+  let lastAmbientDraw = 0;
 
-  // The field's body rotation. It is published so the render and the labels agree
-  // on where the cloud is pointing.
-  let bodyRotationY = $state(0);
+  /**
+   * The rasterised glyphs every star is blitted from. They are built once the
+   * opening can draw, and rebuilt when the page's monospace face has loaded.
+   */
+  let sprites: GlyphSprites | undefined;
+
+  // The field's body rotation. It is read only by the renderer, which is why it
+  // is a plain value rather than reactive state written on every frame.
+  let bodyRotationY = 0;
 
   let fontFamily = "ui-monospace, monospace";
 
-  function renderMain() {
-    if (!context || !canvas || !built) return;
-    const { particles, spreadZ, focalLength, assembledSize, scatteredSize } = built;
+  /** The handover's length: the sky's upward drift and the surface lift together. */
+  const DRIFT_MS = 1000;
 
-    // A jump can leave the scene before IntersectionObserver delivers its update.
-    const viewportBox = field.getBoundingClientRect();
-    if (viewportBox.bottom <= 0 || viewportBox.top >= window.innerHeight) return;
+  /** The break's step per 60 Hz frame, as a fraction of the remaining distance. */
+  const BREAK_STEP = 0.075;
+  /**
+   * A single stalled frame still has to leave the break visible: without a cap,
+   * one very long frame on a software-rendered engine can jump the cloud from
+   * whole to gone and skip the pose the gesture is made of.
+   */
+  const BREAK_MAX_STEP = 0.5;
+  /** At full assembly only the glyphs change, so the field repaints less often. */
+  const IDLE_MAIN_MS = 66;
+  /** The ambient sky is the only moving layer at rest; 30 Hz is plenty. */
+  const IDLE_AMBIENT_MS = 33;
 
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    context.clearRect(0, 0, width, height);
+  /**
+   * The pose handed to the renderer. It is mutated in place so a frame does not
+   * allocate a new object for every draw.
+   */
+  const pose: SculpturePose = {
+    gather: 1,
+    parallax: 0,
+    opened: false,
+    clock: 0,
+    bodyRotationY: 0,
+  };
 
-    const cx = width / 2;
-    const cy = height / 2;
-
-    // A gentle body rotation as the field opens up, so the cloud reads as a
-    // volume. It relaxes to zero at full assembly, keeping the mark stable. The
-    // amplitudes match MAX_ROT_* that the projection bound is derived from.
-    const opening = 1 - gather;
-    const rotY = bodyRotationY;
-    const rotX = Math.cos(clock * 0.09) * MAX_ROT_X * opening;
-
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-
-    for (const particle of particles) {
-      const local = clamp01((gather - particle.delay) / (1 - GATHER_STAGGER));
-      const eased = easeGather(local);
-
-      let x = particle.sx + (particle.tx - particle.sx) * eased;
-      let y = particle.sy + (particle.ty - particle.sy) * eased;
-      const z = particle.sz + (particle.tz - particle.sz) * eased;
-
-      const point = project(x, y, z, rotY, rotX, focalLength, cx, cy);
-      if (!point) continue;
-      if (
-        point.x < -48 ||
-        point.x > width + 48 ||
-        point.y < -48 ||
-        point.y > height + 48
-      ) {
-        continue;
-      }
-
-      // Nearer particles are larger, brighter and use denser glyphs.
-      const depth = clamp01((point.depth + spreadZ) / (2 * spreadZ));
-      const near = 1 - depth;
-      const size =
-        (scatteredSize + (assembledSize - scatteredSize) * gather) *
-        particle.size *
-        point.scale;
-      if (size < 1.1) continue;
-
-      const glyphIndex =
-        (particle.glyph +
-          Math.floor(clock * particle.glyphRate + particle.glyphPhase)) %
-        GLYPHS.length;
-      const glyph = GLYPHS[glyphIndex];
-      const dense = DENSE_GLYPHS.has(glyph);
-
-      const scatteredAlpha = 0.3 + near * 0.62;
-      const assembledAlpha = 0.62 + near * 0.38;
-      const baseAlpha =
-        scatteredAlpha + (assembledAlpha - scatteredAlpha) * gather;
-      let alpha = baseAlpha * (0.5 + 0.5 * Math.min(1, point.scale));
-
-      // Fade fully to zero at the field edge so the cloud dissolves instead of
-      // ending on the clipped boundary with a flat-cut glyph.
-      const edgeX = Math.min(point.x, width - point.x) / (width * 0.16);
-      const edgeY = Math.min(point.y, height - point.y) / (height * 0.16);
-      const edge = clamp01(Math.min(edgeX, edgeY));
-      alpha *= edge;
-      if (alpha < 0.01) continue;
-
-      context.fillStyle = starColor(particle.tone, alpha, FIELD_VIOLET_TONE);
-
-      context.font = `${dense ? 400 : 300} ${size.toFixed(1)}px ${fontFamily}`;
-      context.fillText(glyph, point.x, point.y);
-    }
+  function syncPose() {
+    pose.gather = gather;
+    pose.parallax = parallax;
+    pose.opened = opened;
+    pose.clock = clock;
+    pose.bodyRotationY = bodyRotationY;
   }
 
-  function renderAmbient(seconds: number) {
-    if (!ambientContext || !ambientCanvas) return;
+  function renderMain(now: number) {
+    if (!context || !built || !sprites) return;
+    syncPose();
+    drawField(context, width, height, dpr, built, pose, sprites);
+    lastMainDraw = now;
+  }
 
-    ambientContext.setTransform(ambientDpr, 0, 0, ambientDpr, 0, 0);
-    ambientContext.clearRect(0, 0, width, height);
-    ambientContext.textAlign = "center";
-    ambientContext.textBaseline = "middle";
-
-    for (const star of built?.ambient ?? []) {
-      const x = star.ax + Math.sin(seconds * star.freqX + star.phaseX) * star.amp;
-      const y = star.ay + Math.cos(seconds * star.freqY + star.phaseY) * star.amp;
-      if (x < -32 || x > width + 32 || y < -32 || y > height + 32) continue;
-
-      const glyphIndex =
-        (star.glyph +
-          Math.floor(seconds * star.glyphRate + star.glyphPhase)) %
-        GLYPHS.length;
-      const glyph = GLYPHS[glyphIndex];
-      const pulse = 0.62 + 0.38 * Math.sin(seconds * star.alphaFreq + star.alphaPhase);
-      const alpha = star.baseAlpha * pulse;
-      if (alpha < 0.01) continue;
-
-      ambientContext.fillStyle = starColor(star.tone, alpha, AMBIENT_VIOLET_TONE);
-      const dense = DENSE_GLYPHS.has(glyph);
-      ambientContext.font = `${dense ? 400 : 300} ${star.size.toFixed(1)}px ${fontFamily}`;
-      ambientContext.fillText(glyph, x, y);
-    }
+  function renderAmbient(now: number) {
+    if (!ambientContext || !built || !sprites) return;
+    syncPose();
+    drawAmbient(ambientContext, width, height, ambientDpr, built, pose, sprites);
+    lastAmbientDraw = now;
   }
 
   function tick(now: number) {
@@ -208,14 +199,53 @@
     // rotation are refresh-rate independent and never accumulate frame drift.
     clock = now / 1000;
 
+    /*
+      The break is an event, not a position, so it eases toward its target
+      instead of tracking an input. The step is the same 7.5% of the remaining
+      distance the 60 Hz loop always used, but scaled by the frame's real elapsed
+      time: on a slower machine the gesture still lands in about 0.9s instead of
+      stretching to several seconds. The first frame after the click always uses
+      a nominal 60 Hz step, so the mark starts moving from the click itself.
+    */
+    const delta = gatherTarget - gather;
+    if (Math.abs(delta) > 0.004) {
+      const elapsed = lastFrameMs > 0 ? Math.max(0, now - lastFrameMs) : 1000 / 60;
+      const step = Math.min(
+        BREAK_MAX_STEP,
+        1 - Math.pow(1 - BREAK_STEP, elapsed / (1000 / 60)),
+      );
+      gather = clamp01(gather + delta * step);
+    } else if (gather !== gatherTarget) {
+      gather = gatherTarget;
+    }
+    lastFrameMs = now;
+
     // One rotation drives the whole field, so the stars cannot drift away from the
     // mark they belong to.
     bodyRotationY = Math.sin(clock * 0.12) * MAX_ROT_Y * (1 - gather);
 
-    renderAmbient(clock);
-    renderMain();
+    /*
+      At full assembly the mark is static apart from its glyphs. Repainting a
+      900-star field every frame only to swap a few glyphs costs the visitor's
+      machine far more than the effect is worth, so the mark redraws at a
+      readable cadence while the sky — the layer that is actually moving — keeps
+      its own. The break and the handover always draw every frame.
+    */
+    const atRest = gather === 1 && gatherTarget === 1 && parallax === 0;
+    if (!atRest || now - lastAmbientDraw >= IDLE_AMBIENT_MS) {
+      renderAmbient(now);
+    }
+    if (!atRest || now - lastMainDraw >= IDLE_MAIN_MS) {
+      renderMain(now);
+    }
 
-    if (motionEnabled && visible && !document.hidden) {
+    /*
+      The loop keeps running until the break has landed, even once the opening has
+      scrolled out of view. Otherwise the scroll that follows the click would
+      freeze the cloud mid-scatter and leave the mark half-broken behind the page.
+    */
+    const settling = Math.abs(gatherTarget - gather) > 0.004;
+    if (motionEnabled && !document.hidden && (visible || settling)) {
       frame = requestAnimationFrame(tick);
     } else {
       running = false;
@@ -223,11 +253,17 @@
   }
 
   function start() {
-    if (running || !motionEnabled || !visible || document.hidden) return;
+    if (running || !motionEnabled || document.hidden) return;
+    if (!visible && Math.abs(gatherTarget - gather) <= 0.004) return;
     running = true;
     frame = requestAnimationFrame(tick);
   }
 
+  /**
+   * Fit the backing store to the stage at the capped device-pixel ratio, and
+   * keep the CSS box at the logical size. The renderer works in logical pixels,
+   * so the transform does the scaling rather than every star.
+   */
   function sizeCanvas(target: HTMLCanvasElement, ratio: number) {
     target.width = Math.max(1, Math.round(width * ratio));
     target.height = Math.max(1, Math.round(height * ratio));
@@ -246,28 +282,60 @@
     sizeCanvas(canvas, dpr);
     sizeCanvas(ambientCanvas, ambientDpr);
     built = buildField(width, height);
-    renderAmbient(clock);
-    renderMain();
+    const now = performance.now();
+    clock = now / 1000;
+    bodyRotationY = Math.sin(clock * 0.12) * MAX_ROT_Y * (1 - gather);
+    renderAmbient(now);
+    renderMain(now);
   }
 
   /**
-   * Native scroll is the only input: the mark is fully gathered at the top of the
-   * scene and fully dispersed by the time the sticky scene leaves. Reading the
-   * live geometry keeps direct hashes, resizes, quick reversals and back-to-top in
-   * sync.
+   * Open the door.
+   *
+   * The break and the surface lift are one gesture: the mark scatters, the page
+   * underneath is released, and the dark gives way to paper. It is idempotent —
+   * a pointer click and a keyboard activation can both land, and the second one
+   * is a no-op rather than a second transition.
    */
-  function computeGather() {
-    if (!scene || !sticky) return;
-    const total = scene.offsetHeight - sticky.offsetHeight;
-    const scrolled = -scene.getBoundingClientRect().top;
-    // Linear in the scroll position, so every pixel the visitor moves moves the
-    // cloud by the same amount and the gesture is theirs rather than an ease the
-    // page performs at them. An eased mapping here would also hold the mark still
-    // for the first third of the scene, which is the hold this scene exists to
-    // avoid.
-    const progress = total > 4 ? clamp01(scrolled / total) : 0;
-    const next = 1 - progress;
-    if (Math.abs(next - gather) > 0.0005) gather = next;
+  function open() {
+    if (opened) return;
+    opened = true;
+    gatherTarget = 0;
+    // The gesture starts at the click, not at the end of the last idle frame.
+    lastFrameMs = 0;
+    start();
+
+    // The document is released in the same frame the mark starts moving, so the
+    // visitor can follow the break down into the page rather than waiting it out.
+    document.documentElement.removeAttribute("data-opening-held");
+
+    /*
+      The handover is a drift, not a jump.
+
+      The sky does not fade where it is: it slides upward in parallax while the
+      ground lifts from the opening's dark to the site's paper, and only then does
+      the page change. One second is the whole gesture — long enough that the
+      stars visibly travel, short enough that it never feels like waiting.
+
+      The drift is driven by the same clock as the surface lift (see `drift` and
+      `surfaceLift`), so the paper arrives exactly as the sky leaves the top.
+    */
+    const driftStart = performance.now();
+    const drift = () => {
+      const elapsed = performance.now() - driftStart;
+      driftProgress = clamp01(elapsed / DRIFT_MS);
+      if (driftProgress < 1) {
+        requestAnimationFrame(drift);
+        return;
+      }
+      // The opening hands over to About: the site is a set of pages now, so
+      // there is nothing below the mark to scroll to. `__flabHoldPage` lets a
+      // test keep the opening in place while it samples the handover.
+      if (!(window as unknown as { __flabHoldPage?: boolean }).__flabHoldPage) {
+        window.location.assign("/about/");
+      }
+    };
+    requestAnimationFrame(drift);
   }
 
   function removeCanvases() {
@@ -309,6 +377,22 @@
       context = nextContext;
     }
 
+    /*
+      Every star is a pre-rasterised glyph from here on. Building the sprites
+      before the first frame keeps the opening's first paint a single blit loop
+      instead of a font parse per star, and it is cheap enough to do on the
+      first frame rather than behind a spinner.
+    */
+    if (!sprites) {
+      sprites = createGlyphSprites(fontFamily);
+      if (!sprites) {
+        removeCanvases();
+        motionEnabled = false;
+        collapsed = true;
+        return;
+      }
+    }
+
     resize();
     // If the field could not be built at all, the stage would be blank; fall back
     // to the SVG mark and collapse the scene instead.
@@ -318,7 +402,6 @@
       collapsed = true;
       return;
     }
-    computeGather();
     start();
   }
 
@@ -329,12 +412,20 @@
     frame = 0;
     running = false;
     removeCanvases();
+    // The sprites are the only large allocation the stage holds; let them go
+    // while motion is off, and rebuild them if it comes back.
+    sprites = undefined;
     bodyRotationY = 0;
     gather = 1;
+    gatherTarget = 1;
+    lastFrameMs = 0;
+    // Without motion there is no door to open, so the page is never held.
+    document.documentElement.removeAttribute("data-opening-held");
   }
 
   onMount(() => {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let disposed = false;
     fontFamily =
       getComputedStyle(document.documentElement)
         .getPropertyValue("--font-mono")
@@ -345,22 +436,9 @@
       else enableMotion();
     }
 
-    /**
-     * Scroll drives the mark, so it is also what the pose is read from: the mark
-     * has no other input.
-     */
-    function handleScroll() {
-      if (scrollFrame) return;
-      scrollFrame = requestAnimationFrame(() => {
-        scrollFrame = 0;
-        computeGather();
-      });
-    }
-
     const resizeObserver = new ResizeObserver(() => {
       if (!motionEnabled) return;
       resize();
-      computeGather();
       start();
     });
     resizeObserver.observe(field);
@@ -386,12 +464,28 @@
     }
 
     document.addEventListener("visibilitychange", handleVisibility);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("hashchange", handleScroll);
     motionQuery.addEventListener("change", syncPreference);
     syncPreference();
-    // A deep link may land mid-scene, so read the live geometry once at mount.
-    computeGather();
+
+    /*
+      The sprites are rasterised from the page's own monospace face. Until the
+      face has loaded the browser falls back to a system monospace, so the first
+      frames are drawn from fallback glyphs; once the real face is ready the
+      sprites are rebuilt and the two layers are redrawn in place. Without this
+      the mark would keep the fallback type for as long as the page lived.
+    */
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (disposed || !motionEnabled) return;
+        const next = createGlyphSprites(fontFamily);
+        if (!next) return;
+        sprites = next;
+        const now = performance.now();
+        clock = now / 1000;
+        renderAmbient(now);
+        renderMain(now);
+      });
+    }
 
     /*
       The first frame is already on the canvas (resize drew it synchronously), so
@@ -403,25 +497,28 @@
     window.dispatchEvent(new CustomEvent("flab:ready"));
 
     return () => {
+      disposed = true;
       motionQuery.removeEventListener("change", syncPreference);
       document.removeEventListener("visibilitychange", handleVisibility);
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("hashchange", handleScroll);
-      if (scrollFrame) cancelAnimationFrame(scrollFrame);
+      document.documentElement.removeAttribute("data-opening-held");
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       if (frame) cancelAnimationFrame(frame);
       removeCanvases();
+      sprites = undefined;
     };
   });
 </script>
 
 <div
   class="sculpture"
+  data-opening
   style:--caption-fade={captionFade}
   data-motion={motionEnabled ? "on" : "off"}
   data-collapsed={collapsed ? "true" : "false"}
+  data-opened={opened ? "true" : "false"}
   data-gather={gather.toFixed(3)}
+  style:--surface-lift={surfaceLift.toFixed(3)}
   data-focal={Math.round(built?.focalLength ?? 0)}
   data-depth-bound={Math.round(built?.depthBound ?? 0)}
   data-glyph-variety={built?.glyphVariety ?? 0}
@@ -431,22 +528,33 @@
     <div class="sculpture-sticky" bind:this={sticky}>
       <div class="sculpture-field" bind:this={field}>
         <!--
-          The filled mark ships in the server HTML and remains the reduced-motion,
-          no-JavaScript and error fallback. It is the same geometry the particle
-          targets are sampled from.
+          The mark is the door. It is a real button so the keyboard and assistive
+          technology can open it, and the filled SVG inside is both the visible
+          affordance and the reduced-motion / no-JavaScript fallback — the same
+          geometry the particle targets are sampled from.
         -->
-        <div class="flab-mark" aria-hidden="true">
-          <svg viewBox={`0 0 ${FLAB_VIEWBOX.width} ${FLAB_VIEWBOX.height}`}>
-            <path d={FLAB_PATH} fill="currentColor" fill-rule={FLAB_FILL_RULE} />
-          </svg>
-        </div>
+        <button
+          class="flab-trigger"
+          bind:this={trigger}
+          type="button"
+          aria-label="Open the portfolio"
+          onclick={() => open()}
+        >
+          <span class="flab-mark" aria-hidden="true">
+            <svg viewBox={`0 0 ${FLAB_VIEWBOX.width} ${FLAB_VIEWBOX.height}`}>
+              <path d={FLAB_PATH} fill="currentColor" fill-rule={FLAB_FILL_RULE} />
+            </svg>
+          </span>
+        </button>
       </div>
       <div class="opening-caption">
         <div class="opening-identity">
           <p>{ownerName}</p>
           <p>Web applications. Realtime systems.</p>
         </div>
-        <p class="opening-scroll">Scroll to explore <span aria-hidden="true">↓</span></p>
+        <p class="opening-scroll">
+          Click the mark <span aria-hidden="true">↗</span>
+        </p>
       </div>
     </div>
   </div>
@@ -493,11 +601,14 @@
   .opening-identity p:first-child {
     font-weight: 600;
     letter-spacing: -0.02em;
+    /* The caption sits on the opening's dark, so it takes the opening's ink. */
+    color: var(--opening-ink);
   }
   .opening-identity p:last-child,
   .opening-scroll {
-    color: var(--muted-ink);
+    color: var(--opening-muted);
     font: 400 0.6875rem/1.5 var(--font-mono);
+    transition: color 700ms cubic-bezier(0.4, 0, 0.2, 1) 350ms;
   }
   .opening-scroll {
     display: flex;
@@ -505,14 +616,15 @@
     gap: 0.75rem;
   }
   .opening-scroll span {
-    color: var(--accent);
+    color: var(--opening-accent);
     font-size: 1.125rem;
+    transition: color 700ms cubic-bezier(0.4, 0, 0.2, 1) 350ms;
   }
   .flab-mark {
     width: 100%;
     display: grid;
     place-items: center;
-    color: var(--ink);
+    color: var(--opening-ink);
   }
   .flab-mark svg {
     width: min(66vw, 20rem);
@@ -561,33 +673,103 @@
   }
   :global(.sculpture-ambient) {
     z-index: 1;
+    pointer-events: none;
   }
   :global(.sculpture-canvas) {
     z-index: 2;
+    /* The canvas paints the mark; the button over it is what takes the click. */
+    pointer-events: none;
   }
 
   /*
-    The scroll scene. The section is taller than the viewport and the stage sticks
-    inside it, so the visitor's own scroll is what breaks the mark apart and
-    reforms it. The extra length is the gesture, reserved pre-paint and retained
-    once there is a canvas to drive. Error/reduced-motion overrides collapse it.
-
-    Reserve the sticky viewport pre-paint too, so the server-rendered SVG is
-    centred in the same initial full viewport and does not jump ~128px when the
-    component hydrates. Collapsed overrides below win over this.
+    The opening holds the viewport. There is no second screen of scroll to
+    travel through: the mark is the door, and the page beneath it is released on
+    the click. The dark surface is the opening's own, and it lifts to the site's
+    paper only once the mark has finished scattering — a surface that turns
+    light while the stars are still on it would erase them.
   */
   :global(html.motion) .sculpture-scene,
   .sculpture[data-motion="on"] .sculpture-scene {
-    height: 225vh;
-    height: 225dvh;
+    /* Full-bleed: the opening is the whole viewport, and the fixed header floats
+       over it rather than shortening it. */
+    height: 100vh;
+    height: 100dvh;
+    /*
+      The stage paints nothing. The sky is a background for the page, not a panel
+      inside it: a surface here would draw a visible edge where the stage ends and
+      the page begins, which is exactly the box the opening is meant not to have.
+      The ground is owned by <html>, which mixes the same lift.
+    */
+    background: transparent;
   }
+  /*
+    The stage is positioned rather than sticky. A sticky element only travels
+    while its container has room left to scroll, and the opening's container is
+    exactly its own height — there is no room, so sticky would never engage and
+    the stage would sit under the fixed header. The opening does not scroll
+    anyway: it holds the viewport until the door opens.
+  */
   :global(html.motion) .sculpture-sticky,
   .sculpture[data-motion="on"] .sculpture-sticky {
-    position: sticky;
-    top: 0;
+    position: relative;
     height: 100vh;
     height: 100dvh;
     padding-block: 0;
+  }
+  /*
+    The stage pins once the opening is open, and the scene grows by one viewport
+    of runway below it. That runway is the scroll the parallax spends: the visitor
+    keeps scrolling, the sky slides up, and the stage never moves.
+  */
+  .sculpture[data-opened="true"] .sculpture-sticky {
+    position: sticky;
+    top: var(--header-offset);
+  }
+  .sculpture-scene[data-runway="true"] {
+    height: calc(200vh - var(--header-offset));
+    height: calc(200dvh - var(--header-offset));
+  }
+  /*
+    The trigger. It carries the mark, so it is sized like the mark and stays
+    invisible as a control: no border, no background, no padding. The focus ring
+    is the one thing it adds, because a door nobody can see they are standing at
+    is not a door.
+
+    It is a third layer over the two canvases rather than a box around the SVG:
+    once the canvas is drawing, the SVG is hidden and the button would collapse
+    to nothing, leaving the door unclickable. The hit area is a circle sized to
+    the mark instead.
+  */
+  .flab-trigger {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: min(66vw, 20rem, calc(52vh * 402 / 272));
+    width: min(66vw, 20rem, calc(52dvh * 402 / 272));
+    aspect-ratio: 402 / 272;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--opening-ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 700ms cubic-bezier(0.4, 0, 0.2, 1) 350ms;
+  }
+  @media (min-width: 760px) {
+    .flab-trigger {
+      width: min(44vw, 40rem, calc(52vh * 402 / 272));
+      width: min(44vw, 40rem, calc(52dvh * 402 / 272));
+    }
+  }
+  .sculpture[data-opened="true"] .flab-trigger {
+    cursor: default;
+    pointer-events: none;
+  }
+  .flab-trigger:focus-visible {
+    outline: 2px solid var(--opening-accent);
+    outline-offset: 1rem;
+    border-radius: 2px;
   }
   :global(html.motion) .opening-caption,
   .sculpture[data-motion="on"] .opening-caption {

@@ -98,15 +98,67 @@ export const profileRecords = [
 ];
 
 /**
- * Each project carries an `image`, the plate behind its source study. It is
- * atmosphere rather than evidence: the study stays the thing a visitor reads,
- * and the plate is duotoned into the page so it never competes with it.
+ * The Profile interlude's copy.
+ *
+ * It is the short human statement between the work and the writing: the
+ * statement itself, one paragraph of first-person context drawn from the
+ * introduction, and three working principles. The evidence records below stay
+ * the factual layer and are reached through their own disclosure.
+ */
+export const profileStatement = "I like systems that explain themselves.";
+
+export const profileIntro =
+  "I work in TypeScript across web and realtime applications, and on the tooling that carries a change from request to deploy. The parts I care about are the ones a stranger can check: the boundary, the workflow, the note left behind.";
+
+export const profilePrinciples = [
+  {
+    index: "01",
+    title: "Make boundaries visible",
+    note: "Packages, protocols and responsibilities named where they can be read.",
+  },
+  {
+    index: "02",
+    title: "Show the workflow",
+    note: "The path from request to deploy, with its approvals kept as steps.",
+  },
+  {
+    index: "03",
+    title: "Keep learning in public",
+    note: "CTF notes and writeups in the open, as notes rather than credentials.",
+  },
+];
+
+/**
+ * The Archive's five learning topics.
+ *
+ * These are the subjects the archive's own copy names, kept as plain labels:
+ * no counts, achievements or links, because the archive states none. The Archive
+ * constellation gathers a star over each of them.
+ */
+export const archiveTopics = [
+  "Cryptography",
+  "Digital forensics",
+  "Reverse engineering",
+  "Binary exploitation",
+  "Smart-contract security",
+];
+
+/**
+ * Project previews describe public source material, not invented product screens.
+ * The source references and the evidence they describe stay together here.
+ *
+ * `kind` is the short label the Work index prints beside a project, and
+ * `narrative` is the paragraph the selected project reveals: what the project is
+ * and what its public structure argues, without claims the source cannot carry.
  */
 export const projects = [
   {
     id: "wordychain",
     index: "01",
     name: "WordyChain",
+    kind: "Realtime / TypeScript",
+    narrative:
+      "Realtime, web, shared, dictionary and game-core are separate packages with their own tests. The split is the argument: each boundary names what it owns, so the protocol and the rules can be read without the rest of the application.",
     deck: "Realtime and web boundaries, kept visible.",
     structureLabel: "Visible WordyChain packages",
     structure: ["web", "realtime", "shared", "dictionary", "game-core"],
@@ -129,6 +181,9 @@ export const projects = [
     id: "jmc",
     index: "02",
     name: "JMC",
+    kind: "Web application",
+    narrative:
+      "A judged code-execution platform: a Next.js application, PostgreSQL through Prisma, and a sandboxed runner for several submission languages. The Compose file is the shortest true description of its shape — an application container and a database, wired together locally.",
     deck: "A documented web application stack.",
     structureLabel: "Documented JMC stack",
     structure: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Docker"],
@@ -149,6 +204,9 @@ export const projects = [
     id: "harness",
     index: "03",
     name: "harness-agentic-sdlc",
+    kind: "Workflow tooling",
+    narrative:
+      "A repository-local harness for agent-driven delivery. The workflow is the product: request, plan, approve, implement, validate, review, deploy, verify — each step visible, with its approvals recorded rather than assumed.",
     deck: "Workflow governance for agent-driven delivery.",
     structureLabel: "Documented harness-agentic-sdlc surface",
     structure: ["TypeScript", "CLI", "YAML workflows", "Mission Control", "JSON output"],

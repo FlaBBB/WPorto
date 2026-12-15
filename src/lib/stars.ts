@@ -16,9 +16,20 @@ export const GLYPHS = ["+", "·", "•", "✳", "✦", "⋆", "✧", "﹡", "⋅
  */
 export const DENSE_GLYPHS = new Set(["•", "✳", "✦", "✧", "﹡", "✶", "⁕"]);
 
-/** Channel triplets for the two star inks, for use in `rgba()`. */
+/**
+ * Channel triplets for the two star inks, for use in `rgba()`.
+ *
+ * There are two sets because the stars are drawn on two different grounds. On
+ * the opening's dark the ink is near-white and the accent is the light violet;
+ * on the site's paper the same near-white would be invisible, so the ink is the
+ * page's own deep plum and the accent is the darker violet. A star is always
+ * darker than its ground, never lighter.
+ */
 export const STAR_INK = "236, 232, 244";
 export const STAR_VIOLET = "167, 139, 250";
+/** The paper-ground inks: deep plum and the site accent, both darker than paper. */
+export const STAR_INK_ON_PAPER = "26, 23, 32";
+export const STAR_VIOLET_ON_PAPER = "58, 38, 148";
 
 /**
  * The same two inks as solid colours, for the layers that paint with CSS instead
@@ -49,8 +60,19 @@ export function rand(index: number, salt: number) {
   return ((value ^ (value >>> 16)) >>> 0) / 4294967296;
 }
 
-/** A star's paint string: violet above the accent threshold, off-white below it. */
-export function starColor(tone: number, alpha: number, violetAbove: number) {
-  const ink = tone > violetAbove ? STAR_VIOLET : STAR_INK;
-  return `rgba(${ink}, ${alpha.toFixed(3)})`;
+/**
+ * A star's paint string: violet above the accent threshold, ink below it.
+ *
+ * `onPaper` selects the ink pair for the ground the star is drawn on, so the
+ * same field reads correctly on the opening's dark and on the site's paper.
+ */
+export function starColor(
+  tone: number,
+  alpha: number,
+  violetAbove: number,
+  onPaper = false,
+) {
+  const violet = onPaper ? STAR_VIOLET_ON_PAPER : STAR_VIOLET;
+  const ink = onPaper ? STAR_INK_ON_PAPER : STAR_INK;
+  return `rgba(${tone > violetAbove ? violet : ink}, ${alpha.toFixed(3)})`;
 }

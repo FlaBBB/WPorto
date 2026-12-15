@@ -1,266 +1,202 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import gsap from "gsap";
   import type { WritingEntry } from "../lib/writing";
   import { padIndex } from "../lib/writing";
-  import SectionHeading from "./SectionHeading.svelte";
 
   /**
-   * The Writing section: the newest entries as a feed, with a plate that changes
-   * as the visitor moves down it.
+   * Writing: one writeup, presented as one investigation.
    *
-   * The list is the content. The plate beside it is decorative: it shows the
-   * entry the visitor is on, and every entry is still a real link with its
-   * title, deck and date in the flow. Because the feed is driven by whatever is
-   * newest, nothing here assumes a particular article — the section reads the
-   * list it is given, and works for one entry or ten.
+   * The five challenges are the writeup's contents, not five articles. All five
+   * are listed at once and one of them is selected; the reading area beside the
+   * list shows that challenge's deck, approach and link, and the evidence caption
+   * names it. The selection is a native radio group, so it survives hydration,
+   * works without JavaScript, and answers to the arrow keys. Hover only enhances
+   * the same state; nothing here autoplays or moves the page.
    *
-   * Motion is split in two. The plate's entrance and its crossfade are GSAP
-   * timelines owned here; the rows' own fade-in is the page module's
-   * `data-reveal` work, so this component never writes the properties that
-   * module owns. Reduced motion keeps the plate on its first entry and drops the
-   * crossfade, the parallax and the touch auto-cycle.
+   * The plate is the real event scoreboard, kept in its own colours. That is the
+   * only place on this surface where the CTF's palette appears.
    */
   let { entries, allHref = "/writing/" }: {
     entries: WritingEntry[];
     allHref?: string;
   } = $props();
 
+  const entry = $derived(entries[0]);
   let host: HTMLDivElement;
-  let plate: HTMLDivElement;
-  let plates: HTMLDivElement[] = [];
-  let rows: HTMLAnchorElement[] = [];
-  let active = 0;
-  let mounted = false;
-
-  const motionQuery = () => window.matchMedia("(prefers-reduced-motion: reduce)");
-  const touchFirst = () => window.matchMedia("(hover: none)").matches;
-
-  /** Show one entry's plate, crossfading from whichever was showing. */
-  function select(index: number, animate: boolean) {
-    if (!mounted || index === active && animate) return;
-    const previous = active;
-    active = index;
-    rows.forEach((row, rowIndex) => row.toggleAttribute("data-active", rowIndex === index));
-    const still = !animate || motionQuery().matches;
-    if (still) {
-      plates.forEach((node, plateIndex) => {
-        node.style.opacity = plateIndex === index ? "1" : "0";
-        node.style.transform = "none";
-      });
-      return;
-    }
-    const incoming = plates[index];
-    const outgoing = plates[previous];
-    if (!incoming) return;
-    gsap.killTweensOf(plates);
-    gsap.set(incoming, { zIndex: 2, opacity: 0, scale: 1.04 });
-    gsap.to(incoming, {
-      opacity: 1,
-      scale: 1,
-      duration: 0.7,
-      ease: "power3.out",
-      onComplete: () => {
-        // Hand the finished plate back to the stack, so the next change starts
-        // from a clean layer instead of accumulating z-indexes.
-        gsap.set(incoming, { zIndex: 1 });
-        gsap.set(outgoing, { opacity: 0 });
-      },
-    });
-  }
 
   onMount(() => {
-    mounted = true;
-    const motion = motionQuery();
-    plates = [...host.querySelectorAll<HTMLDivElement>(".writing-plate")];
-    rows = [...host.querySelectorAll<HTMLAnchorElement>(".writing-row")];
-
-    const paint = (index: number, animate: boolean) => select(index, animate);
-
-    paint(0, false);
-
-    /* ---- entrance ------------------------------------------------------- */
-    let entered = false;
-    let visible = false;
-    let cycle = 0;
-
-    function playEntrance() {
-      if (motion.matches) return;
-      gsap.from(plate, {
-        opacity: 0,
-        scale: 0.97,
-        duration: 1,
-        ease: "power3.out",
-      });
-    }
-
-    function startCycle() {
-      if (cycle || motion.matches || !touchFirst() || !visible || document.hidden) return;
-      if (entries.length < 2) return;
-      cycle = window.setInterval(() => {
-        if (!visible || document.hidden || motion.matches) return;
-        paint((active + 1) % entries.length, true);
-      }, 5200);
-    }
-
-    function stopCycle() {
-      if (cycle) window.clearInterval(cycle);
-      cycle = 0;
-    }
-
-    const observer = new IntersectionObserver(
-      (observed) => {
-        visible = observed.some((entry) => entry.isIntersecting);
-        if (visible && !entered) {
-          entered = true;
-          playEntrance();
-        }
-        if (visible) startCycle();
-        else stopCycle();
-      },
-      { threshold: 0.2 },
-    );
-    observer.observe(host);
-
-    /* ---- pointer -------------------------------------------------------- */
-    let rotateX: ((value: number) => void) | undefined;
-    let rotateY: ((value: number) => void) | undefined;
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const choices = [...host.querySelectorAll<HTMLInputElement>(".writing-choice")];
+    const HOVER_INTENT = 110;
+    let hoverTimer = 0;
 
-    if (finePointer.matches && !motion.matches) {
-      gsap.set(plate, { transformPerspective: 1200 });
-      rotateX = gsap.quickTo(plate, "rotationX", { duration: 0.8, ease: "power3.out" });
-      rotateY = gsap.quickTo(plate, "rotationY", { duration: 0.8, ease: "power3.out" });
+    function clearIntent() {
+      window.clearTimeout(hoverTimer);
+      hoverTimer = 0;
     }
 
-    function move(event: PointerEvent) {
-      if (!rotateX || !rotateY || event.pointerType !== "mouse") return;
-      const box = plate.getBoundingClientRect();
-      const x = (event.clientX - box.left) / box.width - 0.5;
-      const y = (event.clientY - box.top) / box.height - 0.5;
-      rotateY?.(x * 7);
-      rotateX?.(-y * 7);
+    /** Select a challenge the pointer is resting on, without moving the page. */
+    function select(choice: HTMLInputElement) {
+      if (choice.checked) return;
+      host.dataset.input = "pointer";
+      choice.checked = true;
     }
 
-    function rest() {
-      rotateX?.(0);
-      rotateY?.(0);
-    }
-
-    /* ---- preferences and visibility ------------------------------------ */
-    function syncPreference() {
-      if (motion.matches) {
-        stopCycle();
-        gsap.killTweensOf([plate, ...plates]);
-        gsap.set(plate, { clearProps: "opacity,transform" });
-        rest();
-        select(active, false);
-      } else {
-        startCycle();
-      }
-    }
-
-    function syncVisibility() {
-      if (document.hidden) stopCycle();
-      else startCycle();
-    }
-
-    plate.addEventListener("pointermove", move);
-    plate.addEventListener("pointerleave", rest);
-    motion.addEventListener("change", syncPreference);
-    document.addEventListener("visibilitychange", syncVisibility);
-
-    // Rows switch the plate on hover and on focus, so the same visual works for
-    // a mouse, a keyboard, and a touch tap that focuses the link.
-    const bind = rows.map((row, index) => {
-      const enter = () => paint(index, true);
-      row.addEventListener("pointerenter", enter);
-      row.addEventListener("focus", enter);
-      return { row, enter };
+    const listeners = choices.map((choice) => {
+      const row = choice.nextElementSibling as HTMLElement;
+      // Resizing can deliver pointerenter under a resting cursor. Only real
+      // pointer movement may take over a keyboard choice.
+      const move = (event: PointerEvent) => {
+        if (!finePointer.matches || event.pointerType !== "mouse" || event.buttons || hoverTimer) return;
+        if (choice.checked) return;
+        hoverTimer = window.setTimeout(() => {
+          hoverTimer = 0;
+          if (document.hidden || !finePointer.matches) return;
+          select(choice);
+        }, HOVER_INTENT);
+      };
+      row.addEventListener("pointermove", move);
+      row.addEventListener("pointerleave", clearIntent);
+      return () => {
+        row.removeEventListener("pointermove", move);
+        row.removeEventListener("pointerleave", clearIntent);
+      };
     });
 
+    host.addEventListener("pointerdown", clearIntent);
+    host.addEventListener("keydown", clearIntent);
+    host.addEventListener("change", clearIntent);
+    finePointer.addEventListener("change", clearIntent);
+    document.addEventListener("visibilitychange", clearIntent);
+    host.dataset.hoverReady = "";
+
     return () => {
-      observer.disconnect();
-      stopCycle();
-      plate.removeEventListener("pointermove", move);
-      plate.removeEventListener("pointerleave", rest);
-      motion.removeEventListener("change", syncPreference);
-      document.removeEventListener("visibilitychange", syncVisibility);
-      for (const { row, enter } of bind) {
-        row.removeEventListener("pointerenter", enter);
-        row.removeEventListener("focus", enter);
-      }
-      gsap.killTweensOf([plate, ...plates]);
+      clearIntent();
+      delete host.dataset.hoverReady;
+      for (const remove of listeners) remove();
+      host.removeEventListener("pointerdown", clearIntent);
+      host.removeEventListener("keydown", clearIntent);
+      host.removeEventListener("change", clearIntent);
+      finePointer.removeEventListener("change", clearIntent);
+      document.removeEventListener("visibilitychange", clearIntent);
     };
   });
 </script>
 
-<div class="writing-layout" bind:this={host}>
-  <div class="writing-head">
+<div class="writing-investigation" bind:this={host}>
+  <header class="writing-head">
     <div class="writing-heading">
-      <SectionHeading
-        index="02"
-        label="Writing"
-        headingId="writing-heading"
-        title="Latest writing."
-        intro="Notes from the work: reverse-engineering writeups, and what the tools left out."
-      />
+      <p class="eyebrow">03 / Writing</p>
+      <h2 id="writing-heading" class="section-title writing-title">
+        <span class="writing-title-line">One writeup.</span>
+        <span class="writing-title-line writing-title-accent">Five rabbit holes.</span>
+      </h2>
+      {#if entry}
+        <p class="writing-result">
+          <span>{entry.result}</span>
+          <span aria-hidden="true">·</span>
+          <span>{entry.event}</span>
+          <span aria-hidden="true">·</span>
+          <time datetime={entry.date}>{entry.dateLabel}</time>
+        </p>
+        <p class="writing-deck">{entry.deck}</p>
+      {/if}
     </div>
     <a class="writing-all" href={allHref}>
       All writing <span aria-hidden="true">↗</span>
     </a>
-  </div>
+  </header>
 
-  <div class="writing-grid" data-count={entries.length}>
-    <!--
-      The plate is a picture of the entry the visitor is on, not a control. The
-      list beside it carries every link, so nothing here is the only route to an
-      article.
-    -->
-    <div
-      class="writing-plate-frame"
-      bind:this={plate}
-      aria-hidden="true"
-      style={`--plate-ratio: ${entries[0]?.imageSize.width ?? 4} / ${entries[0]?.imageSize.height ?? 5}`}
-    >
-      <div class="writing-plates">
-        {#each entries as entry, index}
-          <div class="writing-plate" data-active={index === 0 ? "" : undefined}>
+  {#if entry}
+    <div class="writing-body">
+      <div
+        class="writing-challenges"
+        role="radiogroup"
+        aria-label={`Challenges in ${entry.title}. Choose one to read its approach; use the arrow keys to move between them.`}
+      >
+        {#each entry.challenges as challenge, index}
+          {#if index === 0}
+            <input
+              class="writing-choice visually-hidden"
+              type="radio"
+              name="writing-challenge"
+              id={`${challenge.slug}-choice`}
+              value={challenge.slug}
+              aria-labelledby={`${challenge.slug}-name`}
+              checked
+            />
+          {:else}
+            <input
+              class="writing-choice visually-hidden"
+              type="radio"
+              name="writing-challenge"
+              id={`${challenge.slug}-choice`}
+              value={challenge.slug}
+              aria-labelledby={`${challenge.slug}-name`}
+            />
+          {/if}
+          <label class="writing-challenge-row" for={`${challenge.slug}-choice`}>
+            <span class="writing-challenge-number" aria-hidden="true">{padIndex(index)}</span>
+            <span class="writing-challenge-name" id={`${challenge.slug}-name`}>{challenge.name}</span>
+            <span class="writing-challenge-points">{challenge.points}</span>
+          </label>
+        {/each}
+      </div>
+
+      <div class="writing-detail-column">
+        <!--
+          All five readings share one cell, so the area holds its height and the
+          evidence below never shifts when the visitor changes challenge.
+        -->
+        <div class="writing-details">
+          {#each entry.challenges as challenge}
+            <article class="writing-detail" data-slug={challenge.slug}>
+              <p class="writing-detail-deck">{challenge.deck}</p>
+              <p class="writing-detail-approach">{challenge.approach}</p>
+              <a class="writing-detail-link" href={challenge.href}>
+                Full writeup for {challenge.name} <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+          {/each}
+        </div>
+
+        <!--
+          The real event scoreboard, kept in colour: the CTF's own orange and
+          category colours are evidence, not decoration to be toned into the page.
+        -->
+        <figure class="writing-evidence">
+          <div class="writing-evidence-frame">
             <img
               src={entry.image}
-              alt=""
+              alt={entry.cover.alt}
               width={entry.imageSize.width}
               height={entry.imageSize.height}
               loading="lazy"
               decoding="async"
             />
           </div>
-        {/each}
+          <figcaption>
+            <p class="writing-evidence-meta">
+              <span class="writing-evidence-label">TCP1P International 2024 / Reverse</span>
+              <span class="writing-focus">
+                {#each entry.challenges as challenge}
+                  <span data-slug={challenge.slug}>{challenge.name} · {challenge.points}</span>
+                {/each}
+              </span>
+            </p>
+            <span>{entry.cover.caption}</span>
+          </figcaption>
+        </figure>
       </div>
     </div>
 
-    <ol class="writing-feed" aria-label="Latest writing">
-      {#each entries as entry, index}
-        <li data-reveal data-enter="right" data-enter-delay={(index * 0.07).toFixed(2)}>
-          <a
-            class="writing-row"
-            data-active={index === 0 ? "" : undefined}
-            href={`/writing/${entry.slug}/`}
-          >
-            <span class="writing-row-index" aria-hidden="true">{padIndex(index)}</span>
-            <span class="writing-row-body">
-              <span class="writing-row-meta">
-                <time datetime={entry.date}>{entry.dateLabel}</time>
-                <span aria-hidden="true">·</span>
-                <span>{entry.kind}</span>
-              </span>
-              <span class="writing-row-title">{entry.title}</span>
-              <span class="writing-row-deck">{entry.deck}</span>
-            </span>
-            <span class="writing-row-arrow" aria-hidden="true">↗</span>
-          </a>
-        </li>
-      {/each}
-    </ol>
-  </div>
+    <footer class="writing-footer">
+      <a class="text-link" href={entry.href}>
+        Read the full writeup <span aria-hidden="true">↗</span>
+      </a>
+      <p class="writing-footer-note">
+        {entry.contribution} <span aria-hidden="true">·</span> {entry.result}
+      </p>
+    </footer>
+  {/if}
 </div>

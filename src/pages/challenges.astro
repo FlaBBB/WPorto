@@ -1,0 +1,98 @@
+---
+/**
+ * Challenges: the authored set.
+ *
+ * Twenty-two challenges across eight events, every one with public source. The
+ * repository is the citation, so the page names the work and links out rather
+ * than restating each challenge's writeup.
+ */
+import Portfolio from "../layouts/Portfolio.astro";
+import { ownerName } from "../lib/portfolio";
+
+const REPO = "https://github.com/FlaBBB/ctf-challenges";
+
+type Challenge = {
+  name: string;
+  event: string;
+  category: string;
+  difficulty: "Beginner" | "Easy" | "Medium" | "Hard";
+};
+
+const CHALLENGES: Challenge[] = [
+  { name: "OhNoo", event: "SNI CTF 2024", category: "Reverse", difficulty: "Medium" },
+  { name: "wleee", event: "SNI CTF 2024", category: "Reverse", difficulty: "Medium" },
+  { name: "Baby game", event: "Seleksi Internal LKS 2024", category: "Binary Exploitation", difficulty: "Easy" },
+  { name: "Ez game", event: "Seleksi Internal LKS 2024", category: "Binary Exploitation", difficulty: "Easy" },
+  { name: "The game", event: "Seleksi Internal LKS 2024", category: "Binary Exploitation", difficulty: "Medium" },
+  { name: "bibit", event: "Seleksi Internal LKS 2024", category: "Reverse", difficulty: "Easy" },
+  { name: "rrec", event: "Seleksi Internal LKS 2024", category: "Web", difficulty: "Medium" },
+  { name: "titik-akhir", event: "Seleksi Internal LKS 2024", category: "Web", difficulty: "Easy" },
+  { name: "your-passcode-sir", event: "Seleksi Internal LKS 2024", category: "Reverse", difficulty: "Beginner" },
+  { name: "Need Architect for This", event: "Cyber Sentrix 2024", category: "Reverse", difficulty: "Medium" },
+  { name: "SBasc", event: "Perisai Aegis CTF 2025", category: "Blockchain", difficulty: "Medium" },
+  { name: "SMed", event: "Perisai Aegis CTF 2025", category: "Blockchain", difficulty: "Hard" },
+  { name: "Denasm", event: "META4SEC 2025", category: "Reverse", difficulty: "Hard" },
+  { name: "SeeSharpKnife", event: "META4SEC 2025", category: "Reverse", difficulty: "Hard" },
+  { name: "Intorvert", event: "Wreck-It 6.0 2025", category: "Reverse", difficulty: "Hard" },
+  { name: "Jajajaja", event: "SNI CTF 2025", category: "Reverse", difficulty: "Medium" },
+  { name: "S_mall_oC", event: "SNI CTF 2025", category: "Reverse / pwn", difficulty: "Hard" },
+  { name: "againN2", event: "SNI CTF 2025", category: "Reverse", difficulty: "Easy" },
+  { name: "oh pinst", event: "SNI CTF 2025", category: "Reverse", difficulty: "Medium" },
+  { name: "LCM", event: "PLAYIT CTF 2026", category: "Reverse", difficulty: "Medium" },
+  { name: "PSVM", event: "PLAYIT CTF 2026", category: "Reverse", difficulty: "Medium" },
+  { name: "SharpDF", event: "PLAYIT CTF 2026", category: "Reverse", difficulty: "Hard" },
+];
+
+// Grouped by event, oldest first, so the page reads as a record rather than a list.
+const EVENTS = Array.from(new Set(CHALLENGES.map((c) => c.event)));
+const byEvent = EVENTS.map((event) => ({
+  event,
+  challenges: CHALLENGES.filter((c) => c.event === event),
+}));
+
+const counts = {
+  total: CHALLENGES.length,
+  events: EVENTS.length,
+  reverse: CHALLENGES.filter((c) => c.category.startsWith("Reverse")).length,
+  hard: CHALLENGES.filter((c) => c.difficulty === "Hard").length,
+};
+---
+
+<Portfolio
+  title={`Challenges — ${ownerName}`}
+  metaDescription="Twenty-two CTF challenges authored across eight events, with source, the shipped artifact, and a solver or written route."
+  path="/challenges/"
+>
+  <article class="doc">
+    <header class="doc-head">
+      <p class="doc-eyebrow">Challenges</p>
+      <h1 class="doc-title">Challenges that attack the tool, not the data.</h1>
+      <p class="doc-lede">
+        {counts.total} challenges across {counts.events} events. Every one ships its
+        source, the artifact players received, and a solver or a written route — so
+        the claim belongs to the repository, not to this page.
+      </p>
+      <p class="doc-meta">
+        {counts.reverse} reverse engineering · {counts.hard} rated hard ·
+        <a class="text-link" href={REPO}>Source on GitHub <span aria-hidden="true">↗</span></a>
+      </p>
+    </header>
+
+    {byEvent.map(({ event, challenges }) => (
+      <section class="doc-section">
+        <h2 class="doc-heading">{event}</h2>
+        <ul class="challenge-list">
+          {challenges.map((challenge) => (
+            <li class="challenge-row">
+              <span class="challenge-name">{challenge.name}</span>
+              <span class="challenge-category">{challenge.category}</span>
+              <span class="challenge-difficulty" data-level={challenge.difficulty}>
+                {challenge.difficulty}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </article>
+</Portfolio>

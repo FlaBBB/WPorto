@@ -1,0 +1,41 @@
+---
+/**
+ * Work: the three source studies.
+ *
+ * The takeover interaction was a one-page device — it needed a full viewport and
+ * a scroll position to make sense. On a page of its own the projects are simply
+ * listed, each with what it is and where to read it.
+ */
+import Portfolio from "../layouts/Portfolio.astro";
+import { ownerName, projects } from "../lib/portfolio";
+---
+
+<Portfolio
+  title={`Work — ${ownerName}`}
+  metaDescription="Public repositories: realtime and web applications, and agentic workflow tooling."
+  path="/work/"
+>
+  <article class="doc">
+    <header class="doc-head">
+      <p class="doc-eyebrow">Work</p>
+      <h1 class="doc-title">Three repositories, open to read.</h1>
+      <p class="doc-lede">
+        Realtime and web applications, and the tooling that keeps an agentic
+        workflow honest. Each entry says what the project is and links the source.
+      </p>
+    </header>
+
+    <ul class="work-list">
+      {projects.map((project) => (
+        <li class="work-item">
+          <h2 class="work-item-name">{project.name}</h2>
+          <p class="work-item-kind">{project.kind}</p>
+          <p class="work-item-summary">{project.narrative}</p>
+          <a class="text-link" href={project.href}>
+            Source: {project.name} <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </article>
+</Portfolio>

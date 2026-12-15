@@ -1,17 +1,42 @@
 :root {
-  --background: #17131e;
-  --surface: #1f1929;
-  --ink: #ece8f4;
-  --muted-ink: #a89fb8;
-  --rule: #2f2839;
-  --accent: #a78bfa;
-  --accent-strong: #7c5cf5;
-  --accent-ink: #d9cffb;
-  /* Open contact band: light violet surface with plum ink (6.7:1). */
-  --contact-band: #a78bfa;
-  --contact-ink: #1b1430;
-  /* Footer: near-black plum with a thin violet rule. */
-  --footer-bg: #141019;
+  /*
+    Direction A — Paper. The site lives in light; the opening is the one dark
+    surface, and the click lifts it to paper. Accent hue is shared between both
+    surfaces so the transition changes value, never hue.
+  */
+  /*
+    The paper is deliberately not white. A near-white page next to the opening's
+    near-black is a jump of almost the full range, which reads as a flash rather
+    than a transition; a warm mid-paper keeps the two surfaces in the same family
+    and lets the ink carry the contrast instead of the ground.
+  */
+  --background: #e8e3d9;
+  --surface: #ded8cc;
+  --ink: #211d29;
+  --muted-ink: #5c5666;
+  --rule: #cfc8ba;
+  --accent: #5b3fd6;
+  --accent-strong: #4a2fc0;
+  --accent-ink: #3b2a8f;
+  /* The opening, before the click. */
+  --opening-bg: #1e1a26;
+  /*
+    How far the surface has lifted from the opening's dark to the site's paper.
+    The opening publishes it as it breaks; every other page leaves it at 1, so the
+    page is simply paper. Without a default the mix would be invalid on those
+    pages and fall back to the dark ground.
+  */
+  --surface-lift: 1;
+  --opening-ink: #ece7f2;
+  --opening-muted: #a89fb8;
+  --opening-accent: #b9a3ff;
+  /* Open contact band: violet surface with paper ink (7.1:1). */
+  --contact-band: #5b3fd6;
+  --contact-ink: #f0ece2;
+  /* Footer: deep plum with a thin violet rule. */
+  --footer-bg: #1e1a26;
+  --footer-ink: #ece7f2;
+  --footer-muted: #a89fb8;
   --footer-rule: color-mix(in srgb, var(--accent) 62%, transparent);
   /* The fixed header's height, as the offset an anchor jump has to clear. It is
      a variable because the header wraps to two rows on the narrowest phones. */
@@ -31,9 +56,61 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--header-offset);
 }
+/*
+  The held opening. The attribute is set in the document head before the first
+  paint, so the page cannot be scrolled past the mark even for one frame, and it
+  is removed by the opening the moment the visitor opens it. Without JavaScript
+  the attribute is never set, so the page stays scrollable and the mark is just
+  a mark.
+*/
+html[data-opening-held] {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+/*
+  The page ground follows the same lift, so the strip between the header and the
+  stage is never a band of paper under a dark opening. It is the only surface the
+  opening paints: the stage itself is transparent, so the sky has no edge.
+*/
+html {
+  background: color-mix(
+    in srgb,
+    var(--background) calc(var(--surface-lift, 0) * 100%),
+    var(--opening-bg)
+  );
+}
+/*
+  The opening is dark from its very first painted frame.
+
+  `--surface-lift` defaults to 1 because a document page is paper; the opening is
+  the one dark surface, and it must not wait for the sculpture's module to boot
+  before it darkens. Until the sculpture hydrates it publishes nothing, so the
+  page would paint paper under the loading screen and arrive as a flash of light.
+  The sculpture overwrites this inline as it hands over, so the lift still runs to
+  paper; a page where the sculpture never runs simply stays dark, which is what
+  the opening is.
+*/
+html[data-has-opening] {
+  --surface-lift: 0;
+}
+/*
+  While the opening is held, nothing below it paints: the page is one ground from
+  the header to the fold, so the sky cannot end on a hard line where the next
+  section starts. The loading screen is the exception — it is the cover over that
+  ground and paints its own, so it must keep its background.
+*/
+html[data-opening-held] body > *:not(#identity):not(#loading-screen),
+html[data-opening-held] #identity ~ section {
+  background: transparent;
+}
 body {
   margin: 0;
-  background: var(--background);
+  /*
+    The body is transparent and the ground lives on <html>, which mixes the
+    opening's lift. A body background here would paint paper over the opening's
+    dark and cut the sky off at the body's own edge.
+  */
+  background: transparent;
   color: var(--ink);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -109,6 +186,30 @@ main:focus {
   background: color-mix(in srgb, var(--background) 88%, transparent);
   backdrop-filter: blur(10px);
   pointer-events: none;
+  /*
+    The bar lifts with the opening rather than on its own transition: it reads the
+    same `--surface-lift` the stage publishes, so the chrome and the ground below
+    it turn paper together.
+  */
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--background) 88%, transparent)
+      calc(var(--surface-lift, 0) * 100%),
+    color-mix(in srgb, var(--opening-bg) 88%, transparent)
+  );
+  color: color-mix(
+    in srgb,
+    var(--ink) calc(var(--surface-lift, 0) * 100%),
+    var(--opening-ink)
+  );
+}
+html[data-opening-held] .site-header .flab-logo,
+html[data-opening-held] .site-header .site-nav a {
+  color: var(--opening-ink);
+}
+html[data-opening-held] .site-header .flab-logo:hover,
+html[data-opening-held] .site-header .site-nav a:hover {
+  color: var(--opening-accent);
 }
 .site-header > * {
   pointer-events: auto;
@@ -204,9 +305,19 @@ section {
   color: var(--muted-ink);
 }
 
-/* Opening: a full-viewport, unboxed sticky scene owned by the sculpture. */
+/*
+  Opening: a full-viewport, unboxed sticky scene owned by the sculpture. It
+  starts below the fixed header rather than under it, so the mark is centred in
+  the space the visitor can actually see and the header never sits on top of it.
+*/
+/*
+  The opening is full-bleed: it starts at the very top of the document, behind
+  the fixed header, so there is no strip of page above it. The header floats over
+  the sky rather than pushing it down.
+*/
 #identity {
   padding: 0;
+  margin: 0;
 }
 
 /* Intro: a fuller, human first-person statement, still not a second hero. */
@@ -275,150 +386,296 @@ h1 {
   text-decoration: underline;
 }
 
-/* Editorial Preview: the left source study follows the right reading index. */
-.work-layout {
+/* Work: a project takeover in the site's own plum and violet. */
+/*
+  The scene has no palette of its own. Its contrast comes from composition: an
+  ink-plum room, an oversized title, and one source study mounted as a plane that
+  the stage's own right and bottom edges cut off. Nothing here is tinted; the
+  violet is the site's accent and the surface is the site's surface.
+*/
+#selected-evidence {
+  padding: 0;
+  color: var(--ink);
+}
+.work-stage {
+  /*
+    The stage is a room, not a card: it fills the viewport and its own gutters and
+    foot are named so the artifact can cancel them.
+  */
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2.5rem 4rem;
-  align-items: start;
+  /* The head sits at the top; the index and the scene share what is left. */
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.6vh, 2rem);
+  min-height: 100svh;
+  --work-gutter: max(var(--gutter), calc((100% - 112rem) / 2));
+  --work-foot: clamp(2.5rem, 5vh, 4rem);
+  padding-block: clamp(5.5rem, 10vh, 8rem) var(--work-foot);
+  padding-inline: var(--work-gutter);
+  color: var(--ink);
 }
-.work-intro {
-  position: sticky;
-  top: 6.5rem;
+.work-stage .eyebrow {
+  color: var(--muted-ink);
+}
+.work-head {
   display: grid;
-  gap: 1.5rem;
+  justify-items: start;
+  gap: 0.75rem;
 }
-.work-heading {
-  display: grid;
-  gap: 0.85rem;
+.work-head .section-title {
+  font-size: clamp(2.5rem, 4.2vw, 3.75rem);
+  line-height: 1;
 }
-.work-heading .section-title {
-  max-width: 11ch;
+.work-hint {
+  color: var(--muted-ink);
+  font: 400 0.6875rem/1.6 var(--font-mono);
 }
-.work-intro .section-intro {
-  max-width: 38ch;
-}
-.work-preview-stage,
-.work-preview-note {
+.work-hover-hint {
   display: none;
 }
-.work-preview-stage {
-  position: relative;
-  /*
-     The pinned column is one viewport minus the space above it, so the study's
-     height is what the viewport leaves once the header offset, the heading and
-     the note below it are accounted for. That reserve is 26rem: 6.5rem of header
-     offset plus the widest heading and its note, which is 18.625rem at the
-     widest supported measure. Reserving less pushes the note past the fold at the
-     heights this layout is allowed to run at.
-
-     The stage is also the study's size container. Its height is the height the
-     study has to live in, so the study can tighten its own vertical rhythm from
-     that number instead of guessing from the viewport width.
-  */
-  height: clamp(19rem, calc(100dvh - 26rem), 28rem);
-  max-width: 42rem;
-  overflow: hidden;
-  container: study / size;
-}
-.work-preview-panel {
-  position: absolute;
-  inset: 0;
-}
-/* In-flow studies sit in a reading column, so their plate stays quieter. */
-.work-inline-preview .project-preview {
-  --plate-opacity: 0.3;
-}
-.work-inline-preview {
-  margin-block: 0.25rem;
-}
-/* Short viewports use in-flow media too: the sticky heading and study must
-   never need more room than the viewport can provide. No-JS/reduced motion
-   retain a complete inline preview for every project.
-
-   The gate is `work-preview` alone, plus the motion preference. It deliberately
-   does not read `html.motion`: that class is the page-reveal module's, so gating
-   Work's geometry on it let an unrelated module's timing reformat this section —
-   a slow page module dropping the class would collapse the stage and move the
-   whole page, and then re-pin it when the module arrived. `work-preview` is
-   reserved before paint and released only by Work's own hold, so Work's layout
-   follows Work. Reduced motion is read from the media query, which is what the
-   preference actually is; a live change to it still falls back to the readable
-   in-flow studies. */
-@media (min-width: 901px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
-  html.work-preview .work-preview-stage,
-  html.work-preview .work-preview-note {
-    display: block;
-  }
-  html.work-preview .work-inline-preview {
-    display: none;
-  }
-}
+/*
+  The index is a native radio group over one shared panel row. Each entry is
+  `display: contents`, so its radio, its row and its panel are the grid's own
+  items: the checked radio reveals the panel with a sibling selector, with no
+  script, no per-project rule, and no lost native selection.
+*/
 .work-index {
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* The index is the scene's header row; the scene takes the room below it. */
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0 clamp(1rem, 2.4vw, 2.5rem);
+  margin: 0;
   padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.work-entry {
+  display: contents;
+}
+.work-index-row {
+  position: relative;
   display: grid;
-  gap: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.3rem 0.9rem;
+  grid-row: 1;
+  min-height: 5rem;
+  padding-block: 1.1rem 1.25rem;
+  cursor: pointer;
 }
-.work-index article {
-  display: grid;
-  grid-template-columns: 3.5rem 1fr;
-  gap: 1rem 1.5rem;
-  min-height: 34rem;
-  padding: 2.25rem 0;
+/* The selected project's rule is drawn in the accent above its index row. */
+.work-index-row::after {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
 }
-.work-index > li[data-active] .reveal-rule {
-  background: color-mix(in srgb, var(--accent) 60%, var(--rule));
-}
-.project-index {
+.work-index-number {
   color: var(--muted-ink);
-  font: 500 0.875rem/1.6 var(--font-mono);
+  font: 500 0.6875rem/1.6 var(--font-mono);
+  letter-spacing: 0.08em;
+  transition: color 200ms ease;
 }
-.work-index > li[data-active] .project-index {
+.work-index-name {
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  transition: color 200ms ease;
+}
+.work-index-kind {
+  grid-column: 2;
+  color: var(--muted-ink);
+  font: 400 0.6875rem/1.5 var(--font-mono);
+}
+.work-index-row:hover .work-index-name {
+  color: var(--accent-ink);
+}
+.work-choice:checked ~ .work-index-row::after {
+  transform: scaleX(1);
+}
+.work-choice:checked ~ .work-index-row .work-index-number {
   color: var(--accent);
 }
-.project-body {
+/* The radio is visually hidden, so the ring belongs on its index row. */
+.work-choice:focus-visible ~ .work-index-row,
+.work-stage[data-input="keyboard"] .work-choice:focus ~ .work-index-row {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.work-panel {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 1;
   display: grid;
-  gap: 1rem;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: stretch;
+  align-self: stretch;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  /*
+    The artifact is cut by the stage's own edges. The panel cancels the stage's
+    right gutter and foot, so its right and bottom edges land on the stage's
+    border box rather than floating inside it.
+  */
+  margin-right: calc(var(--work-gutter) * -1);
+  margin-bottom: calc(var(--work-foot) * -1);
   min-width: 0;
   /*
-    The record is taller than its content — the article reserves a minimum height
-    so the reading index has a rhythm — so the leftover space lands inside this
-    grid. With the default `align-content`, the grid's own rows absorb that space
-    and stretch, and the flex items inside a stretched row (the technology pills)
-    inherit the extra height: their text then sits at the top of a taller box
-    instead of centred in the pill. Packing the rows at their intrinsic size keeps
-    every pill exactly as tall as its own text, and leaves the spare height at the
-    end of the record where it belongs.
+    One panel is painted at a time. The outgoing panel stays visible under the
+    incoming one while its clip closes, so a change is a wipe across the whole
+    scene rather than a swap. Retargeting the clip mid-flight is the interruption:
+    selecting another project starts the next wipe from wherever the last reached.
   */
-  align-content: start;
+  visibility: hidden;
+  clip-path: inset(0 0 0 100%);
+  transition:
+    clip-path 620ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    visibility 0s linear 620ms;
 }
-.project-body h3 {
-  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  overflow-wrap: anywhere;
+.work-choice:checked ~ .work-panel {
+  z-index: 2;
+  visibility: visible;
+  clip-path: inset(0);
+  transition:
+    clip-path 620ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    visibility 0s;
+}
+/*
+  A keyboard choice is a jump, not a gesture: the arrow keys move through the
+  index and the next scene is simply there. Only a pointer gets the wipe, so a
+  focused link is never left inside a clip that is still closing.
+*/
+.work-stage[data-input="keyboard"] .work-panel,
+.work-stage[data-input="keyboard"] .work-choice:checked ~ .work-panel {
+  transition: none;
+}
+.work-panel-copy {
+  display: grid;
+  /* Level with the artifact's top edge, so the scene reads as one composition
+     instead of a centred text block beside a tall plane. */
+  align-content: start;
+  gap: clamp(0.85rem, 1.8vh, 1.3rem);
+  min-width: 0;
+  padding-block: clamp(0.75rem, 2vh, 1.75rem) 0;
+}
+.work-panel-head {
+  display: grid;
+  gap: 0.5rem;
+}
+.work-panel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  color: var(--accent);
+  font: 500 0.6875rem/1.5 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/*
+  The oversized title is the scene's first object. It breaks at its own hyphen
+  rather than mid-word, so a long project name is two deliberate lines and a
+  short one is a single very large line.
+*/
+.work-panel h3 {
+  font-size: clamp(2.5rem, 4.6vw, 4rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  hyphens: manual;
+  overflow-wrap: break-word;
 }
 .project-deck {
+  max-width: 40ch;
+  color: var(--accent-ink);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.4;
+}
+/* The artifact: the source study as a plane the stage cuts off. */
+.work-artifact {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(1.25rem, 2vw, 2rem);
+  /* Only the edges facing the copy are drawn; the others are the stage's. */
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+  background: var(--surface);
   color: var(--ink);
-  font-size: 1.0625rem;
+  /* The study draws with the page's own tokens, on the site's surface. */
+  --background: var(--surface);
+}
+.work-artifact .project-preview {
+  min-height: 0;
+}
+.work-artifact-caption {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0.9rem;
+  margin-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted-ink);
+  font: 400 0.6875rem/1.5 var(--font-mono);
+}
+.preview-reference {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.preview-reference:hover {
+  text-decoration: underline;
+}
+.project-narrative {
+  max-width: 46ch;
+  font-size: clamp(0.9375rem, 1.15vw, 1.0625rem);
+  line-height: 1.6;
+}
+.project-copy {
+  max-width: 62ch;
+  font-size: 0.75rem;
+  line-height: 1.55;
 }
 .project-structure {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 .project-structure span {
-  padding: 0.35rem 0.7rem;
+  padding: 0.28rem 0.6rem;
   border: 1px solid var(--rule);
   border-radius: 999px;
   color: var(--muted-ink);
-  font: 0.75rem/1.4 var(--font-mono);
+  font: 400 0.6875rem/1.4 var(--font-mono);
 }
-.project-copy {
-  max-width: 62ch;
-  color: var(--muted-ink);
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-self: start;
+  min-height: 2.8125rem;
+  color: var(--accent-ink);
+  font-size: 0.875rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.project-link:hover {
+  text-decoration: underline;
+}
+.work-panel a:focus-visible {
+  outline-color: var(--accent);
 }
 .scope-note {
   max-width: 62ch;
@@ -427,61 +684,178 @@ h1 {
   color: var(--muted-ink);
   font-size: 0.875rem;
 }
-.project-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.8125rem;
-  color: var(--accent-ink);
-  justify-self: start;
+/*
+  A short desktop viewport. The scene still has to fit inside one screen without
+  cutting the artifact, so the drawing gives up height before anything is
+  clipped: the stacks scale, the type tightens, and the panel's own padding
+  shrinks. Nothing is hidden and no text is dropped.
+*/
+@media (min-width: 901px) and (max-height: 860px) {
+  .work-stage {
+    gap: 1rem;
+    padding-block: clamp(4.75rem, 9vh, 6rem) 1.5rem;
+    --work-foot: 1.5rem;
+  }
+  .work-head {
+    gap: 0.4rem;
+  }
+  .work-head .section-title {
+    font-size: clamp(2rem, 3.4vw, 2.75rem);
+  }
+  .work-index-row {
+    min-height: 4.1rem;
+    padding-block: 0.75rem 0.85rem;
+  }
+  .work-panel-copy {
+    gap: 0.7rem;
+    padding-block: 0.5rem 0;
+  }
+  .work-panel h3 {
+    font-size: clamp(2rem, 3.8vw, 3rem);
+  }
+  .project-deck {
+    font-size: 1rem;
+  }
+  .project-narrative {
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+  .work-artifact {
+    padding: 1.25rem 1.5rem;
+  }
+  .work-artifact-caption {
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+  }
+  .work-artifact-caption .project-copy {
+    font-size: 0.6875rem;
+    line-height: 1.5;
+  }
+  .preview-reference {
+    min-height: 2.25rem;
+  }
 }
-.project-link:hover {
-  text-decoration: underline;
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .work-stage[data-hover-ready] .work-hover-hint {
+    display: inline;
+  }
+  .work-stage[data-hover-ready] .work-touch-hint {
+    display: none;
+  }
 }
-.project-sources {
-  display: grid;
-  justify-items: start;
-  gap: 0.1rem;
-}
-.preview-reference {
-  display: inline-block;
-  min-height: 2.8125rem;
-  max-width: 100%;
-  padding-block: 0.75rem;
-  color: var(--muted-ink);
-  font: 400 0.6875rem/1.5 var(--font-mono);
-  overflow-wrap: anywhere;
+@media (max-width: 900px) {
+  .work-stage {
+    min-height: 0;
+    padding-block: 3.5rem 2.5rem;
+    gap: 1.5rem;
+  }
+  /* A vertical index above one panel: the simpler selection for a small screen. */
+  .work-index {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .work-index-row {
+    grid-row: auto;
+    order: 0;
+    min-height: 4.25rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .work-panel {
+    order: 1;
+    display: none;
+    grid-row: auto;
+    grid-column: auto;
+    grid-template-columns: 1fr;
+    align-items: start;
+    align-self: auto;
+    gap: 1.25rem;
+    /* No bleed on a small screen: the artifact is simply the next block. */
+    margin: 0;
+    visibility: visible;
+    clip-path: none;
+  }
+  .work-choice:checked ~ .work-panel {
+    display: grid;
+    margin-top: 1.75rem;
+  }
+  .work-panel-copy {
+    align-content: start;
+    padding-block: 0;
+  }
+  .work-panel h3 {
+    font-size: clamp(1.9rem, 8vw, 2.75rem);
+  }
+  .work-artifact {
+    border: 1px solid var(--rule);
+    padding: 1rem;
+  }
+  .work-artifact .project-preview {
+    min-height: 15rem;
+  }
 }
 
-/* Writing: the newest entries, with a plate that changes as the feed is read. */
+/* Writing: one editorial investigation in the site's own plum and violet. */
+/*
+  No palette of its own. The investigation reads as one document: a large
+  statement, then five stable challenge selectors beside one active reading area.
+  The only non-site colour on the surface is inside the real event screenshot,
+  which is evidence and keeps its native colours.
+*/
 #writing {
-  padding-block: calc(var(--section-space) * 1.15);
-  background: radial-gradient(
-    70rem 46rem at 22% 38%,
-    color-mix(in srgb, var(--accent) 5%, transparent),
-    transparent 68%
-  );
+  padding-block: calc(var(--section-space) * 1.1);
+}
+#writing .eyebrow {
+  color: var(--muted-ink);
+}
+.writing-investigation {
+  display: grid;
+  gap: clamp(1.75rem, 3vh, 2.5rem);
 }
 .writing-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: start;
   justify-content: space-between;
-  gap: 1.5rem 3rem;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  gap: 1.25rem 3rem;
 }
 .writing-heading {
-  max-width: 52rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 60rem;
 }
-.writing-heading .section-heading {
-  margin-bottom: 0;
+.writing-title {
+  display: grid;
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+}
+.writing-title-accent {
+  color: var(--accent);
+}
+.writing-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  color: var(--accent);
+  font: 500 0.75rem/1.5 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.writing-deck {
+  max-width: 72ch;
+  color: var(--muted-ink);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.6;
 }
 .writing-all {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   min-height: 2.8125rem;
-  margin-bottom: 0.35rem;
   color: var(--accent-ink);
   font: 500 0.75rem/1 var(--font-mono);
   letter-spacing: 0.12em;
@@ -489,169 +863,330 @@ h1 {
   text-decoration: none;
 }
 .writing-all:hover {
+  color: var(--ink);
   text-decoration: underline;
 }
-.writing-grid {
+.writing-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2.5rem 4.5rem;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
   align-items: start;
 }
 
-/* The plate: one image per entry, stacked, crossfading on the active one. */
+/* The contents: all five challenges, always visible, one of them selected. */
+.writing-challenges {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.writing-challenge-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  min-height: 3.9rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
 /*
-  A single entry is a feature rather than a feed: the plate and the row sit
-  level, and the plate is shallower, so the section does not open with a tall
-  image beside one short line. Two or more entries are a feed, and the plate
-  stays pinned while the rows pass it.
+  The selected row is marked by a drawn accent edge in the gutter beside it, not
+  by opening up. It sits outside the row's own box so it never crosses the index
+  number, and the numbers stay aligned with the heading above them.
 */
-.writing-grid[data-count="1"] {
-  align-items: center;
-}
-.writing-grid[data-count="1"] .writing-plate-frame {
-  position: relative;
-  top: auto;
-}
-.writing-plate-frame {
-  position: sticky;
-  top: 7.5rem;
-  max-width: 100%;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--rule));
-  background: var(--surface);
-  perspective: 1200px;
-  will-change: transform;
-}
-/* The image area takes the plate's own proportions, so a wide screenshot is
-   not boxed into a portrait slot with bars above and below it. */
-.writing-plates {
-  position: relative;
-  aspect-ratio: var(--plate-ratio, 4 / 5);
-  /* A wide plate should not grow taller than the reading column beside it. */
-  max-height: 26rem;
-  overflow: hidden;
-}
-.writing-plate {
+.writing-challenge-row::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  opacity: 0;
-  transform-origin: center;
+  inset: -1px auto -1px -0.85rem;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
 }
-.writing-plate[data-active] {
-  opacity: 1;
+.writing-challenge-number {
+  color: var(--muted-ink);
+  font: 500 0.6875rem/1.5 var(--font-mono);
+  transition: color 200ms ease;
+}
+.writing-challenge-name {
+  font-size: clamp(1.125rem, 1.9vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  transition: color 200ms ease;
+}
+.writing-challenge-points {
+  color: var(--muted-ink);
+  font: 400 0.6875rem/1.5 var(--font-mono);
+  white-space: nowrap;
+}
+.writing-challenge-row:hover .writing-challenge-name {
+  color: var(--accent-ink);
+}
+.writing-choice:checked + .writing-challenge-row::before {
+  transform: scaleY(1);
+}
+.writing-choice:checked + .writing-challenge-row .writing-challenge-name {
+  color: var(--accent-ink);
+}
+.writing-choice:checked + .writing-challenge-row .writing-challenge-number {
+  color: var(--accent);
+}
+/* The radio is visually hidden, so the ring belongs on its own row. */
+.writing-choice:focus-visible + .writing-challenge-row {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The reading area: one challenge's deck, approach and link, then the evidence. */
+.writing-detail-column {
+  display: grid;
+  gap: clamp(1.5rem, 3vh, 2.25rem);
+  min-width: 0;
 }
 /*
-  A plate is often a screenshot, so it is fitted rather than cropped: cutting the
-  sides off a scoreboard would hide the very thing it was chosen for.
+  All five readings share one grid cell, so the area keeps a stable height and
+  the evidence below it never moves when the visitor changes challenge.
 */
-.writing-plate img {
+.writing-details {
+  display: grid;
+}
+.writing-detail {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+  visibility: hidden;
+}
+.writing-detail-deck {
+  max-width: 44ch;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.writing-detail-approach {
+  max-width: 56ch;
+  color: var(--muted-ink);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+.writing-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  justify-self: start;
+  min-height: 2.75rem;
+  color: var(--accent-ink);
+  font: 500 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.writing-detail-link:hover {
+  text-decoration: underline;
+}
+/*
+  Each challenge reveals its own reading and its own line in the evidence
+  caption. The radios and the reading area are both inside `.writing-body`, so a
+  native checked state is enough — no script is needed to switch them.
+*/
+.writing-detail,
+.writing-focus > span {
+  visibility: hidden;
+}
+.writing-body:has(#serial-choice:checked) [data-slug="serial"],
+.writing-body:has(#ida-ghidra-me-choice:checked) [data-slug="ida-ghidra-me"],
+.writing-body:has(#nyann-choice:checked) [data-slug="nyann"],
+.writing-body:has(#average-flag-checker-choice:checked) [data-slug="average-flag-checker"],
+.writing-body:has(#wannaflag-choice:checked) [data-slug="wannaflag"] {
+  visibility: visible;
+}
+#writing a:focus-visible {
+  outline-color: var(--accent);
+}
+
+/* The evidence: the real event scoreboard, framed rather than duotoned. */
+.writing-evidence {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+.writing-evidence-frame {
+  overflow: hidden;
+  /* The image's own ratio: the board is evidence, so nothing is cut off it. */
+  aspect-ratio: 1324 / 660;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+.writing-evidence-frame img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: grayscale(0.2) contrast(1.02) brightness(0.9);
 }
-/* Duotone toward the page's inks. */
-.writing-plate::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--accent) 26%, transparent),
-    color-mix(in srgb, var(--background) 78%, transparent) 62%
-  );
-  mix-blend-mode: color;
-}
-
-/* The feed: the content, and the thing that drives the plate. */
-.writing-feed {
+.writing-evidence figcaption {
   display: grid;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--rule);
-}
-.writing-feed > li {
-  border-bottom: 1px solid var(--rule);
-}
-.writing-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem;
-  gap: 0.75rem 1.25rem;
-  align-items: start;
-  padding: 1.6rem 0;
-  text-decoration: none;
-}
-.writing-row::before {
-  content: "";
-  position: absolute;
-  inset: -1px 0 auto;
-  height: 1px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.writing-row[data-active]::before {
-  transform: scaleX(1);
-}
-.writing-row-index {
-  padding-top: 0.15rem;
+  gap: 0.45rem;
   color: var(--muted-ink);
-  font: 500 0.6875rem/1.5 var(--font-mono);
-  transition: color 0.3s ease;
+  font: 400 0.6875rem/1.6 var(--font-mono);
 }
-.writing-row[data-active] .writing-row-index {
-  color: var(--accent);
-}
-.writing-row-body {
-  display: grid;
-  gap: 0.4rem;
-  min-width: 0;
-}
-.writing-row-meta {
+.writing-evidence-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  color: var(--muted-ink);
-  font: 500 0.625rem/1.4 var(--font-mono);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+}
+.writing-evidence-label {
+  color: var(--accent);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  transition: color 0.3s ease;
 }
-.writing-row[data-active] .writing-row-meta {
-  color: var(--accent);
+/* The caption's changing line: five stacked lines, one visible. */
+.writing-focus {
+  display: grid;
+  color: var(--ink);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
-.writing-row-title {
-  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-  transition:
-    color 0.3s ease,
-    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+.writing-focus > span {
+  grid-area: 1 / 1;
 }
-.writing-row[data-active] .writing-row-title {
+.writing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.writing-footer .text-link {
   color: var(--accent-ink);
-  transform: translateX(0.2rem);
 }
-.writing-row-deck {
-  max-width: 46ch;
+.writing-footer-note {
   color: var(--muted-ink);
-  font-size: 0.9375rem;
+  font: 400 0.6875rem/1.5 var(--font-mono);
+}
+
+/* Profile: a short, calm interlude in the same plum world. */
+/*
+  No palette of its own and no entrance animation. The pause is made of what the
+  section leaves out: a shorter measure, a lot of space, a large statement and
+  three quiet principles. It is immediately readable, and the six evidence
+  records stay one native disclosure away.
+*/
+#technical-profile {
+  padding-block: calc(var(--section-space) * 1.45);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.profile-inner {
+  display: grid;
+  gap: clamp(1.5rem, 3vh, 2.5rem);
+  max-width: 108rem;
+  margin-inline: auto;
+}
+.profile-statement {
+  max-width: 24ch;
+  font-size: clamp(2.5rem, 6.4vw, 5.75rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.profile-statement em {
+  font-style: normal;
+  color: var(--accent-ink);
+}
+.profile-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  padding-top: clamp(0.5rem, 2vh, 1.5rem);
+}
+.profile-intro {
+  max-width: 44ch;
+  color: var(--muted-ink);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.65;
+}
+.profile-principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem clamp(1rem, 2vw, 2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.profile-principles li {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+}
+.profile-principle-index {
+  color: var(--accent);
+  font: 500 0.6875rem/1.5 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+.profile-principles strong {
+  font-size: clamp(1rem, 1.3vw, 1.1875rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.profile-principle-note {
+  color: var(--muted-ink);
+  font-size: 0.875rem;
   line-height: 1.55;
 }
-.writing-row-arrow {
-  padding-top: 0.1rem;
-  color: var(--muted-ink);
-  transition:
-    color 0.3s ease,
-    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+/* The six records keep their native disclosure, one level down. */
+.profile-evidence {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
-.writing-row[data-active] .writing-row-arrow {
+.profile-evidence > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.35rem 1.25rem;
+  min-height: 4.25rem;
+  padding-block: 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+.profile-evidence > summary::-webkit-details-marker {
+  display: none;
+}
+.profile-evidence-label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.profile-evidence-count {
+  color: var(--muted-ink);
+  font: 400 0.6875rem/1.5 var(--font-mono);
+}
+.profile-evidence-mark {
+  color: var(--accent);
+  font: 300 1.5rem/1 var(--font-sans);
+  transition: transform 200ms ease;
+}
+.profile-evidence[open] .profile-evidence-mark {
+  transform: rotate(45deg);
+}
+.profile-evidence > summary:hover .profile-evidence-label {
   color: var(--accent-ink);
-  transform: translate(3px, -3px);
+}
+.profile-evidence .evidence-ledger {
+  padding-top: 0.5rem;
 }
 
 /* Evidence ledger */
@@ -735,9 +1270,12 @@ dd {
 /* Archive: a heavier statement beside its supporting notes, so the copy
    never stretches into one very long line on wide screens. The columns are
    close enough that the statement and its aside read as one block, with no
-   empty channel between them. */
+   empty channel between them.
+
+   The section has no bottom padding: its constellation field runs to the
+   section's own edge, which is the seam the Contact band begins on. */
 #learning-archive {
-  padding-block: calc(var(--section-space) * 1.15);
+  padding-block: calc(var(--section-space) * 1.15) 0;
 }
 .archive-layout {
   display: grid;
@@ -939,7 +1477,7 @@ html[data-contact-resizing] {
   padding-block: 1.25rem;
   background: var(--footer-bg);
   border-top: 1px solid var(--footer-rule);
-  color: var(--muted-ink);
+  color: var(--footer-muted);
   font: 600 0.875rem/1.6 var(--font-mono);
   letter-spacing: 0.02em;
 }
@@ -959,7 +1497,7 @@ html[data-contact-resizing] {
   gap: 0.6rem;
 }
 .footer-sep {
-  color: color-mix(in srgb, var(--muted-ink) 55%, transparent);
+  color: color-mix(in srgb, var(--footer-muted) 55%, transparent);
 }
 /* The right group is the link back to the opening; the violet dash closes it. */
 .footer-top {
@@ -967,7 +1505,7 @@ html[data-contact-resizing] {
   align-items: center;
   gap: 0.75rem;
   min-height: 2.75rem;
-  color: var(--muted-ink);
+  color: var(--footer-muted);
   text-decoration: none;
 }
 .footer-top:hover .footer-note {
@@ -986,36 +1524,37 @@ html[data-contact-resizing] {
 .writing-page {
   position: relative;
   isolation: isolate;
-  padding: clamp(7.5rem, 14vh, 11rem) var(--gutter) calc(var(--section-space) * 1.2);
+  padding: 0;
 }
 .writing-page-inner {
-  max-width: 64rem;
-  margin-inline: auto;
+  max-width: 42rem;
 }
 .writing-index-hero {
   display: grid;
   gap: 1rem;
-  padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  padding-bottom: 2.5rem;
   border-bottom: 1px solid var(--rule);
 }
 .writing-index-hero .eyebrow,
 .article-hero .eyebrow {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 .writing-index-hero h1 {
-  max-width: 12ch;
-  font-size: clamp(2.75rem, 7vw, 5.5rem);
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.05em;
+  max-width: 20ch;
+  /* The same measure as every other document page: the shell's heading scale,
+     not the old full-page hero. */
+  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 .writing-index-intro {
   max-width: 52ch;
-  color: var(--muted-ink);
+  color: var(--footer-muted);
   font-size: clamp(1rem, 1.4vw, 1.125rem);
 }
 .writing-index-count {
-  color: var(--muted-ink);
+  color: var(--footer-muted);
   font: 500 0.6875rem/1.5 var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1276,11 +1815,10 @@ html[data-contact-resizing] {
 .article-page {
   position: relative;
   isolation: isolate;
-  padding: clamp(7.5rem, 14vh, 11rem) var(--gutter) calc(var(--section-space) * 1.2);
+  padding: 0;
 }
 .article-shell {
-  max-width: 47rem;
-  margin-inline: auto;
+  max-width: 42rem;
 }
 .article-breadcrumb {
   display: flex;
@@ -1505,13 +2043,10 @@ html[data-contact-resizing] {
 }
 
 @media (min-width: 1700px) {
-  /* The opening and the contact band are edge-to-edge, so the legacy
-     whole-page box is removed; only the textual content stays constrained
-     to a readable measure. */
+  /* The opening, the Work takeover and the contact band are edge-to-edge, so
+     the legacy whole-page box is removed; only the textual content stays
+     constrained to a readable measure. */
   #intro > .intro-layout,
-  #selected-evidence > .work-layout,
-  #technical-profile > .section-heading,
-  #technical-profile > .evidence-ledger,
   #learning-archive > .section-heading,
   #learning-archive > .archive-layout,
   #contact-path .contact-layout {
@@ -1531,10 +2066,10 @@ html[data-contact-resizing] {
   }
 }
 @media (max-width: 900px) {
-  .work-layout,
   .intro-layout,
   .archive-layout,
-  .writing-grid {
+  .writing-body,
+  .profile-body {
     grid-template-columns: 1fr;
   }
   .intro-layout {
@@ -1547,23 +2082,23 @@ html[data-contact-resizing] {
   .archive-statement {
     max-width: 34ch;
   }
-  .work-intro {
-    position: static;
-  }
-  .work-intro .section-intro {
-    max-width: 48ch;
-  }
-  .writing-plate-frame {
-    position: static;
-  }
-  .writing-plates {
-    max-height: none;
-  }
   .writing-head {
     align-items: start;
   }
-  .writing-all {
-    margin-bottom: 0;
+  /*
+    On a small screen the five selectors come first, all of them, and the chosen
+    reading follows. The reading area stops reserving the tallest challenge's
+    height, so nothing is left empty under a short one.
+  */
+  .writing-detail {
+    display: none;
+  }
+  .writing-body:has(#serial-choice:checked) .writing-detail[data-slug="serial"],
+  .writing-body:has(#ida-ghidra-me-choice:checked) .writing-detail[data-slug="ida-ghidra-me"],
+  .writing-body:has(#nyann-choice:checked) .writing-detail[data-slug="nyann"],
+  .writing-body:has(#average-flag-checker-choice:checked) .writing-detail[data-slug="average-flag-checker"],
+  .writing-body:has(#wannaflag-choice:checked) .writing-detail[data-slug="wannaflag"] {
+    display: grid;
   }
   .ledger-details {
     grid-template-columns: 1fr;
@@ -1571,6 +2106,10 @@ html[data-contact-resizing] {
   .ledger-details {
     gap: 1.5rem;
     padding-right: 0;
+  }
+  .profile-principles {
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
 }
 @media (max-width: 640px) {
@@ -1620,10 +2159,6 @@ html[data-contact-resizing] {
   .ledger-source {
     padding-left: 2.25rem;
   }
-  .work-index article {
-    grid-template-columns: 2.25rem 1fr;
-    gap: 0.5rem 1rem;
-  }
   .contact-paths {
     grid-template-columns: 1fr;
   }
@@ -1647,16 +2182,24 @@ html[data-contact-resizing] {
     width: 1.5rem;
     height: 1.5rem;
   }
-  .writing-row {
-    grid-template-columns: 1.75rem minmax(0, 1fr) 1.25rem;
-    gap: 0.5rem 0.9rem;
-    padding: 1.3rem 0;
+  .writing-challenge-row {
+    grid-template-columns: 1.75rem minmax(0, 1fr) max-content;
+    gap: 0.4rem 0.75rem;
   }
-  .writing-row-title {
-    font-size: 1.25rem;
+  .writing-challenge-name {
+    font-size: 1.0625rem;
   }
-  .writing-row-deck {
-    font-size: 0.875rem;
+  .writing-title {
+    font-size: clamp(2.25rem, 9vw, 3.25rem);
+  }
+  .profile-statement {
+    font-size: clamp(2.25rem, 9vw, 3.5rem);
+  }
+  .profile-evidence > summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .profile-evidence-count {
+    grid-column: 1;
   }
   .writing-index-row {
     grid-template-columns: 2rem minmax(0, 1fr) 1.25rem;
@@ -1728,11 +2271,10 @@ html[data-contact-resizing] {
   of truth for it. The motion module completes these to the identity, so a variant
   cannot drift between the pre-paint state and the tween that follows it.
 
-  Each page arrives the way it reads. Work's index assembles from the left. The
-  ledger is recorded rather than travelled, so it only fades. The archive's
-  statement lies flat like a page settling. Contact has no text entrance: desktop
-  focus comes from the band's threshold-triggered height expansion; mobile
-  leaves it static.
+  Each page arrives the way it reads. The ledger is recorded rather than
+  travelled, so it only fades. The archive's statement lies flat like a page
+  settling. Contact has no text entrance: desktop focus comes from the band's
+  threshold-triggered height expansion; mobile leaves it static.
 */
 .motion [data-reveal][data-enter="right"] {
   transform: translateX(-1.25rem);
@@ -1777,13 +2319,284 @@ html[data-contact-resizing] {
   html {
     scroll-behavior: auto;
   }
-  .writing-row::before,
-  .writing-row-title,
-  .writing-row-meta,
-  .writing-row-arrow,
+  /*
+    Work and Writing keep their selection, but every state change is immediate:
+    no wipe, no drawn rule, no drawn accent edge.
+  */
+  .work-panel,
+  .work-choice:checked ~ .work-panel,
+  .work-index-row::after,
+  .work-index-number,
+  .work-index-name,
+  .writing-challenge-row::before,
+  .writing-challenge-number,
+  .writing-challenge-name,
+  .profile-evidence-mark,
   .writing-feature-title,
   .writing-index-title,
   .writing-index-arrow {
     transition: none;
+  }
+}
+
+
+/* ==========================================================================
+   The shell: a fixed rail on the left, the page in the right column.
+
+   The site is a set of pages rather than one scroll. The rail holds the mark and
+   the routes and stays put; the right column is the only thing that scrolls, so
+   the navigation is always one glance away without a sticky header over the text.
+   On narrow screens the rail becomes a plain top bar and the page takes the full
+   width.
+   ========================================================================== */
+.shell {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.shell-rail {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  height: 100vh;
+  height: 100dvh;
+  padding: 2.5rem 1.75rem 2rem 2.25rem;
+  border-right: 1px solid var(--rule);
+}
+.rail-mark {
+  display: block;
+  width: 4.25rem;
+  color: var(--ink);
+  transition: color 180ms ease;
+}
+.rail-mark:hover {
+  color: var(--accent);
+}
+.rail-mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rail-nav ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rail-nav a {
+  display: inline-block;
+  color: var(--muted-ink);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+.rail-nav a:hover {
+  color: var(--ink);
+}
+.rail-nav a[aria-current="page"] {
+  color: var(--accent-strong);
+}
+/* The current route is marked by a rule rather than a colour alone. */
+.rail-nav a[aria-current="page"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 1px;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+  background: currentColor;
+}
+.rail-foot {
+  display: grid;
+  gap: 0.2rem;
+  margin: auto 0 0;
+  color: var(--muted-ink);
+  font: 400 0.6875rem/1.6 var(--font-mono);
+  letter-spacing: 0.02em;
+}
+.shell-page {
+  min-width: 0;
+  padding: clamp(3.5rem, 7vw, 6rem) clamp(1.5rem, 5vw, 5rem) 6rem;
+}
+
+/* A document page: one measured column, generous leading, no choreography. */
+.doc {
+  max-width: 42rem;
+}
+.doc-head {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.doc-eyebrow {
+  margin: 0;
+  color: var(--accent-strong);
+  font: 500 0.6875rem/1.4 var(--font-mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.doc-title {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.doc-title em {
+  font-style: normal;
+  color: var(--accent-strong);
+}
+.doc-lede {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--muted-ink);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin: 0;
+  color: var(--muted-ink);
+  font: 400 0.75rem/1.6 var(--font-mono);
+}
+.doc-section {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 2.25rem;
+}
+/* The last section closes the page rather than running into the footer. */
+.doc-section:last-child {
+  padding-bottom: 1rem;
+}
+.doc-heading {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.doc-body {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--muted-ink);
+  line-height: 1.65;
+}
+
+/* Work: one entry per repository. */
+.work-list {
+  display: grid;
+  gap: 2.5rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.work-item {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--rule);
+}
+.work-item-name {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.work-item-kind {
+  margin: 0;
+  color: var(--accent-strong);
+  font: 500 0.6875rem/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.work-item-summary {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--muted-ink);
+  line-height: 1.65;
+}
+
+/* Challenges: a row per challenge, grouped by event. */
+.challenge-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The rows run the full column, so the rules read as one table. */
+.doc .challenge-list,
+.doc .work-list {
+  width: 100%;
+}
+.challenge-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.challenge-name {
+  font-weight: 550;
+}
+.challenge-category {
+  color: var(--muted-ink);
+  font: 400 0.75rem/1.5 var(--font-mono);
+}
+.challenge-difficulty {
+  color: var(--muted-ink);
+  font: 400 0.6875rem/1.5 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: right;
+}
+.challenge-difficulty[data-level="Hard"] {
+  color: var(--accent-strong);
+}
+
+@media (max-width: 780px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell-rail {
+    position: static;
+    height: auto;
+    gap: 1.25rem;
+    padding: 1.5rem var(--gutter) 1.25rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .rail-mark {
+    width: 3.25rem;
+  }
+  .rail-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+  }
+  .rail-nav a {
+    font-size: 0.9375rem;
+  }
+  .rail-foot {
+    display: none;
+  }
+  .shell-page {
+    padding: 2.5rem var(--gutter) 4rem;
+  }
+  .challenge-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.2rem;
+  }
+  .challenge-category {
+    grid-column: 1 / -1;
   }
 }

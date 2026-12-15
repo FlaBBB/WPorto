@@ -89,18 +89,39 @@ export type Field = {
 };
 
 /**
+ * The traced targets depend only on the artboard, not on the stage, so they are
+ * traced once and reused for every build, including every resize.
+ */
+let tracedTargets: { x: number; y: number }[] | undefined;
+
+/**
  * Samples the filled mark into evenly spread points in artboard coordinates. The
  * jitter is seeded by grid cell, so resizing rebuilds the same field instead of
  * reshuffling it.
+ *
+ * The fill is rasterised once and the grid reads its alpha channel. Asking
+ * `isPointInPath` about each of the ~5,700 grid cells was the sculpture's
+ * largest start-up cost, and tracing the same path for every viewport bought
+ * nothing.
  */
 function sampleTargets(): { x: number; y: number }[] {
+  if (tracedTargets) return tracedTargets;
+
+  // Two device pixels per artboard unit place a jittered point inside the same
+  // silhouette the fill draws, while keeping the one-off read-back small.
+  const density = 2;
   const probe = document.createElement("canvas");
-  probe.width = FLAB_VIEWBOX.width;
-  probe.height = FLAB_VIEWBOX.height;
-  const ctx = probe.getContext("2d");
+  probe.width = FLAB_VIEWBOX.width * density;
+  probe.height = FLAB_VIEWBOX.height * density;
+  const ctx = probe.getContext("2d", { willReadFrequently: true });
   if (!ctx) return [];
 
-  const path = new Path2D(FLAB_PATH);
+  ctx.scale(density, density);
+  ctx.fillStyle = "#fff";
+  ctx.fill(new Path2D(FLAB_PATH), FLAB_FILL_RULE);
+
+  const { width, height } = probe;
+  const pixels = ctx.getImageData(0, 0, width, height).data;
   const columns = Math.ceil(FLAB_VIEWBOX.width / SAMPLE_GRID);
 
   const points: { x: number; y: number }[] = [];
@@ -111,13 +132,18 @@ function sampleTargets(): { x: number; y: number }[] {
       const cell = row * columns + column;
       const jx = x + (rand(cell, 101) - 0.5) * SAMPLE_GRID;
       const jy = y + (rand(cell, 102) - 0.5) * SAMPLE_GRID;
-      if (ctx.isPointInPath(path, jx, jy, FLAB_FILL_RULE)) {
+      const px = Math.min(width - 1, Math.max(0, Math.round(jx * density)));
+      const py = Math.min(height - 1, Math.max(0, Math.round(jy * density)));
+      if (pixels[(py * width + px) * 4 + 3] > 127) {
         points.push({ x: jx, y: jy });
       }
       column += 1;
     }
     row += 1;
   }
+
+  // A failed trace must not be cached: the next build may still get a context.
+  if (points.length) tracedTargets = points;
   return points;
 }
 

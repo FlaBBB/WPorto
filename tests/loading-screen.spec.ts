@@ -67,15 +67,72 @@ test("hands the opening over to the sculpture without moving the mark", async ({
   expect(screen.outline).toBe(1);
 
   // The screen draws the mark at the size and place the sculpture will draw it,
-  // so the handover cannot jump the opening's geometry.
+  // so the handover cannot jump the opening's geometry. Both are centred in the
+  // same box, so their centres have to agree rather than their tops: the two
+  // marks can differ in height by a fraction of a pixel without moving.
   expect(Math.abs(screen.loading.width - screen.hero.width)).toBeLessThan(1);
-  expect(Math.abs(screen.loading.y - screen.hero.y)).toBeLessThan(1);
+  const loadingCentre = screen.loading.y + screen.loading.height / 2;
+  const heroCentre = screen.hero.y + screen.hero.height / 2;
+  expect(Math.abs(loadingCentre - heroCentre)).toBeLessThan(1);
 
   // Handing the clock back lets the delayed sculpture report its first frame and
   // the screen finish its exit.
   await page.clock.resume();
   await expect(page.locator("#loading-screen")).toHaveCount(0, { timeout: 15_000 });
   await expect(page.locator(".sculpture-canvas")).toBeVisible();
+});
+
+test("walks into the opening's night, not a flash of paper", async ({ page }) => {
+  // The sculpture is the only thing that darkens the page once it is running, so
+  // hold it back and measure the frame before it boots: both the cover and the
+  // ground behind it must already be the opening's dark.
+  await delaySculpture(page, 1500);
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 1_000);
+  await page.goto("/", { waitUntil: "commit" });
+
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          Boolean(document.getElementById("loading-screen")),
+        ),
+      { timeout: 20_000, message: "the document parsed with the screen in place" },
+    )
+    .toBe(true);
+
+  const paint = await page.evaluate(() => {
+    const numbers = (value: string) => (value.match(/[\d.]+/g) ?? []).map(Number);
+    const rgb = (value: string) => {
+      const channels = numbers(value);
+      // `color(srgb …)` carries 0–1 channels; `rgb(…)` carries 0–255.
+      return value.startsWith("color(")
+        ? channels.slice(0, 3)
+        : channels.slice(0, 3).map((channel) => channel / 255);
+    };
+    const alpha = (value: string) => numbers(value)[3] ?? 1;
+    const luminance = (value: string) => {
+      const [red, green, blue] = rgb(value);
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+
+    const screen = getComputedStyle(document.getElementById("loading-screen")!);
+    const ground = getComputedStyle(document.documentElement).backgroundColor;
+    return {
+      coverAlpha: alpha(screen.backgroundColor),
+      coverLuma: luminance(screen.backgroundColor),
+      groundLuma: luminance(ground),
+    };
+  });
+
+  // The screen owns its ground: the rule that clears the sections below the held
+  // opening must not knock the cover's background out and let the paper show
+  // through, and the opening must not wait for the sculpture to darken it.
+  expect(paint.coverAlpha).toBeGreaterThan(0.9);
+  expect(paint.coverLuma).toBeLessThan(0.2);
+  expect(paint.groundLuma).toBeLessThan(0.3);
+
+  await page.clock.resume();
 });
 
 test("is skipped where it would be a prologue rather than the opening", async ({
@@ -87,11 +144,11 @@ test("is skipped where it would be a prologue rather than the opening", async ({
   await expect(page.locator("#loading-screen")).toHaveCount(0);
   await expect(page.locator(".flab-mark svg")).toBeVisible();
 
-  // A deep link is aimed at a section, so it never stages the opening first.
+  // A document page has no opening to stage, so it never shows the screen.
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#contact-path");
+  await page.goto("/about/");
   await expect(page.locator("#loading-screen")).toHaveCount(0);
-  await expect(page.locator("#contact-path-heading")).toBeVisible();
+  await expect(page.locator(".doc-title")).toBeVisible();
 });
 
 test.describe("without JavaScript", () => {

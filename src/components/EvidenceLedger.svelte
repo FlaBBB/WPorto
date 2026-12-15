@@ -18,11 +18,14 @@
   controller can animate its height without touching the native open/close
   semantics; the Source paragraph stays outside `details`, so its links are
   always reachable and never hidden by a closed panel.
+
+  The rows carry no entrance reveal: they live inside the Profile interlude, which
+  is a still, immediately readable pause. The disclosure's own open/close is the
+  only motion here.
 -->
 <ol class="evidence-ledger" aria-label="Technical Profile evidence ledger">
   {#each records as record, index}
-    <li data-reveal data-enter="fade">
-      <span class="reveal-rule" data-rule aria-hidden="true"></span>
+    <li>
       <details name="technical-profile" open={index === 0}>
         <summary class="ledger-disclosure" aria-label={`Evidence detail: ${record.capability}`}>
           <span class="ledger-number" aria-hidden="true">0{index + 1}</span>

@@ -13,13 +13,6 @@ declare global {
   interface Window {
     /** Set once the motion module has wired a page, read by the pre-paint hold. */
     __afterHoursMotionReady?: boolean;
-    /**
-     * Set once the Work section's preview controller owns the section. The
-     * pre-paint hold reserves that section's geometry on the strength of this
-     * signal and releases the reservation if it never arrives, so an unavailable
-     * Work module leaves the static inline preview standing.
-     */
-    __workPreviewReady?: boolean;
   }
 }
 
@@ -538,7 +531,7 @@ function buildPage(): Page {
   // target because it animates a different property and leads its group.
   const ruleTargets = gsap.utils.toArray<HTMLElement>("[data-rule]");
   const nudgeLinks = gsap.utils.toArray<HTMLElement>(
-    ".intro-link, .project-link, .text-link, .ledger-source a, .writing-all, #contact-path a, .site-nav a",
+    ".intro-link, .project-link, .text-link, .ledger-source a, .writing-all, .contact-paths a, .site-nav a",
   );
   const nudgeTargets = nudgeLinks.map((element) => arrowOf(element) ?? element);
 
