@@ -1,41 +1,125 @@
 ---
 /**
- * Work: the three source studies.
+ * Work: the three public repositories.
  *
- * The takeover interaction was a one-page device — it needed a full viewport and
- * a scroll position to make sense. On a page of its own the projects are simply
- * listed, each with what it is and where to read it.
+ * The index at the top is the page's one pointer-filled moment: hovering a name
+ * brings that project's plate up beside the pointer. Each project then gets a
+ * full plate of its own — copy on the left, the source-derived visual on the
+ * right — so the page reads as three studies rather than a list of links.
  */
-import Portfolio from "../layouts/Portfolio.astro";
+import Doc from "../layouts/Doc.astro";
 import { ownerName, projects } from "../lib/portfolio";
 ---
 
-<Portfolio
+<Doc
   title={`Work — ${ownerName}`}
   metaDescription="Public repositories: realtime and web applications, and agentic workflow tooling."
   path="/work/"
 >
-  <article class="doc">
-    <header class="doc-head">
-      <p class="doc-eyebrow">Work</p>
-      <h1 class="doc-title">Three repositories, open to read.</h1>
-      <p class="doc-lede">
-        Realtime and web applications, and the tooling that keeps an agentic
-        workflow honest. Each entry says what the project is and links the source.
-      </p>
-    </header>
+  <section class="d-hero" data-label="Index" aria-labelledby="work-title">
+    <div class="d-wrap d-hero-top">
+      <div class="d-hero-title">
+        <p class="d-eyebrow" data-in>Work — 02</p>
+        <h1 id="work-title" class="d-display">
+          <span class="d-line"><span data-line>Three</span></span>{" "}
+          <span class="d-line"><span data-line>repositories,</span></span>{" "}
+          <span class="d-line"><span data-line>open to read.</span></span>
+        </h1>
+      </div>
 
-    <ul class="work-list">
-      {projects.map((project) => (
-        <li class="work-item">
-          <h2 class="work-item-name">{project.name}</h2>
-          <p class="work-item-kind">{project.kind}</p>
-          <p class="work-item-summary">{project.narrative}</p>
-          <a class="text-link" href={project.href}>
-            Source: {project.name} <span aria-hidden="true">↗</span>
+      <div class="d-hero-aside">
+        <p class="d-lede" data-in data-delay="0.15">
+          Realtime and web applications, and the tooling that keeps an agentic
+          workflow honest. Each entry says what the project is and links the
+          source.
+        </p>
+      </div>
+    </div>
+
+    <div class="d-wrap">
+      <nav class="d-work-index" data-work-index aria-label="Projects on this page">
+        {projects.map((project) => (
+          <a class="d-work-row" href={`#${project.id}`} data-preview={project.id}>
+            <span class="d-work-row-num" aria-hidden="true">{project.index}</span>
+            <span class="d-work-row-name">{project.name}</span>
+            <span class="d-work-row-kind">{project.kind}</span>
           </a>
-        </li>
+        ))}
+        <div class="d-work-preview" data-work-preview data-shown="false" aria-hidden="true">
+          {projects.map((project) => (
+            <img
+              src={project.image}
+              alt=""
+              width="1600"
+              height="1067"
+              loading="lazy"
+              decoding="async"
+              data-preview={project.id}
+            />
+          ))}
+        </div>
+      </nav>
+
+      <div class="d-hero-foot" style="margin-top: 1.4rem">
+        <span class="d-meta" data-in>Every repository links its own source</span>
+        <span class="d-scroll" data-in>Read on <i></i></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="d-sec d-sec--tight" data-label="Projects" aria-label="The repositories">
+    <div class="d-wrap">
+      {projects.map((project) => (
+        <article class="d-project" id={project.id}>
+          <div class="d-project-copy">
+            <p class="d-project-index" data-in>{project.index} — {project.kind}</p>
+            <h2 class="d-project-name" data-in>{project.name}</h2>
+            <p class="d-project-note" data-in>{project.narrative}</p>
+            <ul class="d-chips" data-in aria-label={project.structureLabel}>
+              {project.structure.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <a class="d-link" data-in href={project.href}>
+              Source: {project.name} <span class="d-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <figure class="d-project-media" data-index={project.index}>
+            <img
+              src={project.image}
+              alt={`Source-derived visual for ${project.name}: ${project.deck}`}
+              width="1600"
+              height="1067"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        </article>
       ))}
-    </ul>
-  </article>
-</Portfolio>
+    </div>
+  </section>
+
+  <section class="d-band d-sec" data-label="Source" aria-labelledby="work-close">
+    <div class="d-wrap">
+      <div class="d-grid">
+        <div class="d-band-copy">
+          <p class="d-eyebrow" data-in>After the plates</p>
+          <h2 id="work-close" class="d-h2" data-in style="margin-top: 1.2rem">
+            The source is the argument.
+          </h2>
+        </div>
+        <div class="d-band-side">
+          <p class="d-prose" data-in style="color: var(--d-deep-muted)">
+            Nothing on this page asks to be taken on trust. Each project links to the
+            repository it describes, and the repository is the part that can be read,
+            run and checked.
+          </p>
+          <a class="d-link" data-in href="https://github.com/FlaBBB" style="color: var(--d-accent-soft)">
+            github.com/FlaBBB <span class="d-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Doc>

@@ -690,14 +690,15 @@ test.describe("After Hours sculpture fallbacks", () => {
     expect(view.stickyTop).toBeGreaterThanOrEqual(0);
 
     await page.goto("/about/");
-    const links = page.locator(".rail-nav a");
+    const links = page.locator(".d-nav a");
     await expect(links).toHaveCount(4);
     await expect(links.first()).toHaveCSS("visibility", "visible");
 
     // The last route reaches the contact paths on that page.
-    await page.locator(".rail-nav a", { hasText: "About" }).click();
+    await page.locator(".d-nav a", { hasText: "About" }).click();
     await expect(page).toHaveURL(/\/about\/$/);
-    await expect(page.locator("#contact-heading")).toBeInViewport();
+    await page.locator("#contact-title").scrollIntoViewIfNeeded();
+    await expect(page.locator("#contact-title")).toBeInViewport();
   });
 
   test("shows the static mark, its section links, and content without JavaScript", async ({
@@ -712,19 +713,19 @@ test.describe("After Hours sculpture fallbacks", () => {
     await expect(page.locator(".flab-mark svg")).toBeVisible();
     await expect(page.locator(".sculpture-canvas")).toHaveCount(0);
     await page.goto("/about/");
-    await expect(page.locator(".doc-title")).toHaveCount(1);
+    await expect(page.locator(".d-display")).toHaveCount(1);
 
     // The routes are in the served HTML, not built by the bundle, and each one is
     // a page of its own.
     expect(
       await page
-        .locator(".rail-nav a")
+        .locator(".d-nav a")
         .evaluateAll((els) => els.map((el) => el.getAttribute("href"))),
     ).toEqual(["/about/", "/work/", "/challenges/", "/writing/"]);
 
     // The pages themselves still serve their content without the bundle.
     await page.goto("/work/");
-    await expect(page.locator(".work-item")).toHaveCount(3);
+    await expect(page.locator(".d-project")).toHaveCount(3);
     await context.close();
   });
 
@@ -761,7 +762,7 @@ test.describe("After Hours sculpture fallbacks", () => {
 
     // The rest of the site is still served with no canvas at all.
     await page.goto("/about/");
-    await expect(page.locator(".doc-title")).toHaveCount(1);
+    await expect(page.locator(".d-display")).toHaveCount(1);
     await context.close();
   });
 

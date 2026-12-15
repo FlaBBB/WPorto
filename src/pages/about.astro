@@ -1,13 +1,14 @@
 ---
 /**
- * About: the human page.
+ * About: the statement, the working principles, the evidence ledger and the
+ * contact path.
  *
- * The statement, the principles, the evidence ledger, and the contact paths.
- * Everything that was the middle of the one-page site lives here, in reading
- * order, without the scroll choreography it used to carry.
+ * The page is a document, but it opens like the opening's next room: a full
+ * viewport of type, then a dark band for the principles, then the ledger on
+ * paper, then the violet contact band. Every claim links to a public source, and
+ * the ledger still states what each record does not prove.
  */
-import EvidenceLedger from "../components/EvidenceLedger.svelte";
-import Portfolio from "../layouts/Portfolio.astro";
+import Doc from "../layouts/Doc.astro";
 import {
   email,
   githubProfile,
@@ -19,9 +20,13 @@ import {
   profileStatement,
 } from "../lib/portfolio";
 
-const statementBreak = profileStatement.indexOf("explain");
-const statementLead = profileStatement.slice(0, statementBreak);
-const statementAccent = profileStatement.slice(statementBreak);
+// The sentence is set as three typographic lines; the split is a design
+// decision, not a second copy of the statement.
+const statementWords = profileStatement.replace(/\.$/, "").split(" ");
+const statementLineOne = statementWords.slice(0, 3).join(" ");
+const statementLineTwoLead = statementWords[3];
+const statementLineTwoAccent = statementWords[4];
+const statementLineThree = `${statementWords.slice(5).join(" ")}.`;
 
 const GITHUB_ICON =
   "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12";
@@ -29,76 +34,167 @@ const LINKEDIN_ICON =
   "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z";
 ---
 
-<Portfolio
+<Doc
   title={`About — ${ownerName}`}
   metaDescription={profileIntro}
   path="/about/"
 >
-  <article class="doc">
-    <header class="doc-head">
-      <p class="doc-eyebrow">About</p>
-      <h1 class="doc-title">
-        {statementLead}<em>{statementAccent}</em>
-      </h1>
-      <p class="doc-lede">{profileIntro}</p>
-    </header>
+  <section class="d-hero" data-label="Statement" aria-labelledby="about-title">
+    <div class="d-wrap d-hero-top">
+      <div class="d-hero-title">
+        <p class="d-eyebrow" data-in>About — 01</p>
+        <h1 id="about-title" class="d-display">
+          <span class="d-line"><span data-line>{statementLineOne}</span></span>{" "}
+          <span class="d-line">
+            <span data-line>{statementLineTwoLead} <span class="d-accent">{statementLineTwoAccent}</span></span>{" "}
+          </span>
+          <span class="d-line"><span data-line class="d-accent">{statementLineThree}</span></span>
+        </h1>
+      </div>
 
-    <ul class="profile-principles">
-      {profilePrinciples.map((principle) => (
-        <li>
-          <span class="profile-principle-index" aria-hidden="true">{principle.index}</span>
-          <strong>{principle.title}</strong>
-          <span class="profile-principle-note">{principle.note}</span>
-        </li>
-      ))}
-    </ul>
+      <div class="d-hero-aside">
+        <p class="d-lede" data-in data-delay="0.15">{profileIntro}</p>
+      </div>
+    </div>
 
-    <details class="profile-evidence">
-      <summary>
-        <span class="profile-evidence-label">Evidence &amp; public sources</span>
-        <span class="profile-evidence-count">Six records, with their limits</span>
-        <span class="profile-evidence-mark" aria-hidden="true">+</span>
-      </summary>
-      <EvidenceLedger records={profileRecords} />
-    </details>
+    <div class="d-wrap">
+      <dl class="d-facts d-facts--row" data-in data-delay="0.2">
+        <div>
+          <dt>Practice</dt>
+          <dd>TypeScript, web and realtime applications</dd>
+        </div>
+        <div>
+          <dt>Tooling</dt>
+          <dd>The path from request to deploy</dd>
+        </div>
+        <div>
+          <dt>Proof</dt>
+          <dd>Public repositories, writeups and challenge source</dd>
+        </div>
+      </dl>
+    </div>
 
-    <section class="doc-section" aria-labelledby="contact-heading">
-      <h2 id="contact-heading" class="doc-heading">Let’s talk.</h2>
-      <p class="doc-body">
-        Explore the source, connect on LinkedIn, or send a note directly.
-      </p>
-      <ul class="contact-paths">
-        <li>
-          <a href={githubProfile}>
-            <span class="contact-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d={GITHUB_ICON} /></svg>
-            </span>
-            <span class="contact-label"><strong>GitHub</strong><span>Inspect public work</span></span>
-            <span class="contact-arrow" aria-hidden="true">↗</span>
-          </a>
-        </li>
-        <li>
-          <a href={linkedInProfile}>
-            <span class="contact-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d={LINKEDIN_ICON} /></svg>
-            </span>
-            <span class="contact-label"><strong>LinkedIn</strong><span>Professional profile</span></span>
-            <span class="contact-arrow" aria-hidden="true">↗</span>
-          </a>
-        </li>
-        <li>
-          <!--email_off--><a href={`mailto:${email}`}>
-            <span class="contact-icon contact-icon-envelope" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
-                <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
-              </svg>
-            </span>
-            <span class="contact-label"><strong>Email</strong><span>Start a conversation</span></span>
-            <span class="contact-arrow" aria-hidden="true">↗</span>
-          </a><!--/email_off-->
-        </li>
-      </ul>
-    </section>
-  </article>
-</Portfolio>
+    <div class="d-wrap">
+      <div class="d-hero-foot">
+        <span class="d-meta" data-in>Six public records · one contact path</span>
+        <span class="d-scroll" data-in>Read on <i></i></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="d-band d-sec" data-label="Principles" aria-labelledby="principles-title">
+    <div class="d-wrap">
+      <p class="d-eyebrow" data-in>02 — How I work</p>
+      <h2 id="principles-title" class="d-h2" data-in style="max-width: 20ch; margin-top: 1.2rem">
+        Three things I keep visible.
+      </h2>
+
+      <ol class="d-principles">
+        {profilePrinciples.map((principle) => (
+          <li class="d-principle" data-in>
+            <span class="d-principle-num" aria-hidden="true">{principle.index}</span>
+            <h3 class="d-principle-title">{principle.title}</h3>
+            <p class="d-principle-note">{principle.note}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="d-sec" id="evidence" data-label="Evidence" aria-labelledby="evidence-title">
+    <div class="d-wrap">
+      <div class="d-evidence-head">
+        <div class="d-evidence-lead">
+          <p class="d-eyebrow" data-in>03 — Evidence</p>
+          <h2 id="evidence-title" class="d-h2" data-in style="margin-top: 1.1rem">
+            Six records, and what they do not prove.
+          </h2>
+        </div>
+        <p class="d-prose" data-in>
+          Each row is a capability, the public material behind it, and the limit of
+          that material. The sources stay outside the disclosure, so they are
+          reachable even while the detail is closed.
+        </p>
+      </div>
+
+      <ol class="d-ledger">
+        {profileRecords.map((record, index) => (
+          <li class="d-record" data-in>
+            <details name="evidence" open={index === 0}>
+              <summary>
+                <span class="d-record-num" aria-hidden="true">0{index + 1}</span>
+                <span class="d-record-capability">{record.capability}</span>
+                <span class="d-record-toggle" aria-hidden="true"></span>
+              </summary>
+              <div class="d-record-panel">
+                <div>
+                  <dt>Observed evidence</dt>
+                  <dd>{record.observedEvidence}</dd>
+                </div>
+                <div class="d-qualification">
+                  <dt>What it does not prove</dt>
+                  <dd>{record.qualification}</dd>
+                </div>
+              </div>
+            </details>
+            <p class="d-record-sources">
+              <span>Source</span>
+              {record.sources.map((source) => (
+                <a href={source.href}>{source.name} ↗</a>
+              ))}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="d-contact d-sec" data-label="Contact" aria-labelledby="contact-title">
+    <div class="d-wrap">
+      <p class="d-eyebrow" data-in>04 — Contact</p>
+      <div class="d-contact-grid" style="margin-top: 1.4rem">
+        <h2 id="contact-title" class="d-contact-title" data-in>Let’s talk.</h2>
+        <p class="d-contact-copy" data-in>
+          Explore the source, connect on LinkedIn, or send a note directly. Every
+          link goes to a public surface, and the inbox is a real one.
+        </p>
+      </div>
+
+      <div class="d-contact-links" data-in>
+        <a href={githubProfile}>
+          <span class="d-contact-link-label">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d={GITHUB_ICON} />
+            </svg>
+            GitHub
+          </span>
+          <span class="d-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a href={linkedInProfile}>
+          <span class="d-contact-link-label">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d={LINKEDIN_ICON} />
+            </svg>
+            LinkedIn
+          </span>
+          <span class="d-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a href={`mailto:${email}`}>
+          <span class="d-contact-link-label">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
+              <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+            </svg>
+            Email
+          </span>
+          <span class="d-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="d-contact-meta">
+        <span>Public work, public sources</span>
+        <span>flab.my.id</span>
+      </div>
+    </div>
+  </section>
+</Doc>

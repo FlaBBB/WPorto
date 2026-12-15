@@ -148,7 +148,7 @@ test("is skipped where it would be a prologue rather than the opening", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/about/");
   await expect(page.locator("#loading-screen")).toHaveCount(0);
-  await expect(page.locator(".doc-title")).toBeVisible();
+  await expect(page.locator(".d-display")).toBeVisible();
 });
 
 test.describe("without JavaScript", () => {

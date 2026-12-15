@@ -1,12 +1,13 @@
 ---
 /**
- * Challenges: the authored set.
+ * Challenges: the twenty-two authored CTF challenges.
  *
- * Twenty-two challenges across eight events, every one with public source. The
- * repository is the citation, so the page names the work and links out rather
- * than restating each challenge's writeup.
+ * The hero states the set as numbers; the matrix below is the set itself,
+ * grouped by event and filterable by category. Nothing here is a writeup — the
+ * repository is the citation, so each row names the challenge and links out
+ * through the one source that carries all of them.
  */
-import Portfolio from "../layouts/Portfolio.astro";
+import Doc from "../layouts/Doc.astro";
 import { ownerName } from "../lib/portfolio";
 
 const REPO = "https://github.com/FlaBBB/ctf-challenges";
@@ -43,56 +44,195 @@ const CHALLENGES: Challenge[] = [
   { name: "SharpDF", event: "PLAYIT CTF 2026", category: "Reverse", difficulty: "Hard" },
 ];
 
-// Grouped by event, oldest first, so the page reads as a record rather than a list.
-const EVENTS = Array.from(new Set(CHALLENGES.map((c) => c.event)));
+const FAMILIES: Record<string, string> = {
+  "Binary Exploitation": "pwn",
+  Web: "web",
+  Blockchain: "blockchain",
+};
+
+const familyOf = (category: string) =>
+  category.startsWith("Reverse") ? "reverse" : (FAMILIES[category] ?? "other");
+
+const LEVELS: Record<Challenge["difficulty"], number> = {
+  Beginner: 1,
+  Easy: 2,
+  Medium: 3,
+  Hard: 4,
+};
+
+const EVENTS = Array.from(new Set(CHALLENGES.map((challenge) => challenge.event)));
 const byEvent = EVENTS.map((event) => ({
   event,
-  challenges: CHALLENGES.filter((c) => c.event === event),
+  challenges: CHALLENGES.filter((challenge) => challenge.event === event),
+}));
+
+const FIXED_ORDER = [
+  "SNI CTF 2024",
+  "Seleksi Internal LKS 2024",
+  "Cyber Sentrix 2024",
+  "Perisai Aegis CTF 2025",
+  "META4SEC 2025",
+  "Wreck-It 6.0 2025",
+  "SNI CTF 2025",
+  "PLAYIT CTF 2026",
+];
+
+const groups = FIXED_ORDER.map((event) => ({
+  event,
+  challenges: byEvent.find((group) => group.event === event)?.challenges ?? [],
 }));
 
 const counts = {
   total: CHALLENGES.length,
   events: EVENTS.length,
-  reverse: CHALLENGES.filter((c) => c.category.startsWith("Reverse")).length,
-  hard: CHALLENGES.filter((c) => c.difficulty === "Hard").length,
+  reverse: CHALLENGES.filter((challenge) => challenge.category.startsWith("Reverse")).length,
+  hard: CHALLENGES.filter((challenge) => challenge.difficulty === "Hard").length,
 };
+
+const filters = [
+  { value: "all", label: "All", count: counts.total },
+  { value: "reverse", label: "Reverse", count: counts.reverse },
+  {
+    value: "pwn",
+    label: "Binary exploitation",
+    count: CHALLENGES.filter((challenge) => familyOf(challenge.category) === "pwn").length,
+  },
+  {
+    value: "web",
+    label: "Web",
+    count: CHALLENGES.filter((challenge) => familyOf(challenge.category) === "web").length,
+  },
+  {
+    value: "blockchain",
+    label: "Blockchain",
+    count: CHALLENGES.filter((challenge) => familyOf(challenge.category) === "blockchain").length,
+  },
+];
 ---
 
-<Portfolio
+<Doc
   title={`Challenges — ${ownerName}`}
   metaDescription="Twenty-two CTF challenges authored across eight events, with source, the shipped artifact, and a solver or written route."
   path="/challenges/"
 >
-  <article class="doc">
-    <header class="doc-head">
-      <p class="doc-eyebrow">Challenges</p>
-      <h1 class="doc-title">Challenges that attack the tool, not the data.</h1>
-      <p class="doc-lede">
-        {counts.total} challenges across {counts.events} events. Every one ships its
-        source, the artifact players received, and a solver or a written route — so
-        the claim belongs to the repository, not to this page.
-      </p>
-      <p class="doc-meta">
-        {counts.reverse} reverse engineering · {counts.hard} rated hard ·
-        <a class="text-link" href={REPO}>Source on GitHub <span aria-hidden="true">↗</span></a>
-      </p>
-    </header>
+  <section class="d-hero" data-label="Overview" aria-labelledby="challenges-title">
+    <div class="d-wrap d-hero-top">
+      <div class="d-hero-title">
+        <p class="d-eyebrow" data-in>Challenges — 03</p>
+        <h1 id="challenges-title" class="d-display">
+          <span class="d-line"><span data-line>Challenges</span></span>{" "}
+          <span class="d-line"><span data-line>that attack <span class="d-accent">the tool,</span></span>{" "}</span>
+          <span class="d-line"><span data-line>not the data.</span></span>
+        </h1>
+      </div>
 
-    {byEvent.map(({ event, challenges }) => (
-      <section class="doc-section">
-        <h2 class="doc-heading">{event}</h2>
-        <ul class="challenge-list">
-          {challenges.map((challenge) => (
-            <li class="challenge-row">
-              <span class="challenge-name">{challenge.name}</span>
-              <span class="challenge-category">{challenge.category}</span>
-              <span class="challenge-difficulty" data-level={challenge.difficulty}>
-                {challenge.difficulty}
-              </span>
-            </li>
+      <div class="d-hero-aside">
+        <p class="d-lede" data-in data-delay="0.15">
+          {counts.total} challenges across {counts.events} events. Every one ships its
+          source, the artifact players received, and a solver or a written route — so
+          the claim belongs to the repository, not to this page.
+        </p>
+        <a class="d-link" data-in data-delay="0.25" href={REPO} style="align-self: flex-start">
+          Source on GitHub <span class="d-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="d-wrap">
+      <div class="d-stats">
+        <div class="d-stat" data-in>
+          <strong class="d-count">{counts.total}</strong>
+          <span>Authored</span>
+        </div>
+        <div class="d-stat" data-in>
+          <strong class="d-count">{counts.events}</strong>
+          <span>Events</span>
+        </div>
+        <div class="d-stat" data-in>
+          <strong class="d-count">{counts.reverse}</strong>
+          <span>Reverse engineering</span>
+        </div>
+        <div class="d-stat" data-in>
+          <strong class="d-count">{counts.hard}</strong>
+          <span>Rated hard</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="d-sec d-sec--tight" data-label="The set" aria-labelledby="matrix-title">
+    <div class="d-wrap">
+      <h2 id="matrix-title" class="visually-hidden">The challenge set, by event</h2>
+
+      <div class="d-toolbar">
+        <div class="d-filters" role="group" aria-label="Filter challenges by category">
+          {filters.map((filter) => (
+            <button
+              class="d-filter"
+              type="button"
+              data-filter={filter.value}
+              aria-pressed={filter.value === "all" ? "true" : "false"}
+            >
+              {filter.label} <span class="d-count">{filter.count}</span>
+            </button>
           ))}
-        </ul>
-      </section>
-    ))}
-  </article>
-</Portfolio>
+        </div>
+        <p class="d-matrix-count" data-matrix-count aria-live="polite">{counts.total} shown</p>
+      </div>
+
+      <div data-matrix>
+        {groups.map((group) => (
+          <div class="d-event" data-event data-total={group.challenges.length}>
+            <div>
+              <h3 class="d-event-name">{group.event}</h3>
+              <span class="d-event-meta">
+                {group.challenges.length} challenge{group.challenges.length === 1 ? "" : "s"}
+              </span>
+            </div>
+            <ul class="d-challenge-list">
+              {group.challenges.map((challenge) => (
+                <li
+                  class="d-challenge"
+                  data-challenge
+                  data-family={familyOf(challenge.category)}
+                >
+                  <span class="d-challenge-name">{challenge.name}</span>
+                  <span class="d-challenge-cat">{challenge.category}</span>
+                  <span class="d-diff" data-level={LEVELS[challenge.difficulty]}>
+                    <span class="d-diff-bars" aria-hidden="true">
+                      <i></i><i></i><i></i><i></i>
+                    </span>
+                    <span class="d-diff-label">{challenge.difficulty}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="d-band d-sec" data-label="Citation" aria-labelledby="challenges-close">
+    <div class="d-wrap">
+      <div class="d-grid">
+        <div class="d-band-copy">
+          <p class="d-eyebrow" data-in>The citation</p>
+          <h2 id="challenges-close" class="d-h2" data-in style="margin-top: 1.2rem">
+            The repository carries the claim.
+          </h2>
+        </div>
+        <div class="d-band-side">
+          <p class="d-prose" data-in style="color: var(--d-deep-muted)">
+            Source, the shipped artifact, and a solver or written route for every one of
+            the {counts.total}. This page names the work; the repository is where it can
+            be checked.
+          </p>
+          <a class="d-link" data-in href={REPO} style="color: var(--d-accent-soft)">
+            github.com/FlaBBB/ctf-challenges <span class="d-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Doc>
