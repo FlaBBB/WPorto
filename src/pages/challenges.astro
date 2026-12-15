@@ -11,7 +11,7 @@ import ChallengeMap from "../components/art/ChallengeMap.astro";
 import Glyph from "../components/art/Glyph.astro";
 import Marginalia from "../components/art/Marginalia.astro";
 import PlateSlot from "../components/art/PlateSlot.astro";
-import { ART } from "../lib/art";
+import { ART, ART_ALT } from "../lib/art";
 import { ownerName } from "../lib/portfolio";
 
 const REPO = "https://github.com/FlaBBB/ctf-challenges";
@@ -114,7 +114,7 @@ const filters = [
 >
   <section class="spread cover-page chal-cover" aria-labelledby="challenges-title">
     <div class="spread-art challenge-cover-art" data-in>
-      <PlateSlot src={ART.challengesCover} alt="Twenty-two challenges gathered into eight events">
+      <PlateSlot src={ART.challengesCover} alt={ART_ALT.challengesCover}>
         <ChallengeMap labels={false} />
       </PlateSlot>
     </div>

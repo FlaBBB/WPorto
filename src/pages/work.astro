@@ -10,11 +10,8 @@
 import Night from "../layouts/Night.astro";
 import Bloom from "../components/art/Bloom.astro";
 import ProjectPlate from "../components/art/ProjectPlate.astro";
-import Marginalia from "../components/art/Marginalia.astro";
 import PlateSlot from "../components/art/PlateSlot.astro";
-import Shards from "../components/art/Shards.astro";
-import Decoration from "../components/art/Decoration.astro";
-import { ART } from "../lib/art";
+import { ART, ART_ALT } from "../lib/art";
 import { ownerName, projects } from "../lib/portfolio";
 ---
 
@@ -25,16 +22,12 @@ import { ownerName, projects } from "../lib/portfolio";
 >
   <section class="spread cover-page work-cover" aria-labelledby="work-title">
     <div class="spread-art spread-art--bleed-right work-cover-art" data-in>
-      <PlateSlot src={ART.wordychain} alt="WordyChain: five layered planes, one per package">
+      <PlateSlot src={ART.wordychain} alt={ART_ALT.wordychain}>
         <ProjectPlate project={projects[0]} />
       </PlateSlot>
     </div>
-    <Decoration class="work-shards" src={ART.decorShards}>
-      <Shards />
-    </Decoration>
     <p class="vlabel vlabel--left">Work — 02 <i></i> Selected source</p>
     <span class="folio folio--top" aria-hidden="true">02</span>
-    <div class="work-note"><Marginalia text="five packages, one surface" arrow="down" /></div>
 
     <div class="cover-aside" data-in data-delay="0.2">
       <p class="cover-lede">
@@ -75,7 +68,7 @@ import { ownerName, projects } from "../lib/portfolio";
         {projects.map((project) => (
           <article class="reel-item" id={project.id}>
             <div class="reel-plate">
-              <PlateSlot src={ART[project.id]} alt={`${project.name}: ${project.deck}`}>
+              <PlateSlot src={ART[project.id]} alt={ART_ALT[project.id] ?? `${project.name}: ${project.deck}`}>
                 <ProjectPlate project={project} />
               </PlateSlot>
             </div>
@@ -116,13 +109,6 @@ import { ownerName, projects } from "../lib/portfolio";
 </Night>
 
 <style>
-  .work-shards {
-    z-index: 1;
-    left: -3.5rem;
-    top: 8%;
-    width: clamp(11rem, 16vw, 16rem);
-  }
-
   .work-note {
     position: absolute;
     z-index: 4;
@@ -146,9 +132,17 @@ import { ownerName, projects } from "../lib/portfolio";
   .cover-aside {
     position: absolute;
     z-index: 3;
-    top: calc(var(--bar) + clamp(1.6rem, 5vh, 3.4rem));
-    right: var(--pad);
-    width: min(24rem, 30vw);
+    top: calc(var(--bar) + 2rem);
+    left: var(--pad);
+    width: min(28rem, 38vw);
+  }
+
+  /* The title is printed on a paper block laid over the plate. */
+  .work-cover .cover-title {
+    width: fit-content;
+    max-width: min(15ch, 64vw);
+    padding: 0.05em 0.22em 0.1em 0;
+    background: var(--paper);
   }
 
   .folio--top {
@@ -168,14 +162,7 @@ import { ownerName, projects } from "../lib/portfolio";
       margin-bottom: 1.2rem;
     }
 
-    .work-shards {
-    z-index: 1;
-    left: -3.5rem;
-    top: 8%;
-    width: clamp(11rem, 16vw, 16rem);
-  }
-
-  .work-note {
+    .work-note {
     position: absolute;
     z-index: 4;
     right: 6%;

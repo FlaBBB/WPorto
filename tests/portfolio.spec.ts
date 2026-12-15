@@ -130,7 +130,7 @@ test.describe("Work", () => {
     await page.goto("/work/");
     const panels = page.locator(".reel-item");
     await expect(panels).toHaveCount(3);
-    await expect(page.locator(".reel-item .plate")).toHaveCount(3);
+    await expect(page.locator(".reel-item .plate-slot img")).toHaveCount(3);
     for (let index = 0; index < 3; index += 1) {
       await expect(
         panels.nth(index).locator('a[href^="https://github.com/FlaBBB/"]'),

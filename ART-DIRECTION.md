@@ -79,6 +79,24 @@ Use these as a base and keep the palette/contrast language in every prompt.
   small nodes, thin hairline constellation lines, flat gold wine jade cobalt
   marks, lots of paper, editorial print, no gradients, no text, 16:9."
 
+## The generated set
+
+The first set was generated on Modal with **Qwen-Image-2.1 (Q8_0, ComfyUI)**
+from the runner in `/home/FlaB/tmp/qwen-fusal-modal`, 25 steps, CFG 1.0, flat
+screen-print prompts, then cropped and converted to WebP. The chosen files:
+
+| Slot | File | Source |
+|---|---|---|
+| `aboutCover` | `public/art/generated/about-field.webp` | `about-field-v1` |
+| `wordychain` | `public/art/generated/work-a.webp` | `work-field-a-v1` (cropped 6% right) |
+| `jmc` | `public/art/generated/work-b.webp` | `work-field-b-v1` (cropped 4% right) |
+| `harness` | `public/art/generated/work-c.webp` | `work-field-c-v1` (cropped 4% right) |
+
+The prompts and per-image metadata live beside the raw renders in
+`art-incoming/` (git-ignored); the chosen files are the only ones committed.
+The remaining slots (`challengesCover`, the decorative shapes and icons) still
+use the drawn placeholders until the next batch.
+
 ## What is already drawn
 
 The placeholders are real SVGs, not grey boxes: `Sigil`, `ProjectPlate`,

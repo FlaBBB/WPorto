@@ -14,7 +14,7 @@ import PlateSlot from "../components/art/PlateSlot.astro";
 import TornEdge from "../components/art/TornEdge.astro";
 import Mandala from "../components/art/Mandala.astro";
 import Decoration from "../components/art/Decoration.astro";
-import { ART } from "../lib/art";
+import { ART, ART_ALT } from "../lib/art";
 import Glyph from "../components/art/Glyph.astro";
 import {
   email,
@@ -44,7 +44,10 @@ const principleMarks = ["boundaries", "workflow", "learning"];
   <section class="spread about-cover cover-page" aria-labelledby="about-title">
     <div class="about-panel" aria-hidden="true"></div>
     <div class="spread-art spread-art--bleed-right" data-in>
-      <PlateSlot src={ART.aboutCover} alt={`The ${ownerName} monogram`}>
+      <PlateSlot
+        src={ART.aboutCover}
+        alt={ART_ALT.aboutCover}
+      >
         <Sigil label={`The ${ownerName} monogram`} />
       </PlateSlot>
     </div>
@@ -57,13 +60,6 @@ const principleMarks = ["boundaries", "workflow", "learning"];
     </div>
 
     <div class="spread-body">
-      <div class="cover-meta" data-in>
-        <span>Fikri Muhammad Abdillah</span>
-        <span aria-hidden="true">·</span>
-        <span>TypeScript, web &amp; realtime</span>
-        <span aria-hidden="true">·</span>
-        <span>A statement in three lines</span>
-      </div>
       <h1 id="about-title" class="cover-title">
         <span class="n-line"><span data-line>{lineOne}</span></span>{" "}
         <span class="n-line">
@@ -233,16 +229,16 @@ const principleMarks = ["boundaries", "workflow", "learning"];
   .about-note {
     position: absolute;
     z-index: 4;
-    right: 6%;
-    bottom: 12%;
+    left: 4%;
+    bottom: 11%;
   }
 
   .cover-aside {
     position: absolute;
     z-index: 3;
-    top: calc(var(--bar) + clamp(1.6rem, 5vh, 3.4rem));
-    right: var(--pad);
-    width: min(26rem, 32vw);
+    top: calc(var(--bar) + 2rem);
+    left: var(--pad);
+    width: min(30rem, 40vw);
   }
 
   .folio--top {
