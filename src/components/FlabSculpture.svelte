@@ -166,7 +166,7 @@
   const pose: SculpturePose = {
     gather: 1,
     parallax: 0,
-    opened: false,
+    surfaceLift: 0,
     clock: 0,
     bodyRotationY: 0,
   };
@@ -174,7 +174,7 @@
   function syncPose() {
     pose.gather = gather;
     pose.parallax = parallax;
-    pose.opened = opened;
+    pose.surfaceLift = surfaceLift;
     pose.clock = clock;
     pose.bodyRotationY = bodyRotationY;
   }
@@ -331,9 +331,23 @@
       // The opening hands over to About: the site is a set of pages now, so
       // there is nothing below the mark to scroll to. `__flabHoldPage` lets a
       // test keep the opening in place while it samples the handover.
-      if (!(window as unknown as { __flabHoldPage?: boolean }).__flabHoldPage) {
-        window.location.assign("/about/");
+      if ((window as unknown as { __flabHoldPage?: boolean }).__flabHoldPage) {
+        return;
       }
+
+      /*
+        Where the browser supports cross-document view transitions, the
+        navigation itself keeps this frame on screen and cross-fades it into
+        About. Otherwise the document cut would land while the star field is
+        still the brightest thing on the page, so fade the sky to the paper
+        first — the next page starts on that same paper.
+      */
+      if ("onpageswap" in window) {
+        window.location.assign("/about/");
+        return;
+      }
+      field.classList.add("is-leaving");
+      window.setTimeout(() => window.location.assign("/about/"), 240);
     };
     requestAnimationFrame(drift);
   }
@@ -679,6 +693,16 @@
     z-index: 2;
     /* The canvas paints the mark; the button over it is what takes the click. */
     pointer-events: none;
+  }
+  /*
+    Browsers without cross-document view transitions cannot keep this frame on
+    screen while About loads. Fade the sky to the paper first, so the document
+    cut lands on the paper the next page starts from instead of on the stars.
+  */
+  .sculpture-field:global(.is-leaving) :global(.sculpture-canvas),
+  .sculpture-field:global(.is-leaving) :global(.sculpture-ambient) {
+    opacity: 0;
+    transition: opacity 240ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   /*

@@ -94,6 +94,53 @@ html[data-has-opening] {
   --surface-lift: 0;
 }
 /*
+  The site is a set of documents, so every handover is a navigation. Where the
+  browser supports cross-document view transitions, keep the outgoing page on
+  screen while the next document is fetched and parsed, then cross-fade the two
+  instead of cutting through a blank frame. The opening's last painted frame is
+  the paper star field, so the fade reads as the sky settling into About rather
+  than as a page load.
+
+  Unsupported browsers ignore the at-rule and navigate as before; prefetching
+  About (in the layout head) keeps that path as short as possible.
+*/
+@view-transition {
+  navigation: auto;
+}
+.shell-rail {
+  /* The rail is the same object on every document page; naming it keeps it
+     still while the page column changes. */
+  view-transition-name: site-rail;
+}
+.shell-page {
+  view-transition-name: site-page;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+::view-transition-old(site-page),
+::view-transition-new(site-page) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+/*
+  Under reduced motion the handover is a swap, not a fade: the snapshots still
+  keep the old document on screen while the next one loads, but they do not
+  animate.
+*/
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(site-rail),
+  ::view-transition-new(site-rail),
+  ::view-transition-old(site-page),
+  ::view-transition-new(site-page) {
+    animation: none;
+  }
+}
+/*
   While the opening is held, nothing below it paints: the page is one ground from
   the header to the fold, so the sky cannot end on a hard line where the next
   section starts. The loading screen is the exception — it is the cover over that
@@ -1467,6 +1514,18 @@ html[data-contact-resizing] {
 .contact-paths a:hover strong {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+/*
+  The contact paths were drawn for the violet contact band. A document page
+  puts them on paper, where the band's paper ink would disappear: the icons and
+  the supporting line take the page's muted ink and a paper rule instead.
+*/
+.doc .contact-paths li + li {
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.doc .contact-paths .contact-icon,
+.doc .contact-paths .contact-label > span {
+  color: var(--muted-ink);
 }
 
 /* Footer: near-black plum, a thin violet top rule and one compact muted

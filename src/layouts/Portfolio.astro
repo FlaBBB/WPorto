@@ -75,6 +75,16 @@ const year = new Date().getFullYear();
     <meta name="twitter:description" content={metaDescription} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={url} />
+    {
+      isOpening && (
+        /*
+          The mark's only destination is About. Fetch its document while the
+          visitor is still reading the opening, so the handover's cross-document
+          view transition has nothing to wait for beyond parsing.
+        */
+        <link rel="prefetch" href="/about/" as="document" />
+      )
+    }
     <!--
       The variable sans is the only face above the fold (the wordmark, the opening
       heading), so it is preloaded to avoid a swap on the largest text. Fonts load

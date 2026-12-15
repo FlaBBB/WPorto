@@ -36,8 +36,13 @@ export type SculpturePose = {
   gather: number;
   /** How far the handover drift has travelled, 0 to 1. */
   parallax: number;
-  /** Which ground the stars are on: the opening's dark or the site's paper. */
-  opened: boolean;
+  /**
+   * How far the surface has lifted from the opening's dark to the site's paper,
+   * 0 to 1. The star ink follows this rather than switching on the click: paper
+   * ink on the still-dark ground would make the cloud disappear for the first
+   * half of the handover.
+   */
+  surfaceLift: number;
   /** Seconds since the page started, for glyph rotation and the body sway. */
   clock: number;
   /** The field's body rotation around Y, published once per frame. */
@@ -81,7 +86,8 @@ export function drawField(
   const cosX = Math.cos(rotX);
   const sinX = Math.sin(rotX);
 
-  const ground = pose.opened ? 1 : 0;
+  // Paper ink only once the ground is light enough to read it.
+  const ground = pose.surfaceLift >= 0.5 ? 1 : 0;
   const spreadDepth = 1 / (2 * spreadZ);
   const scatterBase = scatteredSize + (assembledSize - scatteredSize) * gather;
   const drift = parallax > 0;
@@ -196,7 +202,7 @@ export function drawAmbient(
 
   const { ambient } = field;
   const { clock, parallax } = pose;
-  const ground = pose.opened ? 1 : 0;
+  const ground = pose.surfaceLift >= 0.5 ? 1 : 0;
 
   for (let index = 0; index < ambient.length; index += 1) {
     const star = ambient[index];
