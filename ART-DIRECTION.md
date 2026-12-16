@@ -109,27 +109,26 @@ and the figure is a cut of its plate.
 
 ## The door backdrop
 
-The figure is framed by three printed boxes, all rectangles and all behind the
-portrait; the paper is the page. The positions follow the client's sketch:
+The door is four printed shapes behind the portrait, following the client's
+sketch: three boxes across the top and the big plate below. Everything is a
+rectangle; the plate's top-left corner is a quarter-ellipse, i.e. a rectangle
+masked by a circle, so the one curve on the page is that corner.
 
-| Surface | Box | Position | Texture |
-|---|---|---|---|
-| `.door-panel--left` | tall plate in the paper gap | left 32.2%, top 2%, 17.3% × 55% | `backdrop-p` |
-| `.door-panel--head` | banner behind the top of the head | left 52%, top 0, 18% × 19% | `backdrop-n` |
-| `.door-panel--corner` | block behind the right hair | left 74%, top 0, 23.6% × 36.6% | `backdrop-m` |
+| Surface | Box | Texture |
+|---|---|---|
+| `.door-plate` | left 22%, top 43%, 69% × 57%, `border-top-left-radius: 33% 100%` | `backdrop-p`, `background-size: 55% auto`, repeat |
+| `.door-panel--left` | left 36%, top 2%, 13.3% × 55% | `backdrop-n` |
+| `.door-panel--head` | left 53%, top 0, 14.5% × 37% | `backdrop-m` |
+| `.door-panel--corner` | left 71%, top 0, 19% × 36% | `backdrop-k` |
 
-Every box carries a different sheet, all generated from the coat patch
-`art-incoming/ref/coat-patch.png`: `p` is the full-bleed continuation at the
-patch's scale (dense blue tags, white newsprint, red grid), `n` is the denser
-blue/magenta wall, `m` the darker print. Shown with `background-size: cover`
-inside the boxes, the print stays small-scale; no box enlarges the graffiti.
-The coat itself sits on paper at full strength, so the figure reads against the
-boxes instead of camouflaging into them.
-
-The sketch's large bottom plate (a clipped circle behind the lower body) is the
-next step; it needs a sheet generated at the coat's skin scale, not the current
-zoomed-in walls. On mobile a single rectangle band (`--band`, 48svh) stands in
-for the three boxes.
+Every shape carries a different sheet, all generated from the coat patch
+`art-incoming/ref/coat-patch.png`. The plate tiles `p` at 55% so its graffiti
+lands at the coat's print size instead of a 1:1 zoom; the tile seam at x≈863
+falls behind the coat. The three boxes use `n` (dense blue), `m` (dark print)
+and `k` (dark debris); at box size their motifs read as close-up cloth, not
+blown-up tags. The coat stays on paper at full strength, so the figure reads
+against the plates instead of camouflaging into them. On mobile a single
+rectangle band (`--band`, 48svh) stands in for the four shapes.
 
 ## The three editions
 

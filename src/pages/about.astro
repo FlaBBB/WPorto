@@ -167,6 +167,7 @@ const LINKS = [
 
   <section class="n-portal portal-scene" aria-labelledby="contact-title">
     <div class="door-panels" aria-hidden="true">
+      <div class="door-plate" style={`background-image:url(${ART.doorPlate})`}></div>
       <div class="door-panel door-panel--left" style={`background-image:url(${ART.doorLeft})`}></div>
       <div class="door-panel door-panel--head" style={`background-image:url(${ART.doorHead})`}></div>
       <div class="door-panel door-panel--corner" style={`background-image:url(${ART.doorCorner})`}></div>
@@ -431,6 +432,21 @@ const LINKS = [
     background: transparent;
   }
 
+  .door-plate {
+    position: absolute;
+    z-index: 0;
+    left: 22%;
+    top: 43%;
+    width: 69%;
+    height: 57%;
+    border-top-left-radius: 33% 100%;
+    background-color: #17161a;
+    background-size: 55% auto;
+    background-repeat: repeat;
+    background-position: 0% 0%;
+    pointer-events: none;
+  }
+
   .door-panel {
     position: absolute;
     z-index: 0.2;
@@ -441,26 +457,26 @@ const LINKS = [
   }
 
   .door-panel--left {
-    left: 32.2%;
+    left: 36%;
     top: 2%;
-    width: 17.3%;
+    width: 13.3%;
     height: 55%;
     background-position: 0% 50%;
   }
 
   .door-panel--head {
-    left: 52%;
+    left: 53%;
     top: 0;
-    width: 18%;
-    height: 19%;
+    width: 14.5%;
+    height: 37%;
     background-position: 30% 0%;
   }
 
   .door-panel--corner {
-    left: 74%;
+    left: 71%;
     top: 0;
-    width: 23.6%;
-    height: 36.6%;
+    width: 19%;
+    height: 36%;
     background-position: 0% 50%;
   }
 
@@ -580,6 +596,7 @@ const LINKS = [
   }
 
   @media (max-width: 980px) {
+    .door-plate,
     .door-panel--left,
     .door-panel--head,
     .door-panel--corner {
