@@ -109,25 +109,26 @@ and the figure is a cut of its plate.
 
 ## The door backdrop
 
-The reference is three printed regions behind the figure: a far-left strip, a
-lower-left block, and one huge plate whose left edge is a single circular arc.
-Only circles and rectangles are allowed; the arc is not a freehand cut. The
-build keeps that grammar:
+The reference sets the figure against one huge printed plate and a small
+rectangle block; the paper is the page. Only circles and rectangles are
+allowed, and the one curve is a circle's arc, not a freehand cut:
 
 | Surface | Shape | Rule |
 |---|---|---|
-| `.door-orbit` | 111vw disc | a circle clipped by the section rectangle; its top-left arc is the one curve on the page |
-| `.door-panel--strip` | 3% × full height | rectangle at the page edge |
+| `.door-orbit` | 111vw disc | a circle clipped by the section rectangle; its top-left arc is the only curve on the page |
 | `.door-panel--corner` | 16.6% × 30% | rectangle behind the top of the hair |
 
-The plate is `backdrop-k.webp` (1536×1920): near-black with small torn newsprint
-fragments, cobalt and magenta slivers, a fine red grid and white scratches, so
-the visible bay reads as a dense printed wall at 1:1 rather than a zoomed crop.
-`doorMain`, `doorCorner` and `doorStrip` all point at it; `background-position:
-0% 100%` samples its dense bottom-left edge. Options kept in
-`art-incoming/backdrops/`: `b` (large newsprint/graffiti strokes, the coat's
-camouflage), `l` (dense blue/magenta newsprint), `h` (quiet dark grid), `j`
-(dense torn newsprint). No upscale: the plate is shown near 1:1.
+The plate is `backdrop-n.webp` (1536×1920), generated from the coat crop
+`art-incoming/ref/coat-design.png` so it carries the jacket's exact design:
+cobalt graffiti, magenta paint, signal-red grid, torn newsprint columns. It is
+shown at 1:1 with `background-position: 0% 50%`, so the visible bay keeps the
+small-scale density instead of a zoomed crop. `doorMain` and `doorCorner` both
+point at it; the coat and the wall are now the same print, so the figure
+camouflages into the plate the way the reference's black coat does, with the
+pale head and hair as the anchor. Options kept in `art-incoming/backdrops/`:
+`m` (darker coat print), `b` (large newsprint/graffiti strokes), `l` (dense
+blue), `h` (quiet grid), `j` (dense torn newsprint). The far-left strip was
+removed; the left edge stays paper.
 
 ## The three editions
 
