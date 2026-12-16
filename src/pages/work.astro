@@ -98,7 +98,6 @@ import { ownerName, projects } from "../lib/portfolio";
     <Scene
       layers={[
         { src: ART.workField!, depth: 0.05, class: "ws-base", fit: "cover" },
-        { src: ART.workPlates!, depth: 0.5, class: "ws-plates", fit: "contain" },
       ]}
     />
     <div class="work-close-copy">
@@ -243,7 +242,7 @@ import { ownerName, projects } from "../lib/portfolio";
     min-height: calc(100svh - var(--bar));
     padding: 0;
     overflow: hidden;
-    background: transparent;
+    background: #010007;
     color: var(--paper);
     --ink: #f5f4ef;
     --ink-soft: #d8d4c8;
@@ -253,27 +252,10 @@ import { ownerName, projects } from "../lib/portfolio";
 
   .work-close :global(.scene) {
     background: #010007;
-    -webkit-mask-image: url("/art/scenes/torn-mask.svg");
-    mask-image: url("/art/scenes/torn-mask.svg");
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
   }
 
   .work-close :global(.ws-base img) {
     object-position: 0% 50%;
-  }
-
-  .work-close :global(.ws-plates) {
-    inset: -16% -6% auto auto;
-    width: 22%;
-    height: 34%;
-    opacity: 0.9;
-  }
-
-  .work-close :global(.ws-plates img) {
-    object-position: 100% 0;
   }
 
   .work-close-copy {
@@ -381,10 +363,6 @@ import { ownerName, projects } from "../lib/portfolio";
 
     .work-close :global(.ws-base img) {
       object-position: 64% 50%;
-    }
-
-    .work-close :global(.ws-plates) {
-      display: none;
     }
 
     .work-close-title {

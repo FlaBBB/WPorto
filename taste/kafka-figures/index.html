@@ -181,19 +181,19 @@
 <!-- 6 · the plate, our portrait, the site's type -->
 <template id="signature" data-name="Signature · the close-up door" data-w="960" data-h="620">
   <style>
-    :host { display: block; height: 100%; background: #010007; color: var(--bone); font-family: var(--display); }
+    :host { display: block; height: 100%; background: #f5f4ef; color: #131211; font-family: var(--display); }
     .sheet { position: relative; height: 100%; display: grid; grid-template-columns: 470px 1fr; overflow: hidden; }
     .type { position: relative; box-sizing: border-box; padding: 24px 26px 20px; display: flex; flex-direction: column; }
-    .kicker { display: flex; justify-content: space-between; font: 500 8.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
-    h1 { margin: auto 0 0; font-size: 82px; font-weight: 600; line-height: .8; letter-spacing: -.065em; color: #d9f542; }
-    p { margin: 12px 0 0; max-width: 30ch; font-size: 13px; line-height: 1.5; color: #d8bfa5; }
-    .links { margin-top: 18px; border-top: 1px solid rgba(242,230,210,.28); }
-    .links a { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(242,230,210,.22); color: var(--bone); text-decoration: none; font-size: 16px; font-weight: 500; }
-    .links i { font: 500 7.5px/1 var(--mono); font-style: normal; color: var(--gold); letter-spacing: .1em; }
-    .links b { color: #d9f542; font-weight: 400; }
-    .art { position: relative; overflow: hidden; border-left: 1px solid rgba(242,230,210,.2); }
-    .art img { width: 100%; height: 100%; object-fit: contain; object-position: 60% 50%; display: block; }
-    .crop { position: absolute; width: 18px; height: 18px; border: 0 solid rgba(242,230,210,.6); border-width: 1px 0 0 1px; }
+    .kicker { display: flex; justify-content: space-between; font: 500 8.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #1b3ee8; }
+    h1 { margin: auto 0 0; font-size: 82px; font-weight: 600; line-height: .8; letter-spacing: -.065em; color: #131211; }
+    p { margin: 12px 0 0; max-width: 30ch; font-size: 13px; line-height: 1.5; color: #45433d; }
+    .links { margin-top: 18px; border-top: 1px solid rgba(19,18,17,.28); }
+    .links a { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(19,18,17,.22); color: #131211; text-decoration: none; font-size: 16px; font-weight: 500; }
+    .links i { font: 500 7.5px/1 var(--mono); font-style: normal; color: #1b3ee8; letter-spacing: .1em; }
+    .links b { color: #1b3ee8; font-weight: 400; }
+    .art { position: relative; overflow: hidden; border-left: 1px solid rgba(19,18,17,.2); background: #f5f4ef; }
+    .art img { width: 100%; height: 100%; object-fit: contain; object-position: 60% 50%; display: block; mix-blend-mode: darken; }
+    .crop { position: absolute; width: 18px; height: 18px; border: 0 solid rgba(19,18,17,.6); border-width: 1px 0 0 1px; }
     .c1 { top: 10px; left: 10px; } .c2 { top: 10px; right: 10px; transform: rotate(90deg); }
     .c3 { bottom: 10px; right: 10px; transform: rotate(180deg); } .c4 { bottom: 10px; left: 10px; transform: rotate(270deg); }
     .chips { position: absolute; left: 26px; bottom: 14px; display: flex; gap: 3px; }
@@ -202,8 +202,8 @@
   <div class="sheet">
     <div class="type">
       <div class="kicker"><span>04 — Contact</span><span>Our plate</span></div>
-      <h1>Let’s<br>talk.</h1>
-      <p>One figure, split red and cyan, printed over a black field. The links sit on the field, not on a card.</p>
+      <h1>Let’s<br><span style="color:#1b3ee8">talk.</span></h1>
+      <p>One figure, split red and cyan, printed on bone paper. The links sit on the paper, not on a card.</p>
       <div class="links">
         <a href="#"><i>01</i><span>GitHub</span><b>↗</b></a>
         <a href="#"><i>02</i><span>LinkedIn</span><b>↗</b></a>

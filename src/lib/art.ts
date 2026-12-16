@@ -21,15 +21,8 @@ export const ART: Record<string, string | undefined> = {
 
   /** The door scene: the night garden and its cut-out ornaments. */
   workField: "/art/scenes/work-field.webp",
-  figCurtain: "/art/scenes/fig-curtain-full.webp",
-  figSheet: "/art/scenes/fig-sheet.webp",
   figHero: "/art/scenes/fig-hero.webp",
-  figHeroCut: "/art/scenes/fig-hero-cut.webp",
-  figSplitRed: "/art/scenes/fig-split-red.webp",
-  figSplitCyan: "/art/scenes/fig-split-cyan.webp",
-  workPlates: "/art/scenes/plates-cut.webp",
   chalField: "/art/scenes/chal-field.webp",
-  chalNodes: "/art/scenes/nodes-cut.webp",
 
   /** Work cover and reel, 01 WordyChain. The exploded stack. */
   wordychain: "/art/print/work-stack.webp",

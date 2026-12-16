@@ -74,15 +74,46 @@ remaining pixel where `g > r + 8 and g > b + 8` becomes the local ink.
 - A full portrait on black can be used directly as a **plate** (its black merges
   with the section); a chroma-keyed one can be layered over the curtain.
 
-## The door, six plates
+## The door, final
 
-1. Curtain, full width — 0.04
-2. Torn black sheet behind the type — 0.18
-3. Split red — 0.42
-4. Split cyan — 0.50
-5. Figure, alpha — 0.12
-6. Torn top mask (SVG) — static
+One plate, no cut-outs: a rendered head on a flat body filled with graffiti,
+newspaper and a grid, printed on bone paper. The type sits directly on the paper
+to the left. No curtain, no torn sheet, no masking, no top mask — the section is
+a clean rectangle, and the only boundary is the paper itself.
 
-The type sits on plate 2, a torn black scrap, not on a flat panel. The curtain
-runs edge to edge (no black third); the torn top mask is an SVG `mask-image`, so
-the paper above shows through an irregular contour instead of a border.
+The earlier six-plate study (curtain, torn sheet, splits, torn top) is kept in
+the branch history as an experiment, not in the door.
+
+## The clothes fall away from the head (X, 2025–26)
+
+Four posts by [@john_kafka02](https://x.com/john_kafka02) — ERRATA
+(2062498384498544953), STRAY (2055286750155866231) and the untitled post
+(2049109596745453833) — settle the garment rule:
+
+- **The head stays rendered.** Hair strands, lash by lash, a wet eye, skin with
+  a little blush. That is the only part that is allowed to look observed.
+- **The neck is the last real thing.** Below it, the body becomes a **flat
+  silhouette** — a paper cut-out — with no folds, no seams, no shading, no 3D
+  collar. The shape can be white on white and exist only through its outline.
+- **The garment is a field, not a fabric.** The silhouette is filled with
+  hand-drawn graffiti lettering, torn newspaper columns, thin grids, geometric
+  triangles or a damask panel. The pattern is clipped to the shape; it does not
+  wrap around a body.
+- **The further from the head, the more it dissolves.** Shoulders keep a
+  contour; the torso breaks into white, stripes or pattern panels; the legs and
+  feet become marks, or disappear into the paper.
+- **The ground is paper.** Bone paper or a collage of flat vertical panels
+  (pale blue, oxblood, black). Never a black room: the head is the only dark
+  anchor.
+- **Split stays at the boundary** between the rendered head and the flat body,
+  red one side, cyan the other.
+
+Prompt grammar:
+
+> rendered anime head, pale skin, detailed eye, [hair] · from the neck down a
+> flat paper silhouette filled with [graffiti / newspaper / grid / damask] · no
+> folds, no shading, no realistic clothing · the silhouette dissolves into bone
+> paper · plain paper ground · black ink, oxblood, cobalt, one acid accent.
+
+The door's first proof is `paper-hero` (below); the illustrative references are
+not shipped.

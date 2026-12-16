@@ -211,7 +211,6 @@ const filters = [
     <Scene
       layers={[
         { src: ART.chalField!, depth: 0.05, class: "cs-base", fit: "cover" },
-        { src: ART.chalNodes!, depth: 0.5, class: "cs-nodes", fit: "contain" },
       ]}
     />
     <div class="chal-close-copy">
@@ -362,7 +361,7 @@ const filters = [
     min-height: calc(100svh - var(--bar));
     padding: 0;
     overflow: hidden;
-    background: transparent;
+    background: #010007;
     color: var(--paper);
     --ink: #f5f4ef;
     --ink-soft: #d8d4c8;
@@ -372,12 +371,6 @@ const filters = [
 
   .chal-close :global(.scene) {
     background: #010007;
-    -webkit-mask-image: url("/art/scenes/torn-mask.svg");
-    mask-image: url("/art/scenes/torn-mask.svg");
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
   }
 
   .chal-close :global(.cs-base) {
@@ -386,13 +379,6 @@ const filters = [
 
   .chal-close :global(.cs-base img) {
     object-position: 65% 50%;
-  }
-
-  .chal-close :global(.cs-nodes) {
-    inset: -14% -7% auto auto;
-    width: 26%;
-    height: 40%;
-    opacity: 0.9;
   }
 
   .chal-close-copy {
@@ -503,10 +489,6 @@ const filters = [
 
     .chal-close :global(.cs-base img) {
       object-position: 68% 50%;
-    }
-
-    .chal-close :global(.cs-nodes) {
-      display: none;
     }
 
     .sheet-head {
