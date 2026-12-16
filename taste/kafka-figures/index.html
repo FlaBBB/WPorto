@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kafka figures — taste canvas</title>
+<!--
+  Taste canvas · the figurative John Kafka body (four references, measured).
+
+  Feels:  gothic anime printed on an electric press — bone-white skin, oxblood
+          fabric, hair as hundreds of ribbons, every silhouette split red/cyan.
+
+  Rules:
+  1. Skin is bone #f2e6d2 with lavender #b9b8e8 shadow; no tan midtone, no grey.
+  2. Hair is 60+ closed tapered ribbons, bone/peach fill, dark-red #600707 outline; white gaps are highlights.
+  3. Every silhouette carries a split: red #cf0305 one side, cyan #00a6c8 the other, 2–4px.
+  4. Fabric is a flat damask in oxblood #600707 and black, gold #c3896e thread, drawn dense.
+  5. Eyes: red lash strokes #9a0607, pale blue iris #8fb8e8, black pupil, paper sclera.
+  6. Composition is a close-up cropped by the frame; a hand, curtain or collar frames the face.
+  7. Jewels: gold #c3896e, garnet #9a0607, one white specular dot each.
+  8. A flat field carries the type; skin and fabric never fill the whole sheet.
+
+  Swaps: their faces are not reused; our generated plates and Inter Tight carry the site.
+  Avoid: gradients, soft airbrush skin, grey shading, symmetrical faces, full-body figures, text in the art.
+
+  source-*.png are the references: not committed, remove them before sharing.
+-->
+<script src="canvas.js"></script>
+<style>
+  @font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("../../public/fonts/inter-tight-var.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("../../public/fonts/ibm-plex-mono-500.woff2") format("woff2"); }
+  :root {
+    --bone: #f2e6d2;
+    --skin: #fbf6ef;
+    --lav: #b9b8e8;
+    --ox: #600707;
+    --ox-deep: #150202;
+    --red: #cf0305;
+    --cobalt: #1b3ee8;
+    --cyan: #00a6c8;
+    --mag: #fb18fb;
+    --orchid: #e05bf8;
+    --gold: #c3896e;
+    --ink: #131211;
+    --display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --canvas: #0d0d0d;
+    --canvas-ink: #8a8a8a;
+    --canvas-ink-strong: #ededed;
+    --canvas-panel: rgba(28, 28, 28, 0.92);
+    --canvas-line: rgba(255, 255, 255, 0.1);
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 · the references, once -->
+<template id="sources" data-name="Sources · four Kafka figures, cropped to the face" data-w="720" data-h="720">
+  <style>
+    :host { display: block; height: 100%; background: #0d0d0d; color: #ededed; font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 14px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr 1fr; gap: 10px; }
+    .head { grid-column: 1 / -1; display: flex; justify-content: space-between; font: 500 9px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #8a8a8a; }
+    figure { margin: 0; min-height: 0; display: flex; flex-direction: column; }
+    .img { flex: 1; min-height: 0; overflow: hidden; background: #000; }
+    img { width: 100%; height: 100%; object-fit: cover; display: block; object-position: 50% 20%; }
+    figcaption { padding-top: 5px; font: 500 8px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #8a8a8a; }
+    figcaption b { color: #ededed; font-weight: 500; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Sources · the figure</span><span>not committed</span></div>
+    <figure><div class="img"><img src="source-red.png" alt="Red curtain portrait: pale closed-eyed face, long pale hair, gold and garnet earrings, oxblood damask curtain."></div><figcaption><b>01 · curtain</b> · oxblood + bone</figcaption></figure>
+    <figure><div class="img"><img src="source-cobalt.png" alt="Close-up face with red and cyan fringing, blue iris, red lashes and pale skin."></div><figcaption><b>02 · split</b> · red / cyan</figcaption></figure>
+    <figure><div class="img"><img src="source-magenta.png" alt="Hot magenta field, pale profile with lavender hair, acid green accents."></div><figcaption><b>03 · magenta</b> · one field</figcaption></figure>
+    <figure><div class="img"><img src="source-olive.png" alt="Warm close-up face with orange and blue fringing, pearls, lace collar and a red halo."></div><figcaption><b>04 · warm</b> · gold + oxblood</figcaption></figure>
+  </div>
+</template>
+
+<!-- 2 · palettes measured -->
+<template id="palette" data-name="Palette · four rooms, measured shares" data-w="720" data-h="348">
+  <style>
+    :host { display: block; height: 100%; background: #f5f4ef; color: #131211; font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; gap: 7px; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #7f7b71; }
+    .row { display: grid; grid-template-columns: 52px 1fr 150px; gap: 8px; align-items: center; }
+    .tag { font: 500 9px/1.2 var(--mono); letter-spacing: .1em; color: #45433d; }
+    .strip { display: flex; height: 44px; border: 1px solid #131211; }
+    .band { height: 100%; }
+    .keys { font: 500 7.5px/1.35 var(--mono); letter-spacing: .04em; color: #45433d; }
+    .keys b { font-weight: 500; color: #131211; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Palette · measured</span><span>share of sheet</span></div>
+    <div class="row"><span class="tag">RED</span><div class="strip"><i class="band" style="width:30%;background:#150202"></i><i class="band" style="width:18%;background:#600707"></i><i class="band" style="width:15%;background:#9a0607"></i><i class="band" style="width:10%;background:#cf0305"></i><i class="band" style="width:8%;background:#e6bfc4"></i><i class="band" style="width:5%;background:#c3896e"></i></div><div class="keys"><b>#150202 · #600707</b><br>#9a0607 · #cf0305</div></div>
+    <div class="row"><span class="tag">COBALT</span><div class="strip"><i class="band" style="width:30%;background:#e3e3f7"></i><i class="band" style="width:16%;background:#c04032"></i><i class="band" style="width:12%;background:#a6b1dc"></i><i class="band" style="width:10%;background:#a45c5c"></i><i class="band" style="width:7%;background:#b4aab7"></i><i class="band" style="width:6%;background:#643f3e"></i></div><div class="keys"><b>#e3e3f7 · #c04032</b><br>#a6b1dc · #a45c5c</div></div>
+    <div class="row"><span class="tag">MAGENTA</span><div class="strip"><i class="band" style="width:45%;background:#fb18fb"></i><i class="band" style="width:20%;background:#e05bf8"></i><i class="band" style="width:12%;background:#a860ee"></i><i class="band" style="width:7%;background:#c237ae"></i><i class="band" style="width:6%;background:#f3d8f9"></i><i class="band" style="width:5%;background:#dd9cf2"></i></div><div class="keys"><b>#fb18fb · #e05bf8</b><br>#a860ee · #c237ae</div></div>
+    <div class="row"><span class="tag">WARM</span><div class="strip"><i class="band" style="width:35%;background:#18100b"></i><i class="band" style="width:12%;background:#6e5235"></i><i class="band" style="width:10%;background:#97724a"></i><i class="band" style="width:8%;background:#e6ceb6"></i><i class="band" style="width:7%;background:#5b3424"></i><i class="band" style="width:6%;background:#dca872"></i></div><div class="keys"><b>#18100b · #6e5235</b><br>#e6ceb6 · #dca872</div></div>
+  </div>
+</template>
+
+<!-- 3 · the hair grammar -->
+<template id="hair" data-name="Grammar · hair is a bundle of ribbons" data-w="720" data-h="310">
+  <style>
+    :host { display: block; height: 100%; background: var(--ox-deep); color: var(--bone); font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; }
+    .head { display: flex; justify-content: space-between; font: 500 8.5px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+    svg { flex: 1; width: 100%; min-height: 0; }
+    .foot { display: flex; justify-content: space-between; font: 500 8px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #c3896e; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Grammar · hair</span><span>60+ ribbons</span></div>
+    <svg id="hairlines" viewBox="0 0 680 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <div class="foot"><span>bone + peach fill · dark-red outline</span><span>white gaps = highlights</span></div>
+  </div>
+</template>
+
+<!-- 4 · the eye grammar -->
+<template id="eye" data-name="Grammar · the eye and its lashes" data-w="720" data-h="280">
+  <style>
+    :host { display: block; height: 100%; background: var(--ox-deep); color: var(--bone); font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .head { display: flex; justify-content: space-between; font: 500 8.5px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+    svg { flex: 1; min-height: 0; width: 100%; }
+    .foot { font: 500 8px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #c3896e; display: flex; justify-content: space-between; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Grammar · eye</span><span>red lash · blue iris</span></div>
+    <svg viewBox="0 0 680 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <g transform="translate(170 34)">
+        <path d="M0 76 Q120 -18 260 76 Q130 150 0 76Z" fill="#fbf6ef" stroke="#600707" stroke-width="3" />
+        <path d="M0 76 Q120 -18 260 76" fill="none" stroke="#cf0305" stroke-width="2" opacity=".7" transform="translate(-3 2)" />
+        <path d="M0 76 Q120 -18 260 76" fill="none" stroke="#00a6c8" stroke-width="2" opacity=".55" transform="translate(3 -2)" />
+        <circle cx="128" cy="72" r="46" fill="#8fb8e8" stroke="#600707" stroke-width="2" />
+        <circle cx="128" cy="72" r="19" fill="#131211" />
+        <circle cx="112" cy="56" r="8" fill="#fbf6ef" />
+        <path d="M84 64 Q128 44 176 64" fill="none" stroke="#600707" stroke-width="2" opacity=".5" />
+        <g stroke="#9a0607" stroke-width="3" stroke-linecap="round">
+          <path d="M22 62 L8 52" /><path d="M40 48 L28 34" /><path d="M64 36 L56 20" /><path d="M92 26 L88 8" /><path d="M122 22 L122 2" /><path d="M152 26 L158 8" /><path d="M180 36 L190 20" /><path d="M206 50 L218 36" /><path d="M230 66 L244 54" />
+        </g>
+        <path d="M10 86 Q120 132 250 86" fill="none" stroke="#b9b8e8" stroke-width="3" opacity=".8" />
+        <path d="M20 100 Q120 138 240 100" fill="none" stroke="#cf0305" stroke-width="1.4" opacity=".5" />
+      </g>
+      <g transform="translate(170 8)">
+        <path d="M0 30 Q120 0 270 26" fill="none" stroke="#18100b" stroke-width="10" opacity=".55" />
+      </g>
+    </svg>
+    <div class="foot"><span>pale blue iris · black pupil</span><span>red / cyan fringe on the lid</span></div>
+  </div>
+</template>
+
+<!-- 5 · the fabric grammar -->
+<template id="fabric" data-name="Grammar · damask, drawn dense" data-w="720" data-h="300">
+  <style>
+    :host { display: block; height: 100%; background: var(--ox-deep); color: var(--bone); font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .head { display: flex; justify-content: space-between; font: 500 8.5px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+    svg { flex: 1; min-height: 0; width: 100%; }
+    .foot { font: 500 8px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #c3896e; display: flex; justify-content: space-between; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Grammar · fabric</span><span>oxblood · black · gold</span></div>
+    <svg viewBox="0 0 680 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="damask" width="150" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(8)">
+          <rect width="150" height="150" fill="#150202" />
+          <path d="M75 18 C112 44 120 86 96 116 C78 138 42 136 30 108 C20 84 38 64 58 66 C76 68 82 88 70 100 C62 108 50 102 52 92" fill="#600707" stroke="#131211" stroke-width="3" />
+          <path d="M75 18 C112 44 120 86 96 116" fill="none" stroke="#9a0607" stroke-width="2" />
+          <path d="M58 66 C76 68 82 88 70 100 C62 108 50 102 52 92" fill="none" stroke="#c3896e" stroke-width="1.4" />
+          <circle cx="30" cy="108" r="3" fill="#c3896e" />
+          <circle cx="96" cy="116" r="3" fill="#c3896e" />
+          <path d="M18 140 C44 122 62 140 78 158" fill="none" stroke="#600707" stroke-width="2" />
+          <path d="M118 132 C112 104 128 88 146 76" fill="none" stroke="#c3896e" stroke-width="1" opacity=".8" />
+        </pattern>
+      </defs>
+      <rect width="680" height="210" fill="url(#damask)" />
+      <rect width="680" height="210" fill="#150202" opacity=".18" />
+    </svg>
+    <div class="foot"><span>flat damask · 150px repeat</span><span>gold thread, one pixel</span></div>
+  </div>
+</template>
+
+<!-- 6 · the plate, our portrait, the site's type -->
+<template id="signature" data-name="Signature · the close-up door" data-w="960" data-h="620">
+  <style>
+    :host { display: block; height: 100%; background: #010007; color: var(--bone); font-family: var(--display); }
+    .sheet { position: relative; height: 100%; display: grid; grid-template-columns: 470px 1fr; overflow: hidden; }
+    .type { position: relative; box-sizing: border-box; padding: 24px 26px 20px; display: flex; flex-direction: column; }
+    .kicker { display: flex; justify-content: space-between; font: 500 8.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+    h1 { margin: auto 0 0; font-size: 82px; font-weight: 600; line-height: .8; letter-spacing: -.065em; color: #d9f542; }
+    p { margin: 12px 0 0; max-width: 30ch; font-size: 13px; line-height: 1.5; color: #d8bfa5; }
+    .links { margin-top: 18px; border-top: 1px solid rgba(242,230,210,.28); }
+    .links a { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(242,230,210,.22); color: var(--bone); text-decoration: none; font-size: 16px; font-weight: 500; }
+    .links i { font: 500 7.5px/1 var(--mono); font-style: normal; color: var(--gold); letter-spacing: .1em; }
+    .links b { color: #d9f542; font-weight: 400; }
+    .art { position: relative; overflow: hidden; border-left: 1px solid rgba(242,230,210,.2); }
+    .art img { width: 100%; height: 100%; object-fit: contain; object-position: 60% 50%; display: block; }
+    .crop { position: absolute; width: 18px; height: 18px; border: 0 solid rgba(242,230,210,.6); border-width: 1px 0 0 1px; }
+    .c1 { top: 10px; left: 10px; } .c2 { top: 10px; right: 10px; transform: rotate(90deg); }
+    .c3 { bottom: 10px; right: 10px; transform: rotate(180deg); } .c4 { bottom: 10px; left: 10px; transform: rotate(270deg); }
+    .chips { position: absolute; left: 26px; bottom: 14px; display: flex; gap: 3px; }
+    .chips i { width: 7px; height: 7px; display: block; }
+  </style>
+  <div class="sheet">
+    <div class="type">
+      <div class="kicker"><span>04 — Contact</span><span>Our plate</span></div>
+      <h1>Let’s<br>talk.</h1>
+      <p>One figure, split red and cyan, printed over a black field. The links sit on the field, not on a card.</p>
+      <div class="links">
+        <a href="#"><i>01</i><span>GitHub</span><b>↗</b></a>
+        <a href="#"><i>02</i><span>LinkedIn</span><b>↗</b></a>
+        <a href="#"><i>03</i><span>Email</span><b>↗</b></a>
+      </div>
+      <span class="chips"><i style="background:#cf0305"></i><i style="background:#00a6c8"></i><i style="background:#fb18fb"></i><i style="background:#d9f542"></i><i style="background:#f2e6d2"></i></span>
+    </div>
+    <div class="art"><img src="../../public/art/scenes/fig-hero.webp" alt="Our generated close-up portrait: pale profile, long white hair, red and cyan fringing, jeweled collar."></div>
+    <span class="crop c1"></span><span class="crop c2"></span><span class="crop c3"></span><span class="crop c4"></span>
+  </div>
+</template>
+
+<!-- 7 · the layer anatomy -->
+<template id="layers" data-name="Application · six plates, six depths" data-w="720" data-h="360">
+  <style>
+    :host { display: block; height: 100%; background: #f5f4ef; color: #131211; font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #7f7b71; }
+    .stack { flex: 1; position: relative; margin-top: 10px; }
+    .plate { position: absolute; left: 0; right: 120px; height: 38px; background: #f5f4ef; border: 1px solid #131211; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font: 500 8.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .plate b { font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: -.02em; text-transform: none; }
+    .plate i { color: #7f7b71; font-style: normal; }
+    .p1 { top: 0; background: #010007; color: #f2e6d2; }
+    .p2 { top: 32px; background: #1a0508; color: #f2e6d2; }
+    .p3 { top: 64px; background: #600707; color: #f2e6d2; }
+    .p4 { top: 96px; background: #150202; color: #f2e6d2; }
+    .p5 { top: 128px; background: #f2e6d2; }
+    .p6 { top: 160px; background: #cf0305; color: #fff; }
+    .p7 { top: 192px; background: #00a6c8; color: #010007; }
+    .p8 { top: 224px; background: #d9f542; color: #131211; }
+    .note { font: 500 8px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #7f7b71; margin-top: 8px; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Application · the door as six plates</span><span>data-depth</span></div>
+    <div class="stack">
+      <div class="plate p1"><span>01 <b>Field</b> ink black</span><i>0.04</i></div>
+      <div class="plate p2"><span>02 <b>Figure</b> cut-out</span><i>0.12</i></div>
+      <div class="plate p3"><span>03 <b>Fabric</b> damask</span><i>0.28</i></div>
+      <div class="plate p4"><span>04 <b>Hair</b> veil</span><i>0.45</i></div>
+      <div class="plate p5"><span>05 <b>Jewels</b> gold + garnet</span><i>0.62</i></div>
+      <div class="plate p6"><span>06 <b>Split</b> red</span><i>0.72</i></div>
+      <div class="plate p7"><span>06 <b>Split</b> cyan</span><i>0.76</i></div>
+      <div class="plate p8"><span>07 <b>Tear</b> top edge</span><i>0.9</i></div>
+    </div>
+    <p class="note">Each plate is one image; the type sits between 04 and 05, never on a card.</p>
+  </div>
+</template>
+
+<script>
+  taste.setup('hair', (root) => {
+    const svg = root.querySelector('#hairlines')
+    const NS = 'http://www.w3.org/2000/svg'
+    let seed = 771
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296)
+    const lines = []
+    const fills = ['#f2e6d2', '#e6ceb6', '#dca872', '#c3896e', '#fbf6ef']
+    for (let i = 0; i < 82; i += 1) {
+      const x = -20 + rnd() * 720
+      const x2 = x + (rnd() - 0.5) * 190
+      const x3 = x + (rnd() - 0.5) * 250
+      const w = 1 + rnd() * 6
+      const d = `M${x} -30 C${x + 40} 60 ${x2 - 30} 140 ${x3} 260`
+      lines.push({ d, w, c: fills[Math.floor(rnd() * fills.length)] })
+    }
+    const defs = document.createElementNS(NS, 'defs')
+    svg.append(defs)
+    const g1 = document.createElementNS(NS, 'g')
+    g1.setAttribute('stroke', '#cf0305'); g1.setAttribute('fill', 'none'); g1.setAttribute('opacity', '.55'); g1.setAttribute('stroke-linecap', 'round')
+    const g2 = document.createElementNS(NS, 'g')
+    g2.setAttribute('stroke', '#00a6c8'); g2.setAttribute('fill', 'none'); g2.setAttribute('opacity', '.5'); g2.setAttribute('stroke-linecap', 'round')
+    const g3 = document.createElementNS(NS, 'g')
+    g3.setAttribute('fill', 'none'); g3.setAttribute('stroke-linecap', 'round')
+    for (const l of lines) {
+      for (const [g, dx] of [[g1, -2], [g2, 2]]) {
+        const p = document.createElementNS(NS, 'path')
+        p.setAttribute('d', l.d); p.setAttribute('stroke-width', String(l.w + 1)); p.setAttribute('transform', `translate(${dx} 0)`)
+        g.append(p)
+      }
+      const p = document.createElementNS(NS, 'path')
+      p.setAttribute('d', l.d); p.setAttribute('stroke', l.c); p.setAttribute('stroke-width', String(l.w))
+      g3.append(p)
+    }
+    svg.append(g1, g2, g3)
+    const red = document.createElementNS(NS, 'path')
+    red.setAttribute('d', 'M0 180 C180 140 420 220 680 150')
+    red.setAttribute('fill', 'none'); red.setAttribute('stroke', '#600707'); red.setAttribute('stroke-width', '2')
+    svg.append(red)
+  })
+</script>
+</body>
+</html>

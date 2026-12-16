@@ -10,6 +10,8 @@ import Night from "../layouts/Night.astro";
 import ChallengeMap from "../components/art/ChallengeMap.astro";
 import Glyph from "../components/art/Glyph.astro";
 import PrintMarks from "../components/art/PrintMarks.astro";
+import Scene from "../components/art/Scene.astro";
+import { ART } from "../lib/art";
 import { ownerName } from "../lib/portfolio";
 
 const REPO = "https://github.com/FlaBBB/ctf-challenges";
@@ -205,13 +207,19 @@ const filters = [
     </div>
   </section>
 
-  <section class="spread spread--ink chal-close" aria-labelledby="challenges-close">
-    <div class="spread-body">
+  <section class="spread chal-close" aria-labelledby="challenges-close">
+    <Scene
+      layers={[
+        { src: ART.chalField!, depth: 0.05, class: "cs-base", fit: "cover" },
+        { src: ART.chalNodes!, depth: 0.5, class: "cs-nodes", fit: "contain" },
+      ]}
+    />
+    <div class="chal-close-copy">
       <p class="n-eyebrow" data-in><i></i>The citation</p>
-      <h2 id="challenges-close" class="cover-title" data-in>
+      <h2 id="challenges-close" class="chal-close-title" data-in>
         The repository<br />carries <span class="n-spot">the claim.</span>
       </h2>
-      <p class="cover-lede" data-in style="max-width: 34ch">
+      <p class="cover-lede" data-in>
         Source, the shipped artifact, and a solver or written route for every one of
         the {counts.total}. This page names the work; the repository is where it can
         be checked.
@@ -347,6 +355,85 @@ const filters = [
     width: 0.55rem;
   }
 
+  /* ---- citation ---------------------------------------------------------- */
+  .chal-close {
+    position: relative;
+    display: block;
+    min-height: calc(100svh - var(--bar));
+    padding: 0;
+    overflow: hidden;
+    background: transparent;
+    color: var(--paper);
+    --ink: #f5f4ef;
+    --ink-soft: #d8d4c8;
+    --ink-faint: #a8a295;
+    --rule: rgba(245, 244, 239, 0.24);
+  }
+
+  .chal-close :global(.scene) {
+    background: #010007;
+    -webkit-mask-image: url("/art/scenes/torn-mask.svg");
+    mask-image: url("/art/scenes/torn-mask.svg");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .chal-close :global(.cs-base) {
+    inset: 0 -8% 0 20%;
+  }
+
+  .chal-close :global(.cs-base img) {
+    object-position: 65% 50%;
+  }
+
+  .chal-close :global(.cs-nodes) {
+    inset: -14% -7% auto auto;
+    width: 26%;
+    height: 40%;
+    opacity: 0.9;
+  }
+
+  .chal-close-copy {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    width: min(26rem, 30vw);
+    min-height: calc(100svh - var(--bar));
+    padding: calc(var(--bar) + 3.4rem) 0 clamp(2.6rem, 5vh, 3.6rem) var(--pad);
+  }
+
+  .chal-close-title {
+    margin-top: auto;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.1rem, 3.5vw, 4.4rem);
+    line-height: 0.84;
+    letter-spacing: -0.055em;
+  }
+
+  .chal-close-title .n-spot {
+    color: var(--acid);
+  }
+
+  .chal-close-copy .cover-lede {
+    margin-top: 1.2rem;
+    color: var(--ink-soft);
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+
+  .chal-close-copy .n-link {
+    margin-top: 1rem;
+  }
+
+  .chal-close .folio {
+    z-index: 2;
+    -webkit-text-stroke-color: rgba(245, 244, 239, 0.22);
+  }
+
   @media (max-width: 980px) {
     .chal-cover {
       display: flex;
@@ -383,6 +470,43 @@ const filters = [
 
     .chal-cover .spread-band {
       position: static;
+    }
+
+    .chal-close {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chal-close :global(.scene) {
+      position: relative;
+      inset: auto;
+      height: 46svh;
+      min-height: 280px;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .chal-close-copy {
+      width: auto;
+      min-height: 0;
+      padding: 1.4rem var(--pad) 2.4rem;
+      background: var(--ink-deep);
+    }
+
+    .chal-close-title {
+      margin-top: 1rem;
+      font-size: clamp(2rem, 9.4vw, 3.2rem);
+    }
+
+    .chal-close :global(.cs-base) {
+      inset: 0;
+    }
+
+    .chal-close :global(.cs-base img) {
+      object-position: 68% 50%;
+    }
+
+    .chal-close :global(.cs-nodes) {
+      display: none;
     }
 
     .sheet-head {

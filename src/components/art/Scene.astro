@@ -1,0 +1,76 @@
+---
+/**
+ * A layered printed scene.
+ *
+ * Each layer is one plate on its own sheet: the field, a mid cluster, a front
+ * spray, a top ornament. The page positions them; `data-depth` decides how
+ * much each one moves with the scroll and the pointer. Without JavaScript the
+ * layers stay composed; under reduced motion they never move.
+ */
+type Layer = {
+  src: string;
+  depth?: number;
+  class?: string;
+  fit?: "cover" | "contain";
+  style?: string;
+  imgStyle?: string;
+};
+
+type Props = {
+  layers: Layer[];
+  class?: string;
+};
+
+const { layers, class: className = "" } = Astro.props;
+---
+
+<div class:list={["scene", className]} data-scene aria-hidden="true">
+  {
+    layers.map((layer) => (
+      <div
+        class:list={["scene-layer", layer.class]}
+        data-depth={layer.depth ?? 0.2}
+        style={layer.style}
+      >
+        <img
+          src={layer.src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          style={`object-fit:${layer.fit ?? "cover"};${layer.imgStyle ?? ""}`}
+        />
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .scene {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--ink-deep);
+    pointer-events: none;
+    isolation: isolate;
+  }
+
+  .scene-layer {
+    position: absolute;
+    inset: -5%;
+    will-change: transform;
+  }
+
+  .scene-layer img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene-layer {
+      will-change: auto;
+      transform: none !important;
+    }
+  }
+</style>

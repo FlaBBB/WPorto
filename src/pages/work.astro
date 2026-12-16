@@ -11,6 +11,7 @@ import Night from "../layouts/Night.astro";
 import ProjectPlate from "../components/art/ProjectPlate.astro";
 import PlateSlot from "../components/art/PlateSlot.astro";
 import PrintMarks from "../components/art/PrintMarks.astro";
+import Scene from "../components/art/Scene.astro";
 import { ART, ART_ALT } from "../lib/art";
 import { ownerName, projects } from "../lib/portfolio";
 ---
@@ -93,7 +94,13 @@ import { ownerName, projects } from "../lib/portfolio";
     </div>
   </section>
 
-  <section class="spread spread--ink work-close" aria-labelledby="work-close">
+  <section class="spread work-close" aria-labelledby="work-close">
+    <Scene
+      layers={[
+        { src: ART.workField!, depth: 0.05, class: "ws-base", fit: "cover" },
+        { src: ART.workPlates!, depth: 0.5, class: "ws-plates", fit: "contain" },
+      ]}
+    />
     <div class="work-close-copy">
       <p class="n-eyebrow" data-in><i></i>03 — Colophon</p>
       <h2 id="work-close" class="work-close-title" data-in>
@@ -231,27 +238,63 @@ import { ownerName, projects } from "../lib/portfolio";
 
   /* ---- colophon ---------------------------------------------------------- */
   .work-close {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: calc(var(--bar) + 2rem) var(--pad) clamp(3rem, 7vh, 5rem);
+    position: relative;
+    display: block;
+    min-height: calc(100svh - var(--bar));
+    padding: 0;
+    overflow: hidden;
+    background: transparent;
+    color: var(--paper);
+    --ink: #f5f4ef;
+    --ink-soft: #d8d4c8;
+    --ink-faint: #a8a295;
+    --rule: rgba(245, 244, 239, 0.24);
+  }
+
+  .work-close :global(.scene) {
+    background: #010007;
+    -webkit-mask-image: url("/art/scenes/torn-mask.svg");
+    mask-image: url("/art/scenes/torn-mask.svg");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .work-close :global(.ws-base img) {
+    object-position: 0% 50%;
+  }
+
+  .work-close :global(.ws-plates) {
+    inset: -16% -6% auto auto;
+    width: 22%;
+    height: 34%;
+    opacity: 0.9;
+  }
+
+  .work-close :global(.ws-plates img) {
+    object-position: 100% 0;
   }
 
   .work-close-copy {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     display: flex;
     flex-direction: column;
-    gap: clamp(1.2rem, 3vh, 2rem);
+    width: min(26rem, 30vw);
+    min-height: calc(100svh - var(--bar));
+    padding: calc(var(--bar) + 3.4rem) 0 clamp(2.6rem, 5vh, 3.6rem) var(--pad);
+    background: transparent;
+    border-right: 0;
   }
 
   .work-close-title {
+    margin-top: auto;
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(3rem, 9vw, 9.4rem);
-    line-height: 0.82;
+    font-size: clamp(2.2rem, 3.6vw, 4.6rem);
+    line-height: 0.84;
     letter-spacing: -0.055em;
-    max-width: 15ch;
   }
 
   .work-close-title .n-spot {
@@ -260,25 +303,23 @@ import { ownerName, projects } from "../lib/portfolio";
 
   .work-close-foot {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 2rem;
-    max-width: 62rem;
-    padding-top: 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+    margin-top: clamp(1.4rem, 3.4vh, 2.4rem);
+    padding-top: 0.9rem;
     border-top: 1px solid var(--rule);
-  }
-
-  .work-close .folio {
-    -webkit-text-stroke-color: rgba(245, 244, 239, 0.24);
   }
 
   .work-close .cover-lede {
     color: var(--ink-soft);
-    max-width: 42ch;
+    font-size: 0.94rem;
+    line-height: 1.55;
   }
 
-  .work-close .n-link {
-    flex: none;
+  .work-close .folio {
+    z-index: 2;
+    -webkit-text-stroke-color: rgba(245, 244, 239, 0.22);
   }
 
   @media (max-width: 980px) {
@@ -317,9 +358,38 @@ import { ownerName, projects } from "../lib/portfolio";
       position: static;
     }
 
-    .work-close-foot {
+    .work-close {
+      display: flex;
       flex-direction: column;
-      align-items: flex-start;
+    }
+
+    .work-close :global(.scene) {
+      position: relative;
+      inset: auto;
+      height: 46svh;
+      min-height: 280px;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .work-close-copy {
+      width: auto;
+      min-height: 0;
+      padding: 1.4rem var(--pad) 2.4rem;
+      border-right: 0;
+      background: var(--ink-deep);
+    }
+
+    .work-close :global(.ws-base img) {
+      object-position: 64% 50%;
+    }
+
+    .work-close :global(.ws-plates) {
+      display: none;
+    }
+
+    .work-close-title {
+      margin-top: 1.2rem;
+      font-size: clamp(2.3rem, 10.6vw, 3.6rem);
     }
   }
 </style>

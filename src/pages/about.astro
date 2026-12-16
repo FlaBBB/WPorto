@@ -12,6 +12,7 @@ import Sigil from "../components/art/Sigil.astro";
 import PlateSlot from "../components/art/PlateSlot.astro";
 import PrintMarks from "../components/art/PrintMarks.astro";
 import Specimen from "../components/art/Specimen.astro";
+import Scene from "../components/art/Scene.astro";
 import { ART, ART_ALT } from "../lib/art";
 import {
   email,
@@ -162,23 +163,31 @@ const LINKS = [
     </div>
   </section>
 
-  <section class="n-portal" aria-labelledby="contact-title">
-    <div class="n-wrap">
+  <section class="n-portal portal-scene" aria-labelledby="contact-title">
+    <Scene
+      layers={[
+        { src: ART.figCurtain!, depth: 0.04, class: "pf-curtain", fit: "cover" },
+        { src: ART.figSplitRed!, depth: 0.42, class: "pf-split-red", fit: "contain" },
+        { src: ART.figSplitCyan!, depth: 0.5, class: "pf-split-cyan", fit: "contain" },
+        { src: ART.figHeroCut!, depth: 0.12, class: "pf-hero", fit: "contain" },
+        { src: ART.figChain!, depth: 0.72, class: "pf-chain", fit: "contain" },
+      ]}
+    />
+    <div class="portal-inner">
       <div class="portal-top">
         <p class="n-eyebrow" style="color: var(--acid)"><i></i>04 — Contact</p>
         <span class="portal-mono">flab.my.id / 2026</span>
       </div>
-      <h2 id="contact-title" class="portal-title" data-in>
-        Let’s<br />talk.
-      </h2>
-      <div class="portal-grid">
-        <div class="portal-side" data-in>
-          <p class="portal-note">
-            Explore the source, connect on LinkedIn, or send a note directly. Every
-            link goes to a public surface, and the inbox is a real one.
-          </p>
-          <p class="portal-mono">Fikri Muhammad Abdillah · Jakarta</p>
-        </div>
+
+      <div class="portal-main">
+        <h2 id="contact-title" class="portal-title" data-in>
+          Let’s<br />talk.
+        </h2>
+        <p class="portal-note" data-in>
+          Explore the source, connect on LinkedIn, or send a note directly. Every
+          link goes to a public surface, and the inbox is a real one.
+        </p>
+        <p class="portal-mono">Fikri Muhammad Abdillah · Jakarta</p>
 
         <div class="portal-links" data-in>
           {LINKS.map((link, index) => (
@@ -400,16 +409,81 @@ const LINKS = [
   }
 
   /* ---- door -------------------------------------------------------------- */
-  .n-portal {
-    position: relative;
+  .portal-scene {
+    min-height: calc(100svh - var(--bar));
     overflow: hidden;
-    padding-block: clamp(3.6rem, 9vh, 7rem) clamp(3rem, 7vh, 5rem);
-    background: var(--ink-deep);
-    color: var(--paper);
-    --ink: #f5f4ef;
-    --ink-soft: #d8d4c8;
-    --ink-faint: #a8a295;
-    --rule: rgba(245, 244, 239, 0.24);
+    background: transparent;
+  }
+
+  .portal-scene :global(.scene) {
+    background: #010007;
+    -webkit-mask-image: url("/art/scenes/torn-mask.svg");
+    mask-image: url("/art/scenes/torn-mask.svg");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .portal-scene :global(.pf-hero) {
+    inset: 0 0 0 auto;
+    width: 58%;
+    height: 100%;
+  }
+
+  .portal-scene :global(.pf-hero img) {
+    object-position: 100% 50%;
+  }
+
+  .portal-scene :global(.pf-split-red) {
+    inset: 0 -0.4% 0 auto;
+    width: 58%;
+    height: 100%;
+    opacity: 0.55;
+  }
+
+  .portal-scene :global(.pf-split-cyan) {
+    inset: 0 0.4% 0 auto;
+    width: 58%;
+    height: 100%;
+    opacity: 0.5;
+  }
+
+  .portal-scene :global(.pf-split-red img),
+  .portal-scene :global(.pf-split-cyan img) {
+    object-position: 100% 50%;
+  }
+
+  .portal-scene :global(.pf-hair) {
+    inset: -4% -4% auto auto;
+    width: 32%;
+    height: 112%;
+    mix-blend-mode: lighten;
+    opacity: 0.5;
+  }
+
+  .portal-scene :global(.pf-hair img) {
+    object-position: 100% 40%;
+  }
+
+  .portal-scene :global(.pf-chain) {
+    inset: auto -2% 4% auto;
+    width: 38%;
+    height: 26%;
+    opacity: 0.95;
+  }
+
+  .portal-scene :global(.pf-chain img) {
+    object-position: 100% 60%;
+  }
+
+  .portal-inner {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--bar));
+    padding: calc(var(--bar) + 3.4rem) var(--pad) clamp(2.4rem, 5vh, 3.6rem);
   }
 
   .portal-top {
@@ -417,7 +491,8 @@ const LINKS = [
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    padding-bottom: 0.9rem;
+    width: min(27rem, 27vw);
+    padding-bottom: 0.8rem;
     border-bottom: 1px solid var(--rule);
   }
 
@@ -432,33 +507,27 @@ const LINKS = [
     color: var(--ink-faint);
   }
 
+  .portal-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: min(27rem, 27vw);
+    margin-top: auto;
+    padding-top: clamp(2rem, 6vh, 4rem);
+  }
+
   .portal-title {
-    margin-top: clamp(1.6rem, 4vh, 2.6rem);
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(4.2rem, 15vw, 15rem);
-    line-height: 0.76;
+    font-size: clamp(3.6rem, 9vw, 9rem);
+    line-height: 0.78;
     letter-spacing: -0.065em;
     color: var(--acid);
   }
 
-  .portal-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: 2rem var(--gap);
-    margin-top: clamp(2rem, 5vh, 3.4rem);
-    align-items: start;
-  }
-
-  .portal-side {
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-  }
-
   .portal-note {
-    max-width: 36ch;
-    font-size: 0.98rem;
+    max-width: 38ch;
+    font-size: 0.96rem;
     line-height: 1.6;
     color: var(--ink-soft);
   }
@@ -466,17 +535,18 @@ const LINKS = [
   .portal-links {
     display: flex;
     flex-direction: column;
+    margin-top: 0.4rem;
   }
 
   .portal-links a {
     display: grid;
-    grid-template-columns: 2.4rem minmax(0, 1fr) auto 1.2rem;
+    grid-template-columns: 2.2rem minmax(0, 1fr) auto 1.2rem;
     align-items: center;
     gap: 0.8rem;
-    padding: 1rem 0;
+    padding: 0.82rem 0;
     border-top: 1px solid var(--rule);
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2.2vw, 1.9rem);
+    font-size: clamp(1.2rem, 1.9vw, 1.7rem);
     font-weight: 500;
     letter-spacing: -0.035em;
     transition: color 0.18s var(--night-ease);
@@ -561,8 +631,140 @@ const LINKS = [
       display: none;
     }
 
-    .portal-grid {
-      grid-template-columns: minmax(0, 1fr);
+    .portal-scene :global(.scene) {
+    background: #010007;
+  }
+
+  .portal-scene :global(.pf-back) {
+    inset: -6%;
+  }
+
+  .portal-scene :global(.pf-back img) {
+    object-position: 62% 42%;
+  }
+
+  .portal-scene :global(.pf-hero) {
+    inset: 0 0 0 auto;
+    width: 58%;
+    height: 100%;
+  }
+
+  .portal-scene :global(.pf-hero img) {
+    object-position: 100% 50%;
+  }
+
+  .portal-scene :global(.pf-hair) {
+    inset: -5% -4% auto auto;
+    width: 30%;
+    height: 112%;
+    opacity: 0.55;
+  }
+
+  .portal-scene :global(.pf-hair img) {
+    object-position: 100% 40%;
+  }
+
+  .portal-scene :global(.pf-collar) {
+    inset: auto 8% -8% auto;
+    width: 40%;
+    height: 40%;
+    opacity: 0.7;
+  }
+
+  .portal-scene :global(.pf-collar img) {
+    object-position: 60% 80%;
+  }
+
+  .portal-scene :global(.pf-earring) {
+    inset: 26% 17% auto auto;
+    width: 13%;
+    height: 24%;
+    opacity: 0.9;
+  }
+
+  .portal-scene :global(.pf-earring img) {
+    object-position: 50% 40%;
+  }
+
+  .portal-scene :global(.pf-chain) {
+    inset: auto -2% 4% auto;
+    width: 38%;
+    height: 26%;
+    opacity: 0.95;
+  }
+
+  .portal-scene :global(.pf-chain img) {
+    object-position: 100% 60%;
+  }
+
+  .portal-inner {
+      padding-top: calc(var(--bar) + 1.2rem);
+      padding-bottom: 0;
+      justify-content: flex-end;
+    }
+
+    .portal-inner::before {
+      display: none;
+    }
+
+    .portal-top {
+      width: auto;
+      margin: 0 calc(var(--pad) * -1) 0.8rem;
+      padding: 0.7rem var(--pad);
+      background: var(--ink-deep);
+      border-bottom: 0;
+    }
+
+    .portal-main {
+      width: auto;
+      margin-inline: calc(var(--pad) * -1);
+      padding: 1.4rem var(--pad) 2.2rem;
+      background: var(--ink-deep);
+    }
+
+    .portal-title {
+      font-size: clamp(3.2rem, 15vw, 4.6rem);
+    }
+
+    .portal-scene :global(.scene) {
+    background: #010007;
+  }
+
+  .portal-scene :global(.pf-back) {
+    inset: -6%;
+  }
+
+  .portal-scene :global(.pf-back img) {
+    object-position: 62% 42%;
+  }
+
+  .portal-scene :global(.pf-hero) {
+      width: 88%;
+      height: 62%;
+      top: 0;
+      bottom: auto;
+    }
+
+    .portal-scene :global(.pf-face) {
+      width: 70%;
+      height: 48%;
+      top: 0;
+      right: -8%;
+    }
+
+    .portal-scene :global(.pf-hair) {
+      width: 56%;
+      height: 70%;
+      top: -2%;
+      right: -12%;
+    }
+
+    .portal-scene :global(.pf-split-red),
+    .portal-scene :global(.pf-split-cyan) {
+      width: 92%;
+      height: 64%;
+      top: 2%;
+      bottom: auto;
     }
   }
 

@@ -246,6 +246,72 @@ function reel(): void {
   update();
 }
 
+/**
+ * The layered scenes.
+ *
+ * Each plate drifts at its own depth: the far field almost still, the mid
+ * cluster with the scroll, the front spray and the top ornaments with the
+ * pointer as well. Transforms only; the composed page is the fallback.
+ */
+function scenes(): void {
+  const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]"));
+  if (sections.length === 0) return;
+
+  const layers = sections.flatMap((scene) =>
+    Array.from(scene.querySelectorAll<HTMLElement>("[data-depth]")).map((element) => ({
+      element,
+      scene,
+      depth: Number(element.dataset.depth) || 0,
+    })),
+  );
+
+  const fine = window.matchMedia("(pointer: fine)").matches;
+  let targetX = 0;
+  let targetY = 0;
+  let x = 0;
+  let y = 0;
+  let frame = 0;
+
+  const update = () => {
+    frame = 0;
+    x += (targetX - x) * 0.07;
+    y += (targetY - y) * 0.07;
+    const vh = window.innerHeight;
+
+    for (const layer of layers) {
+      const rect = layer.scene.getBoundingClientRect();
+      if (rect.bottom < -180 || rect.top > vh + 180) continue;
+      const progress = Math.max(
+        -1,
+        Math.min(1, (rect.top + rect.height / 2 - vh / 2) / (vh / 2 + rect.height / 2)),
+      );
+      const tx = fine ? x * layer.depth * 32 : 0;
+      const ty = y * layer.depth * 26 + progress * layer.depth * 48;
+      layer.element.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${(1 + layer.depth * 0.012).toFixed(3)})`;
+    }
+  };
+
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+
+  if (fine) {
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        targetX = event.clientX / window.innerWidth - 0.5;
+        targetY = event.clientY / window.innerHeight - 0.5;
+        schedule();
+      },
+      { passive: true },
+    );
+  }
+
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  schedule();
+}
+
 export function initNightMotion(): void {
   try {
     progress();
@@ -258,6 +324,7 @@ export function initNightMotion(): void {
     if (motionAllowed()) {
       document.documentElement.classList.add("night-motion");
       entrance();
+      scenes();
     }
   } catch {
     document.documentElement.classList.remove("night-motion");
