@@ -103,6 +103,47 @@ ship, so they sit on paper or wine without a box. The mandala opens the
 contact plate, the shards mark the 404, the flourish is wired for the next
 surface; the paper texture and the icons still use the drawn placeholders.
 
+## The model
+
+The set was made with **Qwen-Image-2.1 (Q8_0, ComfyUI, L4)**: 25 steps, CFG
+1.0, 95–120 s per image, about **$0.94 for the 20-image batch**. The wider
+shortlist and the one alternative that was actually tested (Chroma1-HD) are in
+[ART-RESEARCH.md](ART-RESEARCH.md): Chroma loses on gradients and airbrushed
+shading, the larger Chinese models cannot fit the L4, and the licences of
+Krea/Kolors rule them out. **Stay on Qwen.** The cheapest next experiment is
+the Apache-2.0 [Poster Style REDMOND](https://artificialguy.com/blog/poster-style-redmond-lora-flux-qwen-zimage)
+LoRA (81 MB, trigger `POSTER.`) on the same runner (~$0.05), not a base switch.
+
+Two honest notes: the generated paper is lighter than `#f3ecde` (about
+`#fbf5e1`), so full-bleed images must either multiply into the page or keep
+their type on a paper panel; and CFG 1.0 makes negative prompts inert, so
+exclusions belong in the positive prompt.
+
+## The printed marks
+
+Six black-on-white marks — `arrow`, `star`, `crown`, `key`, `eye`, `spark` —
+are cut to alpha and stored in `public/art/print/icons/`. The site's UI still
+uses the drawn SVG glyphs because they stay crisp at 16–28 px; the raster marks
+are there for larger decorative use. The generated paper and ink textures stay
+with the batch in `art-incoming/` (git-ignored); the ink tile is effectively
+seamless, the paper tile has a faint seam.
+
+### Prompt lessons for the next batch
+
+- Name the medium first: "flat two-ink screen-print editorial illustration on
+  warm cream paper".
+- List the muted inks and the exclusions explicitly: "dusty rose, antique
+  gold, sage jade, deep wine; no vivid magenta, no bright teal, no gradient".
+- Reserve the type area in its own sentence: "the left third almost completely
+  empty warm cream paper".
+- For a swash, ask for a "bold tapered brush stroke"; "flourish" produced a
+  thin oval ring. Skip generated torn edges (they read as a photographed
+  strip); the drawn `TornEdge` is better.
+- Cut-outs: "plain white paper, nothing else on the page" — then the asset can
+  be cut to alpha cleanly.
+- The current fields are 1200–1280 px on the long edge. For 2× displays, ask
+  for 1600–1800 px next time; the layout scales, the files are the limit.
+
 ## What is already drawn
 
 The placeholders are real SVGs, not grey boxes: `Sigil`, `ProjectPlate`,
