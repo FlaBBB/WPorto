@@ -242,16 +242,30 @@ import { ownerName, projects } from "../lib/portfolio";
     min-height: calc(100svh - var(--bar));
     padding: 0;
     overflow: hidden;
-    background: #010007;
+    background: var(--cobalt);
     color: var(--paper);
     --ink: #f5f4ef;
-    --ink-soft: #d8d4c8;
-    --ink-faint: #a8a295;
-    --rule: rgba(245, 244, 239, 0.24);
+    --ink-soft: #dfe2ff;
+    --ink-faint: #b9c2ff;
+    --rule: rgba(245, 244, 239, 0.26);
+    --wine: var(--acid);
+    --gold: var(--acid);
   }
 
   .work-close :global(.scene) {
-    background: #010007;
+    background: var(--cobalt);
+  }
+
+  .work-close :global(.ws-base) {
+    mix-blend-mode: screen;
+  }
+
+  .work-close .n-eyebrow {
+    color: var(--acid);
+  }
+
+  .work-close .n-eyebrow i {
+    background: var(--acid);
   }
 
   .work-close :global(.ws-base img) {
@@ -358,7 +372,7 @@ import { ownerName, projects } from "../lib/portfolio";
       min-height: 0;
       padding: 1.4rem var(--pad) 2.4rem;
       border-right: 0;
-      background: var(--ink-deep);
+      background: var(--cobalt);
     }
 
     .work-close :global(.ws-base img) {

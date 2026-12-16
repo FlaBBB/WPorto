@@ -361,16 +361,22 @@ const filters = [
     min-height: calc(100svh - var(--bar));
     padding: 0;
     overflow: hidden;
-    background: #010007;
-    color: var(--paper);
-    --ink: #f5f4ef;
-    --ink-soft: #d8d4c8;
-    --ink-faint: #a8a295;
-    --rule: rgba(245, 244, 239, 0.24);
+    background: #4b0b0d;
+    color: #f2e6d2;
+    --ink: #f2e6d2;
+    --ink-soft: #d9b39c;
+    --ink-faint: #b58a72;
+    --rule: rgba(242, 230, 210, 0.26);
+    --wine: var(--acid);
+    --gold: var(--acid);
   }
 
   .chal-close :global(.scene) {
-    background: #010007;
+    background: #4b0b0d;
+  }
+
+  .chal-close :global(.cs-base) {
+    mix-blend-mode: screen;
   }
 
   .chal-close :global(.cs-base) {
@@ -475,7 +481,7 @@ const filters = [
       width: auto;
       min-height: 0;
       padding: 1.4rem var(--pad) 2.4rem;
-      background: var(--ink-deep);
+      background: #4b0b0d;
     }
 
     .chal-close-title {

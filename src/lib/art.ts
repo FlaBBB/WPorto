@@ -22,6 +22,8 @@ export const ART: Record<string, string | undefined> = {
   /** The door scene: the night garden and its cut-out ornaments. */
   workField: "/art/scenes/work-field.webp",
   figHero: "/art/scenes/fig-hero.webp",
+  doorBloom: "/art/scenes/door-bloom.webp",
+  doorPalm: "/art/scenes/door-palm.webp",
   chalField: "/art/scenes/chal-field.webp",
 
   /** Work cover and reel, 01 WordyChain. The exploded stack. */
