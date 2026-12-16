@@ -265,6 +265,17 @@ function scenes(): void {
     })),
   );
 
+  const loose = Array.from(document.querySelectorAll<HTMLElement>("[data-depth]")).filter(
+    (element) => !element.closest("[data-scene]") && Number(element.dataset.depth),
+  );
+  for (const element of loose) {
+    layers.push({
+      element,
+      scene: element.closest<HTMLElement>(".spread, section") ?? element.parentElement!,
+      depth: Number(element.dataset.depth),
+    });
+  }
+
   const fine = window.matchMedia("(pointer: fine)").matches;
   let targetX = 0;
   let targetY = 0;

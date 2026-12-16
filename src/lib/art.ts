@@ -24,6 +24,10 @@ export const ART: Record<string, string | undefined> = {
   figHero: "/art/scenes/fig-hero.webp",
   doorBloom: "/art/scenes/door-bloom.webp",
   doorPalm: "/art/scenes/door-palm.webp",
+  doorBouquet: "/art/scenes/door-bouquet.webp",
+  figGhostRed: "/art/scenes/fig-ghost-red.webp",
+  figGhostCyan: "/art/scenes/fig-ghost-cyan.webp",
+  doorLace: "/art/scenes/door-lace.webp",
   chalField: "/art/scenes/chal-field.webp",
 
   /** Work cover and reel, 01 WordyChain. The exploded stack. */
