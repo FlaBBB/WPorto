@@ -65,6 +65,63 @@ const year = new Date().getFullYear();
     />
   </head>
   <body class="night-body">
+    <!--
+      The page-change cover. It ships with the document so the next page can
+      arrive already covered — before first paint, via the inline script below —
+      and hold this sheet while the document's assets load.
+    -->
+    <div class="n-iris" data-state="idle" aria-hidden="true">
+      <div class="n-iris-sheet">
+        <svg class="n-iris-register" viewBox="0 0 28 28" aria-hidden="true">
+          <g class="n-iris-ghosts">
+            <circle class="n-iris-ghost n-iris-ghost--red" cx="12" cy="12" r="7" />
+            <circle class="n-iris-ghost n-iris-ghost--cyan" cx="16" cy="16" r="7" />
+          </g>
+          <g class="n-iris-ink">
+            <circle cx="14" cy="14" r="7" />
+            <path d="M14 0v28M0 14h28" />
+          </g>
+        </svg>
+        <p class="n-iris-label">Setting the sheet</p>
+      </div>
+    </div>
+
+    <script is:inline>
+      /*
+        Runs before the first paint. When the last page left a cover behind,
+        put the sheet up at the same origin the bloom closed from, so the new
+        document never flashes the page it is still loading. Motion is left to
+        the module; this only decides whether the page arrives covered, and
+        drops the cover after a timeout if that module never arrives.
+      */
+      (() => {
+        const KEY = "n-iris-pending";
+        try {
+          const raw = sessionStorage.getItem(KEY);
+          if (!raw) return;
+          const iris = document.querySelector(".n-iris");
+          if (!iris) return;
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            sessionStorage.removeItem(KEY);
+            return;
+          }
+          const pending = JSON.parse(raw);
+          iris.style.setProperty("--ox", pending.x);
+          iris.style.setProperty("--oy", pending.y);
+          iris.style.setProperty("--iris-delay", `${(-(Date.now() - pending.at) / 1000).toFixed(2)}s`);
+          iris.dataset.state = "covered";
+          window.setTimeout(() => {
+            if (iris.dataset.state !== "covered") return;
+            try {
+              sessionStorage.removeItem(KEY);
+            } catch {}
+            iris.setAttribute("data-animate", "");
+            iris.dataset.state = "idle";
+          }, 10000);
+        } catch {}
+      })();
+    </script>
+
     <a class="n-skip" href="#main">Skip to content</a>
     <div class="n-progress" aria-hidden="true"><span data-night-progress></span></div>
     <div class="n-grain" aria-hidden="true"></div>

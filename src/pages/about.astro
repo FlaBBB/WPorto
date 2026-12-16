@@ -32,6 +32,8 @@ const lineOne = `${words[0]} ${words[1]}`;
 const lineTwo = words[2];
 const lineFour = `${words[5]}.`;
 
+const year = new Date().getFullYear();
+
 const principleMarks = ["boundaries", "workflow", "learning"] as const;
 const LINKS = [
   { href: githubProfile, label: "GitHub", meta: "source" },
@@ -44,6 +46,7 @@ const LINKS = [
   title={`About — ${ownerName}`}
   metaDescription={profileIntro}
   path="/about/"
+  footer={false}
 >
   <section class="spread about-cover" aria-labelledby="about-title">
     <PrintMarks chips={false} />
@@ -142,7 +145,7 @@ const LINKS = [
                 <span class="n-record-name">{record.capability}</span>
                 <span class="n-record-toggle" aria-hidden="true"></span>
               </summary>
-              <div class="n-record-panel">
+              <dl class="n-record-panel">
                 <div>
                   <dt>Observed evidence</dt>
                   <dd>{record.observedEvidence}</dd>
@@ -151,7 +154,7 @@ const LINKS = [
                   <dt>What it does not prove</dt>
                   <dd>{record.qualification}</dd>
                 </div>
-              </div>
+              </dl>
             </details>
             <p class="n-record-sources">
               <span>Source</span>
@@ -166,44 +169,46 @@ const LINKS = [
   </section>
 
   <section class="n-portal portal-scene" aria-labelledby="contact-title">
+    <PrintMarks chips={false} class="door-marks" />
     <div class="door-panels" aria-hidden="true">
-      <div class="door-plate" style={`background-image:url(${ART.doorPlate})`}></div>
-      <div class="door-panel door-panel--left" style={`background-image:url(${ART.doorLeft})`}></div>
-      <div class="door-panel door-panel--head" style={`background-image:url(${ART.doorHead})`}></div>
-      <div class="door-panel door-panel--corner" style={`background-image:url(${ART.doorCorner})`}></div>
-      <div class="door-panel door-panel--band" style={`background-image:url(${ART.doorMain})`}></div>
+      <div class="door-plate" data-reveal data-reveal-delay="0.06" data-reveal-y="28" data-reveal-opacity="0.4" style={`background-image:url(${ART.doorPlate})`}></div>
     </div>
 
     <Scene
       layers={[
-        { src: ART.figHero!, depth: 0.05, class: "pf-hero", fit: "contain" },
+        { src: ART.figHero!, class: "pf-hero", fit: "contain" },
       ]}
     />
     <div class="portal-inner">
-      <div class="portal-top">
-        <p class="n-eyebrow" style="color: var(--acid)"><i></i>04 — Contact</p>
-        <span class="portal-mono">flab.my.id / 2026</span>
+      <div class="portal-top" data-reveal>
+        <p class="n-eyebrow"><i></i>04 — Contact</p>
+        <span class="portal-mono">flab.my.id / {year}</span>
       </div>
 
       <div class="portal-main">
-        <h2 id="contact-title" class="portal-title" data-in>
-          Let’s<br /><span class="n-spot">talk.</span>
-        </h2>
-        <p class="portal-note" data-in>
-          Explore the source, connect on LinkedIn, or send a note directly. Every
-          link goes to a public surface, and the inbox is a real one.
-        </p>
-        <p class="portal-mono">Fikri Muhammad Abdillah · Jakarta</p>
+        <div class="portal-copy">
+          <h2 id="contact-title" class="portal-title" data-reveal data-reveal-delay="0.05">
+            Let’s<br /><span class="n-spot">talk.</span>
+          </h2>
+          <p class="portal-note" data-reveal data-reveal-delay="0.11">
+            Explore the source, connect on LinkedIn, or send a note directly. Every
+            link goes to a public surface, and the inbox is a real one.
+          </p>
+        </div>
 
-        <div class="portal-links" data-in>
-          {LINKS.map((link, index) => (
-            <a href={link.href}>
-              <span class="portal-num">{String(index + 1).padStart(2, "0")}</span>
-              <span class="portal-label">{link.label}</span>
-              <span class="portal-meta">{link.meta}</span>
-              <span aria-hidden="true" class="portal-arrow">↗</span>
-            </a>
-          ))}
+        <div class="portal-contact" data-reveal data-reveal-delay="0.16">
+          <p class="portal-mono">Fikri Muhammad Abdillah · Jakarta</p>
+
+          <div class="portal-links">
+            {LINKS.map((link, index) => (
+              <a href={link.href}>
+                <span class="portal-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <span class="portal-label">{link.label}</span>
+                <span class="portal-meta">{link.meta}</span>
+                <span aria-hidden="true" class="portal-arrow">↗</span>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -225,14 +230,15 @@ const LINKS = [
   .about-copy {
     display: flex;
     flex-direction: column;
-    padding: calc(var(--bar) + clamp(1.2rem, 2.6vh, 2rem)) var(--pad) clamp(5.6rem, 9vh, 7.4rem);
+    padding: clamp(1.2rem, 2.6vh, 2rem) var(--pad) clamp(5.6rem, 9vh, 7.4rem);
   }
 
   .about-kicker {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1.4rem;
+    gap: 0.4rem 1.4rem;
     padding-bottom: 0.9rem;
     border-bottom: 1px solid var(--ink);
   }
@@ -375,11 +381,11 @@ const LINKS = [
   }
 
   .principles .panel:nth-child(2) .panel-num {
-    color: var(--magenta);
+    color: var(--paper);
   }
 
   .principles .panel:nth-child(3) .panel-num {
-    color: var(--paper);
+    color: var(--acid);
   }
 
   .principles .panel-mark {
@@ -422,72 +428,88 @@ const LINKS = [
     color: var(--ink);
     --ink: #131211;
     --ink-soft: #45433d;
-    --ink-faint: #7f7b71;
+    --ink-faint: #625e55;
+    --wine: var(--cobalt);
+    --gold: var(--signal);
     --rule: rgba(19, 18, 17, 0.2);
     border-top: 1px solid var(--ink);
   }
 
   .portal-scene :global(.scene) {
-    z-index: 1;
+    z-index: 2;
     background: transparent;
+  }
+
+  .door-panels {
+    --door-cx: 84.02cqw;
+    --door-plate-top: 51.5cqh;
+    --door-inner-r: 51cqw;
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    container-type: size;
+    pointer-events: none;
   }
 
   .door-plate {
     position: absolute;
     z-index: 0;
-    left: 22%;
-    top: 35.2%;
-    width: 69%;
-    height: 57.4%;
-    border-top-left-radius: 37% 100%;
-    background-color: #17161a;
-    background-size: 55% auto;
+    left: calc(var(--door-cx) - var(--door-inner-r));
+    top: var(--door-plate-top);
+    width: calc(var(--door-inner-r) * 2);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: #131211;
+    /* Match 1:1 motif scale with the portrait coat (116cqh tall, 1.5:1 ratio). */
+    background-size: 174cqh 116cqh;
     background-repeat: repeat;
     background-position: 0% 0%;
     pointer-events: none;
   }
 
-  .door-panel {
+  .door-plate::before,
+  .door-plate::after {
+    content: "";
     position: absolute;
-    z-index: 0.2;
-    background-color: #17161a;
-    background-size: cover;
-    background-repeat: no-repeat;
+    inset: 0;
+    border-radius: 50%;
     pointer-events: none;
+    mix-blend-mode: multiply;
+    opacity: 0.65;
   }
 
-  .door-panel--left {
-    left: 36%;
-    top: 2%;
-    width: 13.3%;
-    height: 48.4%;
-    background-position: 0% 50%;
+  .door-plate::before {
+    border: 1.25px solid var(--signal);
+    transform: translate(-3px, -1px);
   }
 
-  .door-panel--head {
-    left: 53%;
-    top: 2%;
-    width: 14.5%;
-    height: 33.2%;
-    background-position: 30% 0%;
+  .door-plate::after {
+    border: 1.25px solid #00a6c8;
+    transform: translate(1px, -3px);
   }
 
-  .door-panel--corner {
-    left: 71%;
-    top: 2%;
-    width: 19%;
-    height: 28.7%;
-    background-position: 0% 50%;
+  .portal-scene :global(.door-marks) {
+    z-index: 4;
   }
 
-  .door-panel--band {
-    display: none;
+  .portal-scene :global(.door-marks .pm--tl),
+  .portal-scene :global(.door-marks .pm--tr) {
+    top: 12px;
+  }
+
+  .portal-scene :global(.door-marks .pm--tr),
+  .portal-scene :global(.door-marks .pm--br) {
+    color: rgba(245, 244, 239, 0.72);
+  }
+
+  .portal-scene :global(.door-marks .pm-cross) {
+    top: 14px;
   }
 
   .portal-scene :global(.pf-hero) {
-    inset: 0 0 0 auto;
-    width: 58%;
-    height: 100%;
+    inset: 3% -2.8% -10% auto;
+    width: 61%;
+    height: 107%;
     mix-blend-mode: normal;
   }
 
@@ -497,22 +519,41 @@ const LINKS = [
   }
 
   .portal-inner {
+    --portal-col: clamp(17.25rem, 23vw, 24rem);
     position: relative;
     z-index: 3;
     display: flex;
     flex-direction: column;
     min-height: calc(100svh - var(--bar));
-    padding: calc(var(--bar) + 3.4rem) var(--pad) clamp(2.4rem, 5vh, 3.6rem);
+    padding: clamp(1.4rem, 3vh, 2.4rem) var(--pad) clamp(2.4rem, 5vh, 3.6rem);
   }
 
   .portal-top {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
-    width: min(27rem, 27vw);
-    padding-bottom: 0.8rem;
+    gap: 0.75rem;
+    width: var(--portal-col);
+    padding-bottom: 0.9rem;
     border-bottom: 1px solid var(--ink);
+  }
+
+  .portal-top > * {
+    white-space: nowrap;
+  }
+
+  .portal-top .n-eyebrow {
+    gap: 0.55rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+  }
+
+  .portal-top .n-eyebrow i {
+    width: 1.15rem;
+  }
+
+  .portal-top .portal-mono {
+    letter-spacing: 0.09em;
   }
 
   .n-portal .n-eyebrow i {
@@ -520,8 +561,9 @@ const LINKS = [
   }
 
   .portal-mono {
-    font: 500 0.56rem/1.5 var(--font-mono);
-    letter-spacing: 0.18em;
+    font: 500 0.6875rem/1.5 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ink-faint);
   }
@@ -529,19 +571,26 @@ const LINKS = [
   .portal-main {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    width: min(27rem, 27vw);
+    gap: clamp(1.4rem, 3vh, 2.2rem);
+    width: var(--portal-col);
     margin-top: auto;
-    padding-top: clamp(2rem, 6vh, 4rem);
+    padding-top: clamp(1rem, 3vh, 2rem);
+  }
+
+  .portal-copy {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.9rem, 2vh, 1.35rem);
   }
 
   .portal-title {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(3.6rem, 9vw, 9rem);
-    line-height: 0.78;
-    letter-spacing: -0.065em;
+    font-size: clamp(3.4rem, 6.2vw, 6.8rem);
+    line-height: 0.84;
+    letter-spacing: -0.045em;
     color: var(--ink);
+    text-wrap: balance;
   }
 
   .portal-title .n-spot {
@@ -549,78 +598,100 @@ const LINKS = [
   }
 
   .portal-note {
-    max-width: 33ch;
-    font-size: 0.96rem;
+    max-width: 36ch;
+    font-size: clamp(0.95rem, 0.3vw + 0.88rem, 1.02rem);
     line-height: 1.6;
     color: var(--ink-soft);
+  }
+
+  .portal-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   .portal-links {
     display: flex;
     flex-direction: column;
-    width: min(17rem, 80%);
-    margin-top: 0.4rem;
+    width: 100%;
+    border-top: 1px solid var(--ink);
   }
 
   .portal-links a {
     display: grid;
-    grid-template-columns: 2.2rem minmax(0, 1fr) auto 1.2rem;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 0.8rem;
-    padding: 0.82rem 0;
-    border-top: 1px solid var(--rule);
+    min-height: 44px;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--rule);
     font-family: var(--font-display);
-    font-size: clamp(1.2rem, 1.9vw, 1.7rem);
+    font-size: clamp(1.18rem, 1.7vw, 1.55rem);
     font-weight: 500;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.03em;
     transition: color 0.18s var(--night-ease);
   }
 
-  .portal-links a:last-child {
-    border-bottom: 1px solid var(--rule);
+  .portal-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
-  .portal-links a:hover {
+  .portal-links a:hover,
+  .portal-links a:focus-visible {
     color: var(--cobalt);
+  }
+
+  .portal-links a:focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 4px;
   }
 
   .portal-num,
   .portal-meta {
-    font: 500 0.56rem/1 var(--font-mono);
-    letter-spacing: 0.16em;
+    font: 500 0.6875rem/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ink-faint);
+    transition: color 0.18s var(--night-ease);
+  }
+
+  .portal-links a:hover .portal-num,
+  .portal-links a:focus-visible .portal-num {
+    color: var(--ink);
+  }
+
+  .portal-links a:hover .portal-meta,
+  .portal-links a:focus-visible .portal-meta {
+    color: var(--cobalt);
   }
 
   .portal-arrow {
     justify-self: end;
+    transition: transform 0.24s var(--night-ease);
+  }
+
+  .portal-links a:hover .portal-arrow,
+  .portal-links a:focus-visible .portal-arrow {
+    transform: translate(3px, -3px);
   }
 
   @media (max-width: 980px) {
-    .door-plate,
-    .door-panel--left,
-    .door-panel--head,
-    .door-panel--corner {
+    .portal-scene :global(.door-marks),
+    .door-plate {
       display: none;
     }
 
-    .door-panel--band {
-      display: block;
+    .portal-scene :global(.pf-hero) {
       inset: 0 0 auto 0;
       width: 100%;
       height: 48svh;
-      background-position: 0% 50%;
-    }
-
-    .portal-scene :global(.pf-hero) {
-      inset: 18px 0 auto 0;
-      width: 100%;
-      height: 44svh;
     }
 
     .portal-scene :global(.pf-hero img) {
       object-fit: cover;
-      object-position: 50% 0%;
+      object-position: 50% 4%;
     }
 
     .about-grid {
@@ -629,13 +700,15 @@ const LINKS = [
     }
 
     .about-copy {
+      padding-top: clamp(1.4rem, 4vh, 2.2rem);
       padding-bottom: 2.4rem;
     }
 
     .about-statement {
       margin-top: 2rem;
       padding-top: 0;
-      font-size: clamp(2.8rem, 12.4vw, 4.6rem);
+      font-size: min(clamp(2.4rem, 12.4vw, 4.6rem), 13.2vw);
+      overflow-wrap: anywhere;
     }
 
     .about-art {
@@ -682,7 +755,7 @@ const LINKS = [
     }
 
     .portal-inner {
-      padding-top: calc(var(--bar) + 1.2rem);
+      padding-top: 1.2rem;
       padding-bottom: 0;
       justify-content: flex-end;
     }
@@ -699,11 +772,13 @@ const LINKS = [
       width: auto;
       margin-inline: calc(var(--pad) * -1);
       padding: 1.4rem var(--pad) 2.2rem;
+      border-top: 1px solid var(--ink);
       background: var(--paper);
     }
 
     .portal-title {
-      font-size: clamp(3.2rem, 15vw, 4.6rem);
+      font-size: min(clamp(2.6rem, 15vw, 4.6rem), 15vw);
+      overflow-wrap: anywhere;
     }
   }
 
@@ -727,4 +802,5 @@ const LINKS = [
       margin-block: 0.4rem;
     }
   }
+
 </style>

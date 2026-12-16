@@ -109,7 +109,8 @@ const groups: EventGroup[] = [
   },
 ];
 
-const nodes = groups.flatMap((group, groupIndex) =>
+/** Each event is a solar system: a centre and its planets, one array per group. */
+const planets = groups.map((group, groupIndex) =>
   group.challenges.map((challenge, index) => {
     const angle = (index / Math.max(1, group.challenges.length)) * Math.PI * 2 + groupIndex * 0.7;
     const radius = 58 + (index % 3) * 26;
@@ -117,8 +118,6 @@ const nodes = groups.flatMap((group, groupIndex) =>
       ...challenge,
       x: group.x + Math.cos(angle) * radius,
       y: group.y + Math.sin(angle) * radius * 0.72,
-      cx: group.x,
-      cy: group.y,
       colour: CATEGORY_COLOUR[challenge.family] ?? "#131211",
     };
   }),
@@ -136,6 +135,63 @@ const stars = Array.from({ length: 240 }, (_, index) => {
 });
 
 const constellation = groups.map((group) => `${group.x},${group.y}`).join(" ");
+
+/**
+ * Three movements, layered so none of them can pull the chart apart.
+ *
+ * 1. Galaxy drift: the whole system — centre, orbit ring, spokes, planets —
+ *    translates by up to 3.6 units, so the event moves as one body.
+ * 2. Planet orbit: the spoke *rotates about the centre*, which is why it holds
+ *    a line and a planet together. Rotation about the centre leaves the centre
+ *    fixed and the planet at its authored radius, so the connector's inner end
+ *    never drifts off the dot and the planet's orbital distance cannot change.
+ *    The marker scales on hover inside the spoke, so the connector stays put.
+ * 3. Dust: free, so those layers travel farther and faster than anything else.
+ *
+ * Values are hashed from the element's index, so every build paints the same
+ * sky and there is nothing to hydrate. The motion itself is CSS on `transform`.
+ */
+const hash = (seed: number) => {
+  const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return value - Math.floor(value);
+};
+
+const drift = (seed: number, radius: number, minDur: number, maxDur: number) => {
+  const angle = hash(seed) * Math.PI * 2;
+  const span = radius * (0.55 + hash(seed + 1) * 0.45);
+  const dur = minDur + hash(seed + 2) * (maxDur - minDur);
+  const delay = -hash(seed + 3) * 24;
+  return [
+    `--drift-x:${(Math.cos(angle) * span).toFixed(2)}px`,
+    `--drift-y:${(Math.sin(angle) * span).toFixed(2)}px`,
+    `--drift-dur:${dur.toFixed(1)}s`,
+    `--drift-delay:${delay.toFixed(1)}s`,
+  ].join(";");
+};
+
+/** A planet's sweep along its orbit: pure angle, never a change of radius. */
+const orbit = (seed: number) => {
+  const sweep = 5 + hash(seed) * 5;
+  const dur = 8 + hash(seed + 1) * 6;
+  const delay = -hash(seed + 2) * 20;
+  return [
+    `--orbit-from:${(-sweep).toFixed(2)}deg`,
+    `--orbit-to:${sweep.toFixed(2)}deg`,
+    `--orbit-dur:${dur.toFixed(1)}s`,
+    `--orbit-delay:${delay.toFixed(1)}s`,
+  ].join(";");
+};
+
+const STAR_LAYERS = 5;
+const dust = Array.from({ length: STAR_LAYERS }, (_, layer) => ({
+  style: drift(layer * 13.7 + 1, 50, 18, 28),
+  stars: stars.filter((_, index) => index % STAR_LAYERS === layer),
+}));
+const constellationDrift = drift(3.3, 2, 11, 16);
+const galaxyDrift = groups.map((_, index) => drift(index * 5.1 + 41, 3.6, 9, 13));
+const spokeOrbit = planets.map((group, groupIndex) =>
+  group.map((_, index) => orbit(groupIndex * 31 + index * 7.3 + 7)),
+);
 ---
 
 <svg
@@ -146,21 +202,27 @@ const constellation = groups.map((group) => `${group.x},${group.y}`).join(" ");
   aria-label="Twenty-two challenges gathered into eight events"
 >
 
-  {stars.map((star) => (
-    <circle cx={star.x} cy={star.y} r={star.r} fill="#131211" opacity={star.o} />
+  {dust.map((layer) => (
+    <g class="map-dust" style={layer.style}>
+      {layer.stars.map((star) => (
+        <circle cx={star.x} cy={star.y} r={star.r} fill="#131211" opacity={star.o} />
+      ))}
+    </g>
   ))}
 
-  <polyline
-    points={constellation}
-    fill="none"
-    stroke="#1b3ee8"
-    stroke-width="1"
-    stroke-dasharray="3 9"
-    opacity="0.85"
-  />
+  <g class="map-constellation" style={constellationDrift}>
+    <polyline
+      points={constellation}
+      fill="none"
+      stroke="#1b3ee8"
+      stroke-width="1"
+      stroke-dasharray="3 9"
+      opacity="0.85"
+    />
+  </g>
 
-  {groups.map((group) => (
-    <g class="map-cluster">
+  {groups.map((group, groupIndex) => (
+    <g class="map-galaxy" style={galaxyDrift[groupIndex]}>
       <circle cx={group.x} cy={group.y} r="3" fill="#131211" />
       <circle cx={group.x} cy={group.y} r="54" fill="none" stroke="#d93a22" stroke-width="0.8" stroke-opacity="0.45" />
       {labels && (
@@ -189,16 +251,28 @@ const constellation = groups.map((group) => `${group.x},${group.y}`).join(" ");
           </text>
         </g>
       )}
-    </g>
-  ))}
-
-  {nodes.map((node) => (
-    <g class="map-node">
-      <title>{node.name}</title>
-      <line x1={node.cx} y1={node.cy} x2={node.x} y2={node.y} stroke={node.colour} stroke-opacity="0.3" stroke-width="0.8" />
-      <circle class="map-halo" cx={node.x} cy={node.y} r="20" fill={node.colour} opacity="0" />
-      <circle cx={node.x} cy={node.y} r="10" fill="#f5f4ef" stroke={node.colour} stroke-width="1.6" />
-      <circle cx={node.x} cy={node.y} r="2.8" fill={node.colour} />
+      {planets[groupIndex].map((planet, index) => (
+        <g
+          class="map-spoke"
+          style={`transform-origin:${group.x}px ${group.y}px;${spokeOrbit[groupIndex][index]}`}
+        >
+          <line
+            x1={group.x}
+            y1={group.y}
+            x2={planet.x}
+            y2={planet.y}
+            stroke={planet.colour}
+            stroke-opacity="0.3"
+            stroke-width="0.8"
+          />
+          <g class="map-node">
+            <title>{planet.name}</title>
+            <circle class="map-halo" cx={planet.x} cy={planet.y} r="20" fill={planet.colour} opacity="0" />
+            <circle cx={planet.x} cy={planet.y} r="10" fill="#f5f4ef" stroke={planet.colour} stroke-width="1.6" />
+            <circle cx={planet.x} cy={planet.y} r="2.8" fill={planet.colour} />
+          </g>
+        </g>
+      ))}
     </g>
   ))}
 </svg>
@@ -214,14 +288,57 @@ const constellation = groups.map((group) => `${group.x},${group.y}`).join(" ");
     transform-box: fill-box;
     transform-origin: center;
   }
-  .map-node:hover {
-    transform: scale(1.22);
-  }
-  .map-node:hover .map-halo {
-    opacity: 0.2;
+  @media (hover: hover) and (pointer: fine) {
+    .map-node:hover {
+      transform: scale(1.22);
+    }
+    .map-node:hover .map-halo {
+      opacity: 0.2;
+    }
   }
   .map-halo {
     transition: opacity 0.25s ease;
+  }
+
+  /*
+    Seeded offsets per element. Gated on no-preference: reduced motion gets a
+    still chart rather than a slower one, since nothing here carries state a
+    fade would help explain.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    .map-dust,
+    .map-constellation,
+    .map-galaxy {
+      animation: map-drift var(--drift-dur, 18s) ease-in-out infinite alternate;
+      animation-delay: var(--drift-delay, 0s);
+    }
+    .map-spoke {
+      animation: map-orbit var(--orbit-dur, 11s) ease-in-out infinite alternate;
+      animation-delay: var(--orbit-delay, 0s);
+    }
+  }
+
+  /* The orbit is a rotation about the system's centre, set per spoke inline. */
+  .map-spoke {
+    transform-box: view-box;
+  }
+
+  @keyframes map-drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(var(--drift-x, 0px), var(--drift-y, 0px), 0);
+    }
+  }
+
+  @keyframes map-orbit {
+    from {
+      transform: rotate(var(--orbit-from, -5deg));
+    }
+    to {
+      transform: rotate(var(--orbit-to, 5deg));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

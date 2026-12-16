@@ -22,11 +22,7 @@ export const ART: Record<string, string | undefined> = {
   /** The door scene: the cut portrait and its printed backdrops. */
   workField: "/art/scenes/work-field.webp",
   figHero: "/art/scenes/fig-hero-cut.webp",
-  doorMain: "/art/backdrops/backdrop-n.webp",
-  doorPlate: "/art/backdrops/backdrop-p.webp",
-  doorLeft: "/art/backdrops/backdrop-n.webp",
-  doorHead: "/art/backdrops/backdrop-m.webp",
-  doorCorner: "/art/backdrops/backdrop-k.webp",
+  doorPlate: "/art/backdrops/backdrop-wall-v2.webp",
   chalField: "/art/scenes/chal-field.webp",
 
   /** Work cover and reel, 01 WordyChain. The exploded stack. */
