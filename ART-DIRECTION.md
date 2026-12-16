@@ -116,10 +116,15 @@ masked by a circle, so the one curve on the page is that corner.
 
 | Surface | Box | Texture |
 |---|---|---|
-| `.door-plate` | left 22%, top 43%, 69% × 57%, `border-top-left-radius: 33% 100%` | `backdrop-p`, `background-size: 55% auto`, repeat |
-| `.door-panel--left` | left 36%, top 2%, 13.3% × 55% | `backdrop-n` |
-| `.door-panel--head` | left 53%, top 0, 14.5% × 37% | `backdrop-m` |
-| `.door-panel--corner` | left 71%, top 0, 19% × 36% | `backdrop-k` |
+| `.door-plate` | left 22%, top 35.2%, 69% × 57.4%, `border-top-left-radius: 37% 100%` | `backdrop-p`, `background-size: 55% auto`, repeat |
+| `.door-panel--left` | left 36%, top 2%, 13.3% × 48.4% | `backdrop-n` |
+| `.door-panel--head` | left 53%, top 2%, 14.5% × 33.2% | `backdrop-m` |
+| `.door-panel--corner` | left 71%, top 2%, 19% × 28.7% | `backdrop-k` |
+
+The plate ends at 92.6% and the boxes start at 2%, leaving the paper margins
+from the sketch above and below. The contact list is narrowed to 17rem so its
+metadata and arrows stay on the paper left of the plate. On mobile a single
+rectangle band (`--band`, 48svh) stands in for the four shapes.
 
 Every shape carries a different sheet, all generated from the coat patch
 `art-incoming/ref/coat-patch.png`. The plate tiles `p` at 55% so its graffiti
@@ -127,8 +132,7 @@ lands at the coat's print size instead of a 1:1 zoom; the tile seam at x≈863
 falls behind the coat. The three boxes use `n` (dense blue), `m` (dark print)
 and `k` (dark debris); at box size their motifs read as close-up cloth, not
 blown-up tags. The coat stays on paper at full strength, so the figure reads
-against the plates instead of camouflaging into them. On mobile a single
-rectangle band (`--band`, 48svh) stands in for the four shapes.
+against the plates instead of camouflaging into them.
 
 ## The three editions
 
