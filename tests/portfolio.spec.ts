@@ -165,7 +165,7 @@ test.describe("Challenges", () => {
     await expect(page.locator(".sheet-event").first()).toBeVisible();
     await expect(page.locator('.n-diff[data-level="4"]')).toHaveCount(6);
     await expect(page.locator('a[href="https://github.com/FlaBBB/ctf-challenges"]')).toHaveCount(2);
-    await expect(page.locator(".challenge-map")).toBeVisible();
+    await expect(page.locator(".chal-cover .plate-slot img")).toBeVisible();
   });
 
   test("filters the set and keeps the group counts honest", async ({ page }) => {

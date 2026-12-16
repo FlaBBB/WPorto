@@ -23,7 +23,7 @@ export const ART: Record<string, string | undefined> = {
   harness: "/art/generated/work-c.webp",
 
   /** Challenges cover, full bleed. Landscape 16:9, 2400 x 1350. */
-  challengesCover: undefined,
+  challengesCover: "/art/generated/challenges-field.webp",
 
   /** Decorative cut-outs, transparent or paper-backed, used with multiply. */
   decorShards: undefined,
