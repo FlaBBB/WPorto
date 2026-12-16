@@ -77,17 +77,10 @@ remaining pixel where `g > r + 8 and g > b + 8` becomes the local ink.
 ## The door, final
 
 A rendered head on a flat body filled with graffiti, newspaper and a grid, on
-bone paper. To the right of her back, a trail of cut-out plates piles up: a dome
-of anemones, a tangle of black lace with garnet drops, a cobalt fan. The head is
-printed again as a red ghost and a cyan ghost, a few pixels apart, so the hair
-carries the split and moves at its own depth. A vertical **Contact** is set in
-white with `mix-blend-mode: difference`, so it reverses whatever it crosses —
-paper, flowers, lace. Every plate has a `data-depth`: the character is not a
-still image with decorations; her ghosts, the trail and the type all drift at
-different rates.
-
-The earlier six-plate curtain/torn-sheet study is kept in the branch history as
-an experiment, not in the door.
+bone paper. The portrait is the whole scene: a clean cutout, no ornaments, no
+curtain, no ghosts. The type stays in its own column on the left, and the paper
+does the rest. Every collage and ghost study is kept in the branch history as an
+experiment, not in the door.
 
 ## The clothes fall away from the head (X, 2025–26)
 
