@@ -76,13 +76,13 @@ remaining pixel where `g > r + 8 and g > b + 8` becomes the local ink.
 
 ## The door, six plates
 
-1. Curtain back — depth 0.04
-2. Split red — 0.42
-3. Split cyan — 0.50
-4. Figure, alpha — 0.12
-5. Chain (drawn SVG) — 0.72
+1. Curtain, full width — 0.04
+2. Torn black sheet behind the type — 0.18
+3. Split red — 0.42
+4. Split cyan — 0.50
+5. Figure, alpha — 0.12
 6. Torn top mask (SVG) — static
 
-The type sits between plates 4 and 5, on the curtain's black third. The torn
-mask is an SVG `mask-image` so the paper above shows through the art's contour,
-not a straight border.
+The type sits on plate 2, a torn black scrap, not on a flat panel. The curtain
+runs edge to edge (no black third); the torn top mask is an SVG `mask-image`, so
+the paper above shows through an irregular contour instead of a border.

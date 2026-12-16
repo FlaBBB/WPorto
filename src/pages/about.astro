@@ -167,10 +167,10 @@ const LINKS = [
     <Scene
       layers={[
         { src: ART.figCurtain!, depth: 0.04, class: "pf-curtain", fit: "cover" },
+        { src: ART.figSheet!, depth: 0.18, class: "pf-sheet", fit: "fill" },
         { src: ART.figSplitRed!, depth: 0.42, class: "pf-split-red", fit: "contain" },
         { src: ART.figSplitCyan!, depth: 0.5, class: "pf-split-cyan", fit: "contain" },
         { src: ART.figHeroCut!, depth: 0.12, class: "pf-hero", fit: "contain" },
-        { src: ART.figChain!, depth: 0.72, class: "pf-chain", fit: "contain" },
       ]}
     />
     <div class="portal-inner">
@@ -439,14 +439,14 @@ const LINKS = [
     inset: 0 -0.4% 0 auto;
     width: 58%;
     height: 100%;
-    opacity: 0.55;
+    opacity: 0.32;
   }
 
   .portal-scene :global(.pf-split-cyan) {
     inset: 0 0.4% 0 auto;
     width: 58%;
     height: 100%;
-    opacity: 0.5;
+    opacity: 0.3;
   }
 
   .portal-scene :global(.pf-split-red img),
@@ -466,15 +466,16 @@ const LINKS = [
     object-position: 100% 40%;
   }
 
-  .portal-scene :global(.pf-chain) {
-    inset: auto -2% 4% auto;
-    width: 38%;
-    height: 26%;
-    opacity: 0.95;
+  .portal-scene :global(.pf-sheet) {
+    inset: 2.5% auto 3.5% 1.5%;
+    width: 34.5%;
+    height: auto;
   }
 
-  .portal-scene :global(.pf-chain img) {
-    object-position: 100% 60%;
+  .portal-scene :global(.pf-sheet img) {
+    object-fit: fill;
+    transform: rotate(-1.1deg) scale(1.015);
+    transform-origin: 50% 50%;
   }
 
   .portal-inner {
@@ -686,15 +687,16 @@ const LINKS = [
     object-position: 50% 40%;
   }
 
-  .portal-scene :global(.pf-chain) {
-    inset: auto -2% 4% auto;
-    width: 38%;
-    height: 26%;
-    opacity: 0.95;
+  .portal-scene :global(.pf-sheet) {
+    inset: 2.5% auto 3.5% 1.5%;
+    width: 34.5%;
+    height: auto;
   }
 
-  .portal-scene :global(.pf-chain img) {
-    object-position: 100% 60%;
+  .portal-scene :global(.pf-sheet img) {
+    object-fit: fill;
+    transform: rotate(-1.1deg) scale(1.015);
+    transform-origin: 50% 50%;
   }
 
   .portal-inner {
