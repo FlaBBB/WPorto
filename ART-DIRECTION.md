@@ -34,11 +34,11 @@ signature poster rebuilt in code, and the printer's marks.
 
 | Slot | File | Size | Where | Composition |
 |---|---|---|---|---|
-| `aboutCover` | `public/art/print/about-field.webp` | 1100×1667 | About cover, right 48% | Fan palms, arched fronds and blooms in cobalt, acid and magenta, dense at the right, cut hard by the seam. Left side quiet. |
-| `coverField` | `public/art/print/cover-field.webp` | 1800×633 | Home band + Writing plate + 404 fragment | A wide crop of the same field: dense at the right, thinning to bare paper at the left. |
-| `wordychain` | `public/art/print/work-stack.webp` | 1500×1297 | Work cover, left 54%; reel 01 | An exploded axonometric stack of five plates and folded ribbons, dense black hatching and callout lines, cobalt/magenta/acid. |
-| `jmc` | `public/art/print/work-jmc.webp` | 1400×1030 | Reel 02 | Two engraved vessels, cobalt and acid, joined by one magenta thread. |
-| `harness` | `public/art/print/work-harness.webp` | 1400×1030 | Reel 03 | A ring of eight engraved beads in cobalt, acid and magenta, one black, with dashed guide circles. |
+| `aboutCover` | `public/art/print/about-field.webp` | 1300×2084 | About cover, right 48% | Fan palms, arched fronds and blooms in cobalt, acid and magenta, dense at the right, cut hard by the seam. Left side quiet. |
+| `coverField` | `public/art/print/cover-field.webp` | 2000×704 | Home band + Writing plate + 404 fragment | A wide crop of the same field: dense at the right, thinning to bare paper at the left. |
+| `wordychain` | `public/art/print/work-stack.webp` | 2000×1730 | Work cover, left 54%; reel 01 | An exploded axonometric stack of five plates and folded ribbons, dense black hatching and callout lines, cobalt/magenta/acid. |
+| `jmc` | `public/art/print/work-jmc.webp` | 2000×1467 | Reel 02 | Two engraved vessels, cobalt and acid, joined by one magenta thread. |
+| `harness` | `public/art/print/work-harness.webp` | 2000×1467 | Reel 03 | A ring of eight engraved beads in cobalt, acid and magenta, one black, with dashed guide circles. |
 | `challengesCover` | *(drawn)* | — | Challenges cover | `ChallengeMap` overlays the paper; the image slot stays `undefined`. |
 
 The **Writing** cover uses the `coverField` plate rather than the event
@@ -66,6 +66,43 @@ ComfyUI). **The settings matter more than the prompt.**
   (`magick … -fuzz 4% -fill '#f5f4ef' -opaque white`), resize to the slot's
   2× width, WebP q72–80.
 - Record the seed, size and prompt in the page's plate comment or the commit.
+
+## Upscaling a plate
+
+The plates are generated at 1400–1600 px, then upscaled ×2 with **Kandinsky
+ImageSR 2.0** (MIT, BF16 transformer + FLUX VAE) on Modal:
+
+```bash
+/home/FlaB/tmp/qwen-fusal-modal/.venv/bin/modal run scripts/upscale_kandinsky.py
+# one plate: --only work-jmc
+```
+
+- One L4, `creativity 4`, 25% tile overlap; the first run downloads 7.4 GB into
+  the `wporto-upscale-cache` volume.
+- The model keeps the hard edges and the hatching; at display size it removes a
+  little of the paper grain, which the site's `.n-grain` overlay puts back.
+- Downscale the ×2 result to the sizes in the table (1300–2000 px wide), map
+  near-white back to `#f5f4ef`, WebP q74–80. The five plates are 1.8 MB total.
+- Do not feed the images through a second generative pass; the model is a
+  resampler, not a repainter. At `creativity` above 5 it starts smoothing the
+  screen-print dots.
+
+## The three editions
+
+The dark sections were extracted into three rooms in
+[`taste/contrast-editions/`](taste/contrast-editions/index.html): each palette,
+its measured WCAG pairs, the door at size and the section rhythm.
+
+| Edition | Rooms | Branch |
+|---|---|---|
+| **A · Oxblood & Olive** | warm bone paper; olive method; oxblood door, writing and one colophon; gold display | `edition-a-oxblood` |
+| **B · Cobalt & Ink** | cool paper; ink method; cobalt door; cobalt writing cover; acid links | `edition-b-cobalt` |
+| **C · Magenta & Acid** | white paper; magenta method; near-black door and writing; cobalt work colophon; magenta display on paper | `edition-c-magenta` |
+
+Each edition is its own git worktree under `.agents/worktrees/` and its own
+page CSS (`src/styles/edition.css`). They share the plates, the type and the
+layout; only the rooms and the paper accent change. `main` stays the base with
+the current cobalt/ink press.
 
 ## Wiring a plate
 
