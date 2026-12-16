@@ -768,6 +768,11 @@
 
 .n-portal-links {
   grid-column: 1 / -1;
+  position: relative;
+  z-index: 2;
+  /* The links are a solid strip: the ornament stays behind the title, never
+     behind the things you have to read and tap. */
+  background: #6d2a34;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: clamp(2rem, 5vh, 3.5rem);

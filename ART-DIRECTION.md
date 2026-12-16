@@ -91,11 +91,16 @@ screen-print prompts, then cropped and converted to WebP. The chosen files:
 | `wordychain` | `public/art/generated/work-a.webp` | `work-field-a-v1` (cropped 6% right) |
 | `jmc` | `public/art/generated/work-b.webp` | `work-field-b-v1` (cropped 4% right) |
 | `harness` | `public/art/generated/work-c.webp` | `work-field-c-v1` (cropped 4% right) |
+| `challengesCover` | `public/art/generated/challenges-field.webp` | `challenges-field-v2` |
+| `decorMandala` | `public/art/generated/shape-mandala.webp` | `shape-mandala-v1` (multiply) |
+| `decorFlourish` | `public/art/generated/shape-flourish.webp` | `shape-flourish-v1` (multiply) |
 
 The prompts and per-image metadata live beside the raw renders in
 `art-incoming/` (git-ignored); the chosen files are the only ones committed.
-The remaining slots (`challengesCover`, the decorative shapes and icons) still
-use the drawn placeholders until the next batch.
+The decorative shapes are generated on white and blended with `multiply`, so
+the paper of their background disappears into the page. The remaining slots
+(`decorShards`, the paper texture, the icons) still use the drawn
+placeholders until the next batch.
 
 ## What is already drawn
 

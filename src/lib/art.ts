@@ -27,8 +27,8 @@ export const ART: Record<string, string | undefined> = {
 
   /** Decorative cut-outs, transparent or paper-backed, used with multiply. */
   decorShards: undefined,
-  decorMandala: undefined,
-  decorFlourish: undefined,
+  decorMandala: "/art/generated/shape-mandala.webp",
+  decorFlourish: "/art/generated/shape-flourish.webp",
 
   /** A seamless paper/ink texture tile, 1024 x 1024. */
   texturePaper: undefined,
