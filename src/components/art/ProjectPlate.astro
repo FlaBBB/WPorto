@@ -29,11 +29,11 @@ const ring = steps.map((label, index) => {
 });
 
 const sheets = [
-  { name: "web", fill: "#e3b7b4" },
-  { name: "realtime", fill: "#d9b478" },
-  { name: "shared", fill: "#7d9a8f" },
-  { name: "dictionary", fill: "#6d2a34" },
-  { name: "game-core", fill: "#2d3557" },
+  { name: "web", fill: "#bcbae8" },
+  { name: "realtime", fill: "#d9f542" },
+  { name: "shared", fill: "#bcbae8" },
+  { name: "dictionary", fill: "#1b3ee8" },
+  { name: "game-core", fill: "#1b3ee8" },
 ];
 ---
 
@@ -46,7 +46,7 @@ const sheets = [
   {
     project.id === "wordychain" && (
       <g>
-        <text x="94" y="92" fill="#87796a" font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="3">
+        <text x="94" y="92" fill="#131211" font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="3">
           FIVE PACKAGES, ONE SURFACE
         </text>
 
@@ -55,17 +55,17 @@ const sheets = [
           const d = `M118 ${top + 40} C380 ${top - 50} 760 ${top - 40} 1050 ${top + 10} L1050 ${top + 92} C760 ${top + 142} 380 ${top + 132} 118 ${top + 122} Z`;
           return (
             <g>
-              <path d={d} fill={sheet.fill} stroke="#221b18" stroke-opacity="0.5" stroke-width="0.9" />
-              <text x="1064" y={top + 76} fill="#221b18" font-family="IBM Plex Mono, monospace" font-size="14">
+              <path d={d} fill={sheet.fill} stroke="#131211" stroke-opacity="0.5" stroke-width="0.9" />
+              <text x="1064" y={top + 76} fill="#131211" font-family="IBM Plex Mono, monospace" font-size="14">
                 {sheet.name}
               </text>
             </g>
           );
         })}
 
-        <path d="M584 168 V712" stroke="#221b18" stroke-width="1.4" />
-        <circle cx="584" cy="168" r="4.5" fill="#6d2a34" />
-        <circle cx="584" cy="712" r="4.5" fill="#6d2a34" />
+        <path d="M584 168 V712" stroke="#131211" stroke-width="1.4" />
+        <circle cx="584" cy="168" r="4.5" fill="#1b3ee8" />
+        <circle cx="584" cy="712" r="4.5" fill="#1b3ee8" />
       </g>
     )
   }
@@ -73,7 +73,7 @@ const sheets = [
   {
     project.id === "jmc" && (
       <g>
-        <text x="94" y="92" fill="#87796a" font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="3">
+        <text x="94" y="92" fill="#131211" font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="3">
           TWO VESSELS, ONE FILE
         </text>
 
@@ -81,38 +81,38 @@ const sheets = [
         <g>
           <path
             d="M280 226 C280 196 300 180 330 180 H508 C538 180 558 196 558 226 V604 C558 634 538 648 508 648 H330 C300 648 280 634 280 604 Z"
-            fill="#e3b7b4"
-            stroke="#221b18"
+            fill="#bcbae8"
+            stroke="#131211"
             stroke-width="1.1"
           />
-          <rect x="300" y="204" width="238" height="96" fill="#f6efe3" stroke="#221b18" stroke-opacity="0.4" />
-          <text x="312" y="264" fill="#221b18" font-family="IBM Plex Mono, monospace" font-size="14">
+          <rect x="300" y="204" width="238" height="96" fill="#f5f4ef" stroke="#131211" stroke-opacity="0.4" />
+          <text x="312" y="264" fill="#131211" font-family="IBM Plex Mono, monospace" font-size="14">
             judgemycode-app :3000
           </text>
           {[0, 1, 2, 3, 4, 5, 6].map((row) => (
             <g>
-              <rect x="312" y={330 + row * 38} width={[170, 230, 130, 200, 160, 240, 110][row]} height="7" fill="#221b18" opacity="0.75" />
-              <rect x={312 + [170, 230, 130, 200, 160, 240, 110][row] + 12} y={330 + row * 38} width={56 + (row % 3) * 22} height="7" fill="#6d2a34" />
+              <rect x="312" y={330 + row * 38} width={[170, 230, 130, 200, 160, 240, 110][row]} height="7" fill="#131211" opacity="0.75" />
+              <rect x={312 + [170, 230, 130, 200, 160, 240, 110][row] + 12} y={330 + row * 38} width={56 + (row % 3) * 22} height="7" fill="#1b3ee8" />
             </g>
           ))}
         </g>
 
-        <path d="M566 418 C620 388 668 448 722 418" fill="none" stroke="#221b18" stroke-width="1.4" stroke-dasharray="5 6" class="plate-flow" />
-        <circle cx="644" cy="414" r="6" fill="#d9b478" stroke="#221b18" />
+        <path d="M566 418 C620 388 668 448 722 418" fill="none" stroke="#131211" stroke-width="1.4" stroke-dasharray="5 6" class="plate-flow" />
+        <circle cx="644" cy="414" r="6" fill="#d9f542" stroke="#131211" />
 
         <!-- The database vessel -->
         <g>
-          <ellipse cx="836" cy="264" rx="118" ry="34" fill="#a9c0b6" stroke="#221b18" stroke-width="1.1" />
-          <path d="M718 264 V566 A118 34 0 0 0 954 566 V264" fill="#7d9a8f" stroke="#221b18" stroke-width="1.1" />
+          <ellipse cx="836" cy="264" rx="118" ry="34" fill="#a9c0b6" stroke="#131211" stroke-width="1.1" />
+          <path d="M718 264 V566 A118 34 0 0 0 954 566 V264" fill="#bcbae8" stroke="#131211" stroke-width="1.1" />
           {[336, 404, 472].map((y) => (
-            <path d={`M718 ${y} A118 34 0 0 0 954 ${y}`} fill="none" stroke="#221b18" stroke-opacity="0.55" />
+            <path d={`M718 ${y} A118 34 0 0 0 954 ${y}`} fill="none" stroke="#131211" stroke-opacity="0.55" />
           ))}
-          <text x="754" y="618" fill="#221b18" font-family="IBM Plex Mono, monospace" font-size="14">
+          <text x="754" y="618" fill="#131211" font-family="IBM Plex Mono, monospace" font-size="14">
             postgres:15-alpine
           </text>
         </g>
 
-        <text x="94" y="720" fill="#87796a" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="2">
+        <text x="94" y="720" fill="#131211" font-family="IBM Plex Mono, monospace" font-size="13" letter-spacing="2">
           AN APPLICATION CONTAINER AND A DATABASE
         </text>
       </g>
@@ -122,23 +122,23 @@ const sheets = [
   {
     project.id === "harness" && (
       <g>
-        <text x="94" y="92" fill="#87796a" font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="3">
+        <text x="94" y="92" fill="#131211" font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="3">
           REQUEST → DEPLOY, EIGHT GATES
         </text>
 
         <g fill="none">
-          <ellipse cx="600" cy="400" rx="250" ry="200" stroke="#221b18" stroke-width="1.4" />
-          <ellipse cx="600" cy="400" rx="196" ry="156" stroke="#6d2a34" stroke-width="1" stroke-dasharray="3 8" />
+          <ellipse cx="600" cy="400" rx="250" ry="200" stroke="#131211" stroke-width="1.4" />
+          <ellipse cx="600" cy="400" rx="196" ry="156" stroke="#1b3ee8" stroke-width="1" stroke-dasharray="3 8" />
         </g>
 
         {ring.map((node) => (
           <g>
-            <circle cx={node.x} cy={node.y} r="10" fill={node.highlight ? "#6d2a34" : "#f6efe3"} stroke="#221b18" stroke-width="1.2" />
-            {node.highlight && <circle cx={node.x} cy={node.y} r="22" fill="none" stroke="#6d2a34" stroke-width="1.2" stroke-dasharray="2 5" />}
+            <circle cx={node.x} cy={node.y} r="10" fill={node.highlight ? "#1b3ee8" : "#f5f4ef"} stroke="#131211" stroke-width="1.2" />
+            {node.highlight && <circle cx={node.x} cy={node.y} r="22" fill="none" stroke="#1b3ee8" stroke-width="1.2" stroke-dasharray="2 5" />}
             <text
               x={node.lx}
               y={node.ly}
-              fill={node.highlight ? "#6d2a34" : "#221b18"}
+              fill={node.highlight ? "#1b3ee8" : "#131211"}
               font-family="IBM Plex Mono, monospace"
               font-size="13"
               text-anchor="middle"
@@ -148,10 +148,10 @@ const sheets = [
           </g>
         ))}
 
-        <text x="600" y="394" fill="#6d2a34" font-family="Bodoni Moda, serif" font-size="34" text-anchor="middle" font-style="italic">
+        <text x="600" y="394" fill="#1b3ee8" font-family="Bodoni Moda, serif" font-size="34" text-anchor="middle" font-style="italic">
           approve
         </text>
-        <text x="600" y="424" fill="#221b18" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle" letter-spacing="3">
+        <text x="600" y="424" fill="#131211" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle" letter-spacing="3">
           BEFORE CODE
         </text>
       </g>

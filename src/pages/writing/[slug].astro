@@ -2,12 +2,14 @@
 /**
  * The writeup: a cover story.
  *
- * The event's own image fills the cover behind the title, the facts print on a
- * cobalt band, and the article below is set as one measured column with the
- * chapters hanging in the margin. The full posts stay on Medium.
+ * The title is set on paper; the event's own scoreboard is mounted as a plate
+ * on a cobalt field, so the evidence stays a document rather than a background.
+ * The article below is one measured column with the chapters hanging in the
+ * margin. The full posts stay on Medium.
  */
 import Night from "../../layouts/Night.astro";
 import Glyph from "../../components/art/Glyph.astro";
+import PrintMarks from "../../components/art/PrintMarks.astro";
 import { WRITING, padIndex, writingProfile } from "../../lib/writing";
 
 export function getStaticPaths() {
@@ -36,33 +38,41 @@ const GLYPHS: Record<string, string> = {
   ogType="article"
 >
   <article aria-labelledby="article-heading">
-    <section class="spread article-cover cover-page">
-      <div class="spread-art article-cover-art" data-in>
-        <img
-          src={writeup.cover.src}
-          alt={writeup.cover.alt}
-          width="1324"
-          height="660"
-          loading="eager"
-          decoding="async"
-        />
-      </div>
-      <p class="vlabel vlabel--left">{writeup.kind} — {writeup.dateLabel}</p>
-      <span class="folio folio--top" aria-hidden="true">05</span>
+    <section class="spread article-cover">
+      <PrintMarks chips={false} />
+      <div class="article-cover-grid">
+        <div class="article-copy">
+          <nav class="n-crumb" aria-label="Breadcrumb">
+            <a href="/writing/">Writing</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{writeup.event}</span>
+          </nav>
 
-      <div class="cover-aside" data-in>
-        <nav class="n-crumb" aria-label="Breadcrumb">
-          <a href="/writing/">Writing</a>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{writeup.event}</span>
-        </nav>
-      </div>
+          <h1 id="article-heading" class="cover-title" data-in="">
+            {writeup.title}
+          </h1>
+          <p class="cover-lede" data-in>{writeup.deck}</p>
 
-      <div class="spread-body">
-        <h1 id="article-heading" class="cover-title" data-in>
-          {writeup.title}
-        </h1>
-        <p class="cover-lede" data-in>{writeup.deck}</p>
+          <dl class="article-facts">
+            <div><dt>Event</dt><dd>{writeup.event}</dd></div>
+            <div><dt>Result</dt><dd>{writeup.result}</dd></div>
+            <div><dt>Contribution</dt><dd>{writeup.contribution}</dd></div>
+          </dl>
+        </div>
+
+        <figure class="article-cover-art" data-in>
+          <div class="article-mount">
+            <img
+              src={writeup.cover.src}
+              alt={writeup.cover.alt}
+              width="1324"
+              height="660"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+          <figcaption>{writeup.cover.caption}</figcaption>
+        </figure>
       </div>
 
       <div class="spread-band spread-band--cobalt">
@@ -160,40 +170,90 @@ const GLYPHS: Record<string, string> = {
 </Night>
 
 <style>
-  .article-cover-art {
-    left: 42%;
-    right: 0;
-    top: 0;
-    bottom: 0;
+  .article-cover-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    min-height: calc(100svh - var(--bar));
   }
 
-  .article-cover-art img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-
-  .cover-aside {
-    position: absolute;
-    left: var(--pad);
-    z-index: 3;
-    top: calc(var(--bar) + clamp(1.6rem, 5vh, 3.4rem));
-  }
-
-  .article-cover .spread-body {
-    max-width: 34rem;
+  .article-copy {
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--bar) + clamp(1.2rem, 2.6vh, 2rem)) var(--pad) clamp(5rem, 9vh, 6.6rem);
   }
 
   .article-cover .cover-title {
-    font-size: clamp(2.3rem, 4.6vw, 4.6rem);
+    margin-top: auto;
+    font-size: clamp(2.8rem, 4.8vw, 5.8rem);
     max-width: 12ch;
   }
 
-  .folio--top {
-    top: calc(var(--bar) + 1rem);
-    bottom: auto;
-    right: -0.04em;
+  .article-cover .cover-lede {
+    margin-top: 1.2rem;
+  }
+
+  .article-facts {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: clamp(1.6rem, 4vh, 2.6rem);
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .article-facts div {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+  }
+
+  .article-facts dt {
+    font: 500 0.56rem/1.5 var(--font-mono);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .article-facts dd {
+    font: 500 0.72rem/1.5 var(--font-mono);
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  .article-cover-art {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.9rem;
+    padding: clamp(1.4rem, 4vw, 3rem);
+    border-left: 1px solid var(--ink);
+    background: var(--cobalt);
+    color: var(--paper);
+  }
+
+  .article-mount {
+    border: 8px solid var(--paper);
+    outline: 1px solid var(--ink);
+    background: var(--paper);
+  }
+
+  .article-mount img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .article-cover-art figcaption {
+    max-width: 48ch;
+    font: 500 0.58rem/1.55 var(--font-mono);
+    letter-spacing: 0.06em;
+    color: #dfe2ff;
+  }
+
+  .article-cover-art figcaption::before {
+    content: "Fig. 01 — ";
+    color: var(--acid);
   }
 
   .article-grid {

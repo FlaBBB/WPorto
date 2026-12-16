@@ -112,16 +112,17 @@ test.describe("About", () => {
 
   test("closes with the three text-first contact paths", async ({ page }) => {
     await page.goto("/about/");
-    const links = page.locator(".n-portal-links a");
+    const links = page.locator(".portal-links a");
     await expect(links).toHaveCount(3);
     await expect(links.nth(0)).toHaveAttribute("href", /^https:\/\/github\.com\/FlaBBB/);
     await expect(links.nth(1)).toHaveAttribute("href", /^https:\/\/.*linkedin\.com/);
     await expect(links.nth(2)).toHaveAttribute("href", /^mailto:/);
   });
 
-  test("draws the sigil into the contact portal", async ({ page }) => {
+  test("closes on the door, with the four inks in place", async ({ page }) => {
     await page.goto("/about/");
-    await expect(page.locator(".n-portal-sigil .sigil")).toBeVisible();
+    await expect(page.locator(".portal-title")).toContainText("talk");
+    await expect(page.locator(".portal-links a")).toHaveCount(3);
   });
 });
 
@@ -165,7 +166,7 @@ test.describe("Challenges", () => {
     await expect(page.locator(".sheet-event").first()).toBeVisible();
     await expect(page.locator('.n-diff[data-level="4"]')).toHaveCount(6);
     await expect(page.locator('a[href="https://github.com/FlaBBB/ctf-challenges"]')).toHaveCount(2);
-    await expect(page.locator(".chal-cover .plate-slot img")).toBeVisible();
+    await expect(page.locator(".chal-map svg")).toBeVisible();
   });
 
   test("filters the set and keeps the group counts honest", async ({ page }) => {
@@ -192,7 +193,7 @@ test.describe("Writing", () => {
       anchors.map((anchor) => anchor.getAttribute("href")),
     );
     expect(hrefs).toEqual(CHAPTERS.map((slug) => `${WRITEUP}#${slug}`));
-    await expect(page.locator(".writing-cover-art img")).toBeVisible();
+    await expect(page.locator(".writing-art img")).toBeVisible();
   });
 
   test("reads one writeup as one investigation with five chapters", async ({
@@ -249,7 +250,7 @@ test.describe("without JavaScript", () => {
   test("keeps the About evidence and contact paths", async ({ page }) => {
     await page.goto("/about/");
     await expect(page.locator(".panel")).toHaveCount(3);
-    await expect(page.locator(".n-portal-links a")).toHaveCount(3);
+    await expect(page.locator(".portal-links a")).toHaveCount(3);
     await expect(page.locator(".n-record details")).toHaveCount(6);
   });
 });

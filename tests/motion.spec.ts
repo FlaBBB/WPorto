@@ -59,7 +59,7 @@ test("keeps the headline readable from the first frame", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "systems that explain themselves",
   );
-  await expect(page.locator(".cover-lede").first()).toBeVisible();
+  await expect(page.locator(".about-lede").first()).toBeVisible();
 });
 
 test("advances the night progress with the scroll position", async ({ page }) => {
@@ -84,7 +84,7 @@ test("shows a complete still page under reduced motion", async ({ page }) => {
   await expect(page.locator("html")).not.toHaveClass(/night-motion/);
   expect(await unsettled(page)).toEqual([]);
   await expect(page.locator("h1")).toBeVisible();
-  await expect(page.locator(".n-portal-links a")).toHaveCount(3);
+  await expect(page.locator(".portal-links a")).toHaveCount(3);
 });
 
 test("keeps content in place when the preference changes live", async ({ page }) => {

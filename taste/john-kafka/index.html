@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>John Kafka — taste canvas</title>
+<!--
+  Taste canvas · John Kafka (DECO solo exhibition, and the surrounding posters)
+
+  Feels:  an electric two-colour press — bone paper, one acid field, dense black
+          engraving, and every edge a couple of millimetres out of register.
+
+  Rules:
+  1. Ground bone #f5f4ef; ink #131211. White is a cut shape, never a tint.
+  2. One electric field per composition — cobalt, acid or magenta — never two at equal weight.
+  3. Every black outline is printed twice: signal red at −2px, cyan at +2px, multiply.
+  4. Linework comes in bunches: 0.5–1.5px tapered strokes, forty-plus per form, some broken.
+  5. Display Inter Tight 600, −0.05em, cap height 35–60% of the frame; meta 10px mono, +0.18em.
+  6. A hard seam divides the type band from the art panel; the art bleeds on three edges.
+  7. The paper band carries vertical type, crop brackets and a folio; it is never a hole.
+  8. Stitch dashes follow a form 4px inside its outline, never a decoration on empty ground.
+
+  Swaps: Helvetica Now / Neue Haas Grotesk → Inter Tight (OFL); none of their artwork is reused.
+  Avoid: gradients, blur, glow, drop shadows, rounded corners, muted mid-tones, two loud fields.
+
+  source.png is the reference: not committed, remove it before sharing.
+-->
+<script src="canvas.js"></script>
+<style>
+  @font-face {
+    font-family: "Inter Tight";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../../public/fonts/inter-tight-var.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../../public/fonts/ibm-plex-mono-500.woff2") format("woff2");
+  }
+
+  :root {
+    --taste-ground: #f5f4ef;
+    --taste-paper: #fffefa;
+    --taste-ink: #131211;
+    --taste-ink-soft: #45433d;
+    --taste-ink-faint: #7f7b71;
+    --taste-line: rgba(19, 18, 17, 0.18);
+    --taste-cobalt: #1b3ee8;
+    --taste-acid: #d9f542;
+    --taste-magenta: #ef5ce0;
+    --taste-signal: #d93a22;
+    --taste-cyan: #00a6c8;
+    --taste-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+    --taste-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --taste-ease: cubic-bezier(0.22, 0.72, 0.18, 1);
+    --canvas: #141414;
+    --canvas-ink: #8a8a8a;
+    --canvas-ink-strong: #ededed;
+    --canvas-panel: rgba(28, 28, 28, 0.92);
+    --canvas-line: rgba(255, 255, 255, 0.1);
+  }
+</style>
+</head>
+<body>
+
+<!-- ── 1. the source, shown once, whole ─────────────────────────────────── -->
+<template id="source" data-name="Source · John Kafka, DECO (solo exhibition)" data-w="640" data-h="716">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-display); }
+    figure { margin: 0; height: 100%; display: flex; flex-direction: column; }
+    .frame { flex: 1; min-height: 0; overflow: hidden; background: #000; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+    figcaption {
+      display: flex; justify-content: space-between; gap: 16px; padding: 10px 12px;
+      border-top: 1px solid var(--taste-line);
+      font: 500 10px/1.5 var(--taste-mono); letter-spacing: .16em; text-transform: uppercase;
+      color: var(--taste-ink-faint);
+    }
+    figcaption b { color: var(--taste-ink); font-weight: 500; }
+  </style>
+  <figure>
+    <div class="frame"><img src="source.png" alt="John Kafka's DECO poster: a drawn figure in a lime field under giant white type, with vertical type at the left edge."></div>
+    <figcaption><span><b>John Kafka</b> · DECO, solo exhibition</span><span>≈1350 × 1350</span></figcaption>
+  </figure>
+</template>
+
+<!-- ── 2. palette, by share of the sheet ────────────────────────────────── -->
+<template id="palette" data-name="Palette · bone, ink, and three electric inks" data-w="720" data-h="266">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 18px 20px 14px; display: flex; flex-direction: column; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--taste-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .strip { display: flex; height: 96px; margin-top: 12px; border: 1px solid var(--taste-ink); }
+    .band { height: 100%; display: flex; align-items: flex-end; padding: 6px; box-sizing: border-box; }
+    .band span { font: 500 9px/1 var(--taste-mono); letter-spacing: .1em; }
+    .keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; margin-top: 12px; border-top: 1px solid var(--taste-ink); }
+    .key { padding-top: 7px; }
+    .key b { display: block; font: 500 10px/1.2 var(--taste-mono); letter-spacing: .04em; }
+    .key i { display: block; margin-top: 4px; font: 500 8.5px/1.4 var(--taste-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--taste-ink-faint); font-style: normal; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Palette · measured shares</span><span>4 inks on bone</span></div>
+    <div class="strip">
+      <div class="band" style="width:46%;background:#f5f4ef"><span style="color:#7f7b71">BONE 46%</span></div>
+      <div class="band" style="width:24%;background:#131211"><span style="color:#f5f4ef">INK 24%</span></div>
+      <div class="band" style="width:14%;background:#d9f542"><span>ACID 14%</span></div>
+      <div class="band" style="width:8%;background:#1b3ee8"><span style="color:#f5f4ef">COBALT 8%</span></div>
+      <div class="band" style="width:5%;background:#ef5ce0"><span>MAG 5%</span></div>
+      <div class="band" style="width:3%;background:#d93a22"><span style="color:#f5f4ef">RED 3%</span></div>
+    </div>
+    <div class="keys">
+      <div class="key"><b>#f5f4ef</b><i>ground</i></div>
+      <div class="key"><b>#131211</b><i>all line</i></div>
+      <div class="key"><b>#d9f542</b><i>field</i></div>
+      <div class="key"><b>#1b3ee8</b><i>field / type</i></div>
+      <div class="key"><b>#ef5ce0</b><i>bloom</i></div>
+      <div class="key"><b>#d93a22</b><i>fringe</i></div>
+    </div>
+  </div>
+</template>
+
+<!-- ── 3. fonts ─────────────────────────────────────────────────────────── -->
+<template id="fonts" data-name="Fonts · Inter Tight and IBM Plex Mono" data-w="720" data-h="332">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 18px 20px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; }
+    .head { grid-column: 1 / -1; display: flex; justify-content: space-between; font: 500 9px/1 var(--taste-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .aa { font-size: 118px; font-weight: 600; line-height: .8; letter-spacing: -.055em; margin-top: 10px; }
+    .alphabet { margin-top: 10px; font-size: 13px; font-weight: 500; letter-spacing: -.01em; line-height: 1.35; }
+    .weights { margin-top: 10px; border-top: 1px solid var(--taste-ink); }
+    .weights p { display: flex; justify-content: space-between; margin: 0; padding: 4px 0; border-bottom: 1px solid var(--taste-line); font-size: 13px; }
+    .weights b { font-weight: 500; font-family: var(--taste-mono); font-size: 9px; letter-spacing: .14em; color: var(--taste-ink-faint); }
+    .mono { font-family: var(--taste-mono); }
+    .mono .m-aa { font-size: 74px; font-weight: 500; line-height: .9; letter-spacing: .02em; }
+    .mono .m-line { margin-top: 8px; font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .note { grid-column: 1 / -1; display: flex; justify-content: space-between; font: 500 9px/1.5 var(--taste-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .note em { font-style: normal; color: var(--taste-ink); }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Fonts · the two voices</span><span>OFL</span></div>
+    <div>
+      <div class="aa">Aa</div>
+      <div class="alphabet">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="weights">
+        <p style="font-weight:400">Set the record straight <b>400 · body</b></p>
+        <p style="font-weight:500">Set the record straight <b>500 · meta</b></p>
+        <p style="font-weight:600;letter-spacing:-.04em">Set the record straight <b>600 · display</b></p>
+      </div>
+    </div>
+    <div class="mono">
+      <div class="m-aa">Aa</div>
+      <div class="m-line">IBM Plex Mono · 500<br>ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>0123456789 — +0.18em</div>
+      <div class="m-line" style="color:var(--taste-ink-faint)">Every number, folio,<br>place and date is set<br>in the mono, never<br>in the display face.</div>
+    </div>
+    <div class="note"><span>Inter Tight replaces <em>Neue Haas Grotesk</em></span><span>corners: 0</span></div>
+  </div>
+</template>
+
+<!-- ── 4. type scale ────────────────────────────────────────────────────── -->
+<template id="type" data-name="Type scale · six styles, one family" data-w="720" data-h="470">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 18px 20px; display: flex; flex-direction: column; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--taste-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .row { display: grid; grid-template-columns: 128px 1fr; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--taste-line); }
+    .label { font: 500 8.5px/1.4 var(--taste-mono); letter-spacing: .13em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .d1 { font-size: 58px; font-weight: 600; line-height: .84; letter-spacing: -.055em; }
+    .d2 { font-size: 34px; font-weight: 600; line-height: .9; letter-spacing: -.045em; }
+    .d3 { font-size: 21px; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+    .body { font-size: 15px; line-height: 1.5; letter-spacing: -.005em; color: var(--taste-ink-soft); max-width: 44ch; }
+    .meta { font: 500 9.5px/1.5 var(--taste-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .cap { font: 500 9px/1.5 var(--taste-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--taste-ink-faint); }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Type scale · largest first</span><span>Inter Tight</span></div>
+    <div class="row"><div class="label">Display<br>600 · 58/48<br>−0.055em</div><div class="d1">Systems that explain themselves.</div></div>
+    <div class="row"><div class="label">Section<br>600 · 34/30<br>−0.045em</div><div class="d2">Three things I keep visible.</div></div>
+    <div class="row"><div class="label">Subhead<br>600 · 21/21<br>−0.03em</div><div class="d3">Make boundaries visible.</div></div>
+    <div class="row"><div class="label">Body<br>400 · 15/22<br>−0.005em</div><div class="body">Packages, protocols and responsibilities named where they can be read. The parts I care about are the ones a stranger can check.</div></div>
+    <div class="row"><div class="label">Meta<br>Mono 500 · 9.5/14<br>+0.18em</div><div class="meta">Plate 01 · WordyChain · 2024—2026</div></div>
+    <div class="row" style="border-bottom:0"><div class="label">Caption<br>Mono 500 · 9/14<br>+0.16em</div><div class="cap">Printed four times, pulled once.</div></div>
+  </div>
+</template>
+
+<!-- ── 5. signature: the poster, rebuilt ────────────────────────────────── -->
+<template id="signature" data-name="Signature · the poster, rebuilt in code" data-w="960" data-h="620">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-display); }
+    .sheet { position: relative; height: 100%; display: grid; grid-template-columns: 540px 420px; overflow: hidden; }
+    .type { position: relative; box-sizing: border-box; padding: 26px 28px 22px; display: flex; flex-direction: column; }
+    .kicker { display: flex; justify-content: space-between; font: 500 9px/1 var(--taste-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .kicker b { color: var(--taste-ink); font-weight: 500; }
+    h1 { margin: auto 0 0; font-size: 92px; font-weight: 600; line-height: .82; letter-spacing: -.06em; }
+    h1 span { display: block; color: var(--taste-cobalt); }
+    .lede { max-width: 30ch; margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--taste-ink-soft); }
+    .foot { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--taste-ink); font: 500 9px/1.4 var(--taste-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .rail { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; font: 500 8.5px/1 var(--taste-mono); letter-spacing: .32em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .art { position: relative; overflow: hidden; background: var(--taste-acid); border-left: 1px solid var(--taste-ink); }
+    svg { display: block; width: 100%; height: 100%; }
+    .crop { position: absolute; width: 20px; height: 20px; border: 0 solid var(--taste-ink); border-width: 1.5px 0 0 1.5px; }
+    .c1 { top: 12px; left: 12px; } .c2 { top: 12px; right: 12px; transform: rotate(90deg); }
+    .c3 { bottom: 12px; right: 12px; transform: rotate(180deg); } .c4 { bottom: 12px; left: 12px; transform: rotate(270deg); }
+    .chips { position: absolute; left: 28px; bottom: 14px; display: flex; gap: 3px; }
+    .chips i { width: 8px; height: 8px; display: block; }
+  </style>
+  <div class="sheet">
+    <div class="type">
+      <div class="kicker"><span><b>PORTFOLIO</b> — 2026</span><span>JAKARTA · 01 / 04</span></div>
+      <h1>SYSTEMS<span>GARDEN</span></h1>
+      <p class="lede">A printed portfolio in four inks. The line does the work; the field says where to look.</p>
+      <div class="foot"><span>Selected work</span><span>Fikri M. Abdillah</span></div>
+      <span class="rail">THE FIELD · PRINTED TWICE</span>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 420 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <circle cx="300" cy="190" r="215" fill="#1b3ee8"></circle>
+        <g id="ink"></g>
+      </svg>
+    </div>
+    <span class="crop c1"></span><span class="crop c2"></span><span class="crop c3"></span><span class="crop c4"></span>
+    <span class="chips"><i style="background:#1b3ee8"></i><i style="background:#d9f542"></i><i style="background:#ef5ce0"></i><i style="background:#d93a22"></i><i style="background:#131211"></i></span>
+  </div>
+</template>
+
+<!-- ── 6. the printer's marks ───────────────────────────────────────────── -->
+<template id="marks" data-name="Marks · register, stitch, halftone, trim" data-w="720" data-h="256">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 18px 20px; display: flex; flex-direction: column; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--taste-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; flex: 1; }
+    .tile { border: 1px solid var(--taste-ink); background: var(--taste-paper); display: flex; flex-direction: column; }
+    .art { flex: 1; display: grid; place-items: center; overflow: hidden; }
+    .cap { padding: 6px 7px; border-top: 1px solid var(--taste-ink); font: 500 8px/1.4 var(--taste-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .cap b { display: block; color: var(--taste-ink); font-weight: 500; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Marks · what makes it a print</span><span>1:1</span></div>
+    <div class="grid">
+      <div class="tile"><div class="art">
+        <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
+          <rect x="10" y="14" width="56" height="56" fill="#d93a22" opacity=".85"></rect>
+          <rect x="26" y="14" width="56" height="56" fill="#00a6c8" opacity=".7"></rect>
+          <rect x="18" y="14" width="56" height="56" fill="#131211"></rect>
+          <rect x="18" y="14" width="56" height="56" fill="none" stroke="#131211"></rect>
+        </svg>
+      </div><div class="cap"><b>Register</b>red −2 · cyan +2</div></div>
+      <div class="tile"><div class="art">
+        <svg width="96" height="88" viewBox="0 0 96 88" aria-hidden="true">
+          <path d="M12 70 C30 12 66 12 84 70" fill="none" stroke="#131211" stroke-width="2.2" stroke-dasharray="3 6"></path>
+          <path d="M12 76 C30 18 66 18 84 76" fill="none" stroke="#131211" stroke-width="1.1"></path>
+        </svg>
+      </div><div class="cap"><b>Stitch</b>3 / 6 inside the form</div></div>
+      <div class="tile"><div class="art">
+        <svg width="96" height="88" viewBox="0 0 96 88" aria-hidden="true">
+          <defs><pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2.1" fill="#131211"></circle></pattern></defs>
+          <rect x="8" y="10" width="80" height="68" fill="url(#dots)"></rect>
+        </svg>
+      </div><div class="cap"><b>Halftone</b>9px screen, 45°</div></div>
+      <div class="tile"><div class="art">
+        <svg width="96" height="88" viewBox="0 0 96 88" aria-hidden="true">
+          <circle cx="48" cy="44" r="7" fill="none" stroke="#131211" stroke-width="1"></circle>
+          <path d="M48 22v44M26 44h44" stroke="#131211" stroke-width="1"></path>
+          <path d="M12 12h14M12 12v14M84 12h-14M84 12v14M12 76h14M12 76v-14M84 76h-14M84 76v-14" stroke="#131211" stroke-width="1.4" fill="none"></path>
+        </svg>
+      </div><div class="cap"><b>Trim</b>crop · register cross</div></div>
+    </div>
+  </div>
+</template>
+
+<!-- ── 7. an element: the contents row, in three states ────────────────── -->
+<template id="contents" data-name="Element · contents row, rest, hover, active" data-w="640" data-h="224">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--taste-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .box { border: 1px solid var(--taste-ink); background: var(--taste-paper); padding: 10px 14px; }
+    .label { font: 500 8px/1 var(--taste-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--taste-ink-faint); margin-bottom: 8px; }
+    nav { display: flex; gap: 26px; align-items: baseline; }
+    a { position: relative; display: inline-flex; align-items: baseline; gap: 6px; text-decoration: none; color: var(--taste-ink); font-size: 15px; font-weight: 500; letter-spacing: -.02em; padding-bottom: 5px; }
+    a i { font: 500 8px/1 var(--taste-mono); letter-spacing: .1em; color: var(--taste-ink-faint); font-style: normal; }
+    a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: 0; height: 1.5px; background: var(--taste-acid); transition: right .18s var(--taste-ease); }
+    a:hover::after { right: 0; }
+    a:focus-visible { outline: 2px solid var(--taste-cobalt); outline-offset: 3px; }
+    a.on { color: var(--taste-cobalt); }
+    a.on::after { right: 0; background: var(--taste-cobalt); }
+    a.on i { color: var(--taste-cobalt); }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Element · contents row</span><span>hover the links</span></div>
+    <div class="box">
+      <div class="label">Rest</div>
+      <nav><a href="#"><i>01</i>About</a><a href="#"><i>02</i>Work</a><a href="#"><i>03</i>Challenges</a><a href="#"><i>04</i>Writing</a></nav>
+    </div>
+    <div class="box">
+      <div class="label">Active — cobalt rule, cobalt number</div>
+      <nav><a class="on" href="#"><i>01</i>About</a><a href="#"><i>02</i>Work</a><a href="#"><i>03</i>Challenges</a><a href="#"><i>04</i>Writing</a></nav>
+    </div>
+  </div>
+</template>
+
+<!-- ── 8. the taste on something the source never had ───────────────────── -->
+<template id="application" data-name="Application · a project card for WPorto" data-w="600" data-h="404">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 18px 20px; display: flex; flex-direction: column; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--taste-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--taste-ink-faint); }
+    .card { flex: 1; margin-top: 12px; border: 1px solid var(--taste-ink); background: var(--taste-paper); display: grid; grid-template-columns: 172px 1fr; }
+    .art { position: relative; overflow: hidden; border-right: 1px solid var(--taste-ink); background: var(--taste-acid); }
+    .art svg { display: block; width: 100%; height: 100%; }
+    .copy { padding: 14px 16px; display: flex; flex-direction: column; }
+    .idx { margin: 0; font: 500 8.5px/1 var(--taste-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--taste-cobalt); }
+    h3 { margin: 9px 0 0; font-size: 31px; font-weight: 600; line-height: .92; letter-spacing: -.045em; }
+    p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--taste-ink-soft); max-width: 28ch; }
+    .tags { display: flex; gap: 5px; margin-top: auto; flex-wrap: wrap; }
+    .tags span { font: 500 8px/1 var(--taste-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--taste-ink-soft); border: 1px solid var(--taste-line); padding: 5px 6px; }
+    .open { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--taste-ink); font: 500 10px/1 var(--taste-mono); letter-spacing: .12em; text-transform: uppercase; }
+    .open b { font-weight: 500; color: var(--taste-cobalt); }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Application · the taste on a card</span><span>unseen in the source</span></div>
+    <div class="card">
+      <div class="art">
+        <svg viewBox="0 0 172 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="120" cy="86" r="96" fill="#1b3ee8"></circle>
+          <g stroke="#131211" fill="none" stroke-width="1.4">
+            <path d="M20 300 C50 210 40 150 74 118" stroke-width="2.2"></path>
+            <path d="M74 118 C58 96 40 88 18 92 C30 112 48 122 74 118Z" fill="#ef5ce0"></path>
+            <path d="M74 118 C92 92 118 84 142 92 C128 114 102 124 74 118Z" fill="#d9f542"></path>
+            <path d="M74 160 C40 150 24 128 26 100" stroke-dasharray="3 5"></path>
+            <path d="M74 160 C110 148 128 124 124 96" stroke-dasharray="3 5"></path>
+          </g>
+          <path d="M0 300 H172" stroke="#131211" stroke-width="1.4"></path>
+          <path d="M0 180 H60" stroke="#131211" stroke-width="1.4"></path>
+        </svg>
+      </div>
+      <div class="copy">
+        <p class="idx">01 — Realtime · public source</p>
+        <h3>WordyChain</h3>
+        <p>Five packages with their own tests. The boundary is the argument: each names what it owns.</p>
+        <div class="tags"><span>Next.js</span><span>Realtime</span><span>5 packages</span></div>
+        <div class="open"><span>Open the source</span><b>↗</b></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  /* The signature's art is drawn, not pasted: fans of tapered strokes, a bloom,
+     and the same ink printed again in signal red and cyan, out of register. */
+  taste.setup('signature', (root) => {
+    const g = root.querySelector('#ink')
+    const NS = 'http://www.w3.org/2000/svg'
+    let seed = 421
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296)
+    const lines = []
+    const fills = []
+    const INK = '#131211'
+    const PAPER = '#f5f4ef'
+    const ACID = '#d9f542'
+    const MAGENTA = '#ef5ce0'
+
+    const fan = (cx, cy, count, spread, min, max, palette) => {
+      for (let i = 0; i < count; i += 1) {
+        const a = -Math.PI / 2 + (i / (count - 1) - 0.5) * spread
+        const len = min + rnd() * (max - min)
+        const nx = Math.cos(a + Math.PI / 2)
+        const ny = Math.sin(a + Math.PI / 2)
+        const w = 3 + rnd() * 9
+        const tx = cx + Math.cos(a) * len
+        const ty = cy + Math.sin(a) * len
+        const mx = cx + Math.cos(a) * len * 0.55
+        const my = cy + Math.sin(a) * len * 0.55
+        const d = `M${cx} ${cy} Q${mx + nx * w} ${my + ny * w} ${tx} ${ty} Q${mx - nx * w} ${my - ny * w} ${cx} ${cy}Z`
+        const fill = palette[Math.floor(rnd() * palette.length)]
+        if (fill !== 'none') fills.push({ d, fill })
+        lines.push(d)
+      }
+    }
+
+    const petal = (cx, cy, r, a, w) => {
+      const tx = cx + Math.cos(a) * r
+      const ty = cy + Math.sin(a) * r
+      const nx = Math.cos(a + Math.PI / 2)
+      const ny = Math.sin(a + Math.PI / 2)
+      const mx = cx + Math.cos(a) * r * 0.5
+      const my = cy + Math.sin(a) * r * 0.5
+      return `M${cx} ${cy} Q${mx + nx * w} ${my + ny * w} ${tx} ${ty} Q${mx - nx * w} ${my - ny * w} ${cx} ${cy}Z`
+    }
+
+    const bloom = (cx, cy, r, n, colour) => {
+      for (let i = 0; i < n; i += 1) {
+        const a = (i / n) * Math.PI * 2 + 0.15
+        const d = petal(cx, cy, r, a, r * 0.38)
+        fills.push({ d, fill: colour })
+        lines.push(d)
+      }
+    }
+
+    /* the field: a mound of blades, two blooms, the disc behind */
+    fan(220, 660, 34, 2.3, 190, 470, [INK, INK, INK, PAPER, 'none', INK])
+    fan(360, 690, 26, 1.9, 150, 380, [INK, INK, PAPER, 'none'])
+    fan(60, 670, 22, 1.7, 140, 320, [INK, INK, PAPER, 'none'])
+
+    bloom(248, 296, 104, 14, MAGENTA)
+    bloom(248, 296, 62, 10, '#f7a8ee')
+    bloom(76, 150, 44, 10, MAGENTA)
+    bloom(370, 92, 34, 9, ACID)
+
+    /* the seed head */
+    lines.push('M248 258 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0Z')
+    for (let i = 0; i < 9; i += 1) {
+      const a = (i / 9) * Math.PI * 2
+      lines.push(`M${248 + Math.cos(a) * 5} ${296 + Math.sin(a) * 5} L${248 + Math.cos(a) * 11} ${296 + Math.sin(a) * 11}`)
+    }
+
+    /* the stems, drawn heavy, then stitched inside */
+    const stems = [
+      'M248 400 C236 470 250 570 220 660',
+      'M248 400 C286 470 330 570 360 690',
+      'M76 194 C90 300 120 420 60 670',
+    ]
+    for (const d of stems) lines.push(d)
+
+    for (const f of fills) {
+      const p = document.createElementNS(NS, 'path')
+      p.setAttribute('d', f.d)
+      p.setAttribute('fill', f.fill)
+      p.setAttribute('stroke', 'none')
+      g.append(p)
+    }
+    for (const [colour, dx, dy, op] of [['#d93a22', -2.4, 1.5, 0.9], ['#00a6c8', 2, -1.3, 0.8]]) {
+      const off = document.createElementNS(NS, 'g')
+      off.setAttribute('transform', `translate(${dx} ${dy})`)
+      off.setAttribute('stroke', colour)
+      off.setAttribute('stroke-width', '2.4')
+      off.setAttribute('fill', 'none')
+      off.setAttribute('opacity', op)
+      for (const d of lines) {
+        const p = document.createElementNS(NS, 'path')
+        p.setAttribute('d', d)
+        off.append(p)
+      }
+      g.append(off)
+    }
+    const ink = document.createElementNS(NS, 'g')
+    ink.setAttribute('stroke', INK)
+    ink.setAttribute('stroke-width', '2.2')
+    ink.setAttribute('stroke-linejoin', 'round')
+    ink.setAttribute('fill', 'none')
+    for (const d of lines) {
+      const p = document.createElementNS(NS, 'path')
+      p.setAttribute('d', d)
+      ink.append(p)
+    }
+    g.append(ink)
+
+    for (const d of stems) {
+      const stitch = document.createElementNS(NS, 'path')
+      stitch.setAttribute('d', d)
+      stitch.setAttribute('stroke', INK)
+      stitch.setAttribute('stroke-width', '1')
+      stitch.setAttribute('stroke-dasharray', '3 6')
+      stitch.setAttribute('fill', 'none')
+      stitch.setAttribute('opacity', '0.8')
+      g.append(stitch)
+    }
+  })
+</script>
+</body>
+</html>

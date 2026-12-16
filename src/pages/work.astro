@@ -2,15 +2,15 @@
 /**
  * Work: a cover, a reel, a colophon.
  *
- * The cover lets the first plate take the right half and the index sit in a
- * cobalt band at the foot. The three projects are then a horizontal reel: the
- * page scrolls sideways through them while the rest of the site scrolls down.
- * On a phone the reel becomes a stack.
+ * The cover is the exploded stack on the left, bleeding past the trim, and the
+ * index set on the right against a hard seam. The three projects are a
+ * horizontal reel: the page scrolls sideways through them while the rest of the
+ * site scrolls down. On a phone the reel becomes a stack.
  */
 import Night from "../layouts/Night.astro";
-import Bloom from "../components/art/Bloom.astro";
 import ProjectPlate from "../components/art/ProjectPlate.astro";
 import PlateSlot from "../components/art/PlateSlot.astro";
+import PrintMarks from "../components/art/PrintMarks.astro";
 import { ART, ART_ALT } from "../lib/art";
 import { ownerName, projects } from "../lib/portfolio";
 ---
@@ -20,45 +20,49 @@ import { ownerName, projects } from "../lib/portfolio";
   metaDescription="Public repositories: realtime and web applications, and agentic workflow tooling."
   path="/work/"
 >
-  <section class="spread cover-page work-cover" aria-labelledby="work-title">
-    <div class="spread-art spread-art--bleed-right work-cover-art" data-in>
-      <PlateSlot src={ART.wordychain} alt={ART_ALT.wordychain}>
-        <ProjectPlate project={projects[0]} />
-      </PlateSlot>
-    </div>
-    <p class="vlabel vlabel--left">Work — 02 <i></i> Selected source</p>
-    <span class="folio folio--top" aria-hidden="true">02</span>
+  <section class="spread work-cover" aria-labelledby="work-title">
+    <PrintMarks chips={false} />
+    <div class="work-grid">
+      <figure class="work-art" data-in>
+        <PlateSlot src={ART.wordychain} alt={ART_ALT.wordychain}>
+          <ProjectPlate project={projects[0]} />
+        </PlateSlot>
+        <figcaption class="work-caption">
+          <span>Plate 01</span>
+          <span>WordyChain — five packages</span>
+        </figcaption>
+      </figure>
 
-    <div class="cover-aside" data-in data-delay="0.2">
-      <p class="cover-lede">
-        Realtime and web applications, and the tooling that keeps an agentic
-        workflow honest. Each plate diagrams what the source argues; every one
-        links the repository it describes.
-      </p>
-    </div>
+      <div class="work-copy">
+        <div class="work-kicker">
+          <p class="n-eyebrow"><i></i>02 — Work</p>
+          <p class="work-role">Public source · 2024—2026</p>
+        </div>
 
-    <div class="spread-body">
-      <div class="cover-meta" data-in>
-        <span>Three repositories</span>
-        <span aria-hidden="true">·</span>
-        <span>Public source</span>
-        <span aria-hidden="true">·</span>
-        <span>2024 — 2026</span>
+        <p class="work-lede" data-in>{projects[0].narrative}</p>
+
+        <h1 id="work-title" class="work-title">
+          <span class="n-line"><span data-line>Three</span></span>{" "}
+          <span class="n-line"><span data-line>repositories,</span></span>{" "}
+          <span class="n-line"><span data-line class="n-spot">open to read.</span></span>
+        </h1>
+
+        <div class="work-foot">
+          <a class="n-link" href="#reel">
+            Scroll the reel <span class="n-arrow" aria-hidden="true">↓</span>
+          </a>
+          <p class="work-note">Every plate links<br />the repository it describes</p>
+        </div>
       </div>
-      <h1 id="work-title" class="cover-title cover-title--wide">
-        <span class="n-line"><span data-line>Three</span></span>{" "}
-        <span class="n-line"><span data-line>repositories,</span></span>{" "}
-        <span class="n-line"><span data-line class="n-spot">open to read.</span></span>
-      </h1>
     </div>
 
-    <div class="spread-band spread-band--cobalt">
+    <div class="spread-band">
       <ul>
         {projects.map((project) => (
           <li><a href={`#${project.id}`}>{project.index} — {project.name}</a></li>
         ))}
       </ul>
-      <a href="#reel">Scroll the reel ↓</a>
+      <a href="#reel">The reel ↓</a>
     </div>
   </section>
 
@@ -66,7 +70,7 @@ import { ownerName, projects } from "../lib/portfolio";
     <div class="reel-sticky">
       <div class="reel-track" data-reel-track>
         {projects.map((project) => (
-          <article class="reel-item" id={project.id}>
+          <article class="reel-item" id={project.id} data-index={project.index}>
             <div class="reel-plate">
               <PlateSlot src={ART[project.id]} alt={ART_ALT[project.id] ?? `${project.name}: ${project.deck}`}>
                 <ProjectPlate project={project} />
@@ -89,91 +93,233 @@ import { ownerName, projects } from "../lib/portfolio";
     </div>
   </section>
 
-  <section class="spread spread--ink" aria-labelledby="work-close">
-    <Bloom variant="band" />
-    <div class="spread-body">
-      <p class="n-eyebrow" data-in><i></i>After the plates</p>
-      <h2 id="work-close" class="cover-title" data-in>
+  <section class="spread spread--ink work-close" aria-labelledby="work-close">
+    <div class="work-close-copy">
+      <p class="n-eyebrow" data-in><i></i>03 — Colophon</p>
+      <h2 id="work-close" class="work-close-title" data-in>
         The source<br />is <span class="n-spot">the argument.</span>
       </h2>
-      <p class="cover-lede" data-in style="max-width: 34ch">
-        Nothing here asks to be taken on trust. Each plate links the repository it
-        describes, and the repository is the part that can be read, run and checked.
-      </p>
-      <a class="n-link" data-in href="https://github.com/FlaBBB">
-        github.com/FlaBBB <span class="n-arrow" aria-hidden="true">↗</span>
-      </a>
+      <div class="work-close-foot">
+        <p class="cover-lede" data-in>
+          Nothing here asks to be taken on trust. Each plate links the repository it
+          describes, and the repository is the part that can be read, run and checked.
+        </p>
+        <a class="n-link" data-in href="https://github.com/FlaBBB">
+          github.com/FlaBBB <span class="n-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
     <span class="folio" aria-hidden="true">03</span>
   </section>
 </Night>
 
 <style>
-  .work-note {
-    position: absolute;
-    z-index: 4;
-    right: 6%;
-    top: 12%;
+  /* ---- cover ------------------------------------------------------------- */
+  .work-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    min-height: calc(100svh - var(--bar));
   }
 
-  .work-cover-art {
-    left: 38%;
-    right: 4%;
-    bottom: 12%;
-    top: 10%;
-  }
-
-  .work-cover-art .plate {
-    height: 100%;
-    width: 100%;
-    object-fit: contain;
-  }
-
-  .cover-aside {
-    position: absolute;
-    z-index: 3;
-    top: calc(var(--bar) + 2rem);
-    left: var(--pad);
-    width: min(28rem, 38vw);
-  }
-
-  /* The title is printed on a paper block laid over the plate. */
-  .work-cover .cover-title {
-    width: fit-content;
-    max-width: min(15ch, 64vw);
-    padding: 0.05em 0.22em 0.1em 0;
+  .work-art {
+    position: relative;
+    overflow: hidden;
+    border-right: 1px solid var(--ink);
     background: var(--paper);
   }
 
-  .folio--top {
-    top: calc(var(--bar) + 1rem);
-    bottom: auto;
-    right: -0.04em;
+  .work-art :global(.plate-slot) {
+    position: absolute;
+    inset: 0;
   }
 
-  .spread--ink .folio {
-    -webkit-text-stroke-color: rgba(243, 236, 222, 0.28);
+  .work-art :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 42% 50%;
+    mix-blend-mode: normal;
   }
 
-  @media (max-width: 900px) {
-    .cover-aside {
-      position: static;
-      width: auto;
-      margin-bottom: 1.2rem;
+  .work-caption {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    top: 0;
+    display: flex;
+    gap: 1rem;
+    padding: 0.55rem 0.8rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--ink);
+    border-right: 1px solid var(--ink);
+    font: 500 0.55rem/1.4 var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .work-caption span + span {
+    color: var(--cobalt);
+  }
+
+  .work-copy {
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--bar) + clamp(1.2rem, 2.6vh, 2rem)) var(--pad) clamp(5.4rem, 9vh, 7.2rem);
+  }
+
+  .work-kicker {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.4rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .work-kicker .n-eyebrow {
+    font-size: 0.58rem;
+  }
+
+  .work-role {
+    font: 500 0.56rem/1.5 var(--font-mono);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    text-align: right;
+  }
+
+  .work-lede {
+    max-width: 36ch;
+    margin-top: clamp(1.6rem, 4vh, 2.8rem);
+    font-size: clamp(0.95rem, 0.35vw + 0.88rem, 1.08rem);
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .work-title {
+    margin-top: auto;
+    padding-top: clamp(2rem, 5vh, 3.6rem);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.6rem, 5.8vw, 7rem);
+    line-height: 0.83;
+    letter-spacing: -0.055em;
+  }
+
+  .work-title .n-spot {
+    color: var(--cobalt);
+  }
+
+  .work-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-top: clamp(1.4rem, 3.6vh, 2.6rem);
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .work-note {
+    font: 500 0.56rem/1.5 var(--font-mono);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    text-align: right;
+  }
+
+  /* ---- colophon ---------------------------------------------------------- */
+  .work-close {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: calc(var(--bar) + 2rem) var(--pad) clamp(3rem, 7vh, 5rem);
+  }
+
+  .work-close-copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.2rem, 3vh, 2rem);
+  }
+
+  .work-close-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(3rem, 9vw, 9.4rem);
+    line-height: 0.82;
+    letter-spacing: -0.055em;
+    max-width: 15ch;
+  }
+
+  .work-close-title .n-spot {
+    color: var(--acid);
+  }
+
+  .work-close-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    max-width: 62rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .work-close .folio {
+    -webkit-text-stroke-color: rgba(245, 244, 239, 0.24);
+  }
+
+  .work-close .cover-lede {
+    color: var(--ink-soft);
+    max-width: 42ch;
+  }
+
+  .work-close .n-link {
+    flex: none;
+  }
+
+  @media (max-width: 980px) {
+    .work-grid {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .work-art {
+      min-height: 56svh;
+      order: -1;
+      border-right: 0;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .work-copy {
+      padding-bottom: 2.4rem;
+    }
+
+    .work-title {
+      margin-top: 2rem;
+      padding-top: 0;
+      font-size: clamp(2.6rem, 11vw, 4.4rem);
+    }
+
+    .work-foot {
+      flex-direction: column;
+      align-items: flex-start;
     }
 
     .work-note {
-    position: absolute;
-    z-index: 4;
-    right: 6%;
-    top: 12%;
-  }
+      text-align: left;
+    }
 
-  .work-cover-art {
-      left: 0;
-      right: 0;
-      top: 18%;
-      bottom: 12%;
+    .work-cover .spread-band {
+      position: static;
+    }
+
+    .work-close-foot {
+      flex-direction: column;
+      align-items: flex-start;
     }
   }
 </style>

@@ -10,36 +10,37 @@
  * Leave a slot `undefined` to keep the drawn placeholder.
  */
 export const ART: Record<string, string | undefined> = {
-  /** About cover, right half. Portrait 4:5, 1600 x 2000. */
-  aboutCover: "/art/generated/about-field.webp",
+  /** About cover, right half. Portrait, printed field. */
+  aboutCover: "/art/print/about-field.webp",
 
-  /** Work cover and reel, 01 WordyChain. Landscape 3:2, 1800 x 1200. */
-  wordychain: "/art/generated/work-a.webp",
+  /** The cover band. A wide crop of the same field. */
+  coverField: "/art/print/cover-field.webp",
 
-  /** Work reel, 02 JMC. Landscape 3:2, 1800 x 1200. */
-  jmc: "/art/generated/work-b.webp",
+  /** Writing cover. The printed pages. */
+  writingPlate: "/art/print/cover-field.webp",
 
-  /** Work reel, 03 harness-agentic-sdlc. Landscape 3:2, 1800 x 1200. */
-  harness: "/art/generated/work-c.webp",
+  /** Work cover and reel, 01 WordyChain. The exploded stack. */
+  wordychain: "/art/print/work-stack.webp",
+
+  /** Work reel, 02 JMC. The two vessels. */
+  jmc: "/art/print/work-jmc.webp",
+
+  /** Work reel, 03 harness-agentic-sdlc. The bead ring. */
+  harness: "/art/print/work-harness.webp",
 
   /** Challenges cover, full bleed. Landscape 16:9, 2400 x 1350. */
-  challengesCover: "/art/generated/challenges-field.webp",
+  challengesCover: undefined,
 
-  /** Decorative cut-outs, transparent or paper-backed, used with multiply. */
-  decorShards: "/art/generated/shape-shards.webp",
-  decorMandala: "/art/generated/shape-mandala.webp",
-  decorFlourish: "/art/generated/shape-flourish.webp",
-
-  /** A seamless paper/ink texture tile, 1024 x 1024. */
-  texturePaper: undefined,
 };
 
 
 /** Alt text for the generated slots; the drawn fallback carries its own. */
 export const ART_ALT: Record<string, string> = {
-  aboutCover: "A dense ornamental field of flat roses, palms and arches printed on cream paper.",
-  wordychain: "Five flat sheets of rose, gold, jade, wine and cobalt stacked like paper, one for each package.",
-  jmc: "Two flat vessels, one rose and one jade, joined by a single gold thread on cream paper.",
-  harness: "A ring of large rose, jade and gold beads joined by a line, one bead in deep wine.",
+  aboutCover: "A dense screen-printed field of fan palms and arches in electric cobalt, acid green and magenta, cut hard by the frame.",
+  coverField: "A wide band of fan palms printed in cobalt, acid and magenta, dense at the right and thinning to bare paper at the left.",
+  writingPlate: "A printed plate for the writeup.",
+  wordychain: "An exploded axonometric stack of paper plates in cobalt, acid and magenta, drawn in dense black engraving with callout lines.",
+  jmc: "Two engraved vessels, one cobalt and one acid green, joined by a single magenta thread on bone paper.",
+  harness: "A ring of eight engraved beads in cobalt, acid and magenta, one in black, joined by a single ink line and dashed guide circles.",
   challengesCover: "An ink star chart of eight clusters and twenty-two nodes on cream paper.",
 };

@@ -9,9 +9,7 @@
 import Night from "../layouts/Night.astro";
 import ChallengeMap from "../components/art/ChallengeMap.astro";
 import Glyph from "../components/art/Glyph.astro";
-import Marginalia from "../components/art/Marginalia.astro";
-import PlateSlot from "../components/art/PlateSlot.astro";
-import { ART, ART_ALT } from "../lib/art";
+import PrintMarks from "../components/art/PrintMarks.astro";
 import { ownerName } from "../lib/portfolio";
 
 const REPO = "https://github.com/FlaBBB/ctf-challenges";
@@ -112,36 +110,33 @@ const filters = [
   metaDescription="Twenty-two CTF challenges authored across eight events, with source, the shipped artifact, and a solver or written route."
   path="/challenges/"
 >
-  <section class="spread cover-page chal-cover" aria-labelledby="challenges-title">
-    <div class="spread-art challenge-cover-art" data-in>
-      <PlateSlot src={ART.challengesCover} alt={ART_ALT.challengesCover}>
-        <ChallengeMap labels={false} />
-      </PlateSlot>
+  <section class="spread chal-cover" aria-labelledby="challenges-title">
+    <div class="chal-map" data-in aria-hidden="true">
+      <ChallengeMap labels={false} cover />
     </div>
-    <p class="vlabel vlabel--left">Challenges — 03 <i></i> The set</p>
-    <span class="folio folio--top" aria-hidden="true">03</span>
-    <div class="chal-note"><Marginalia text="twenty-two nodes" arrow="down" /></div>
+    <PrintMarks chips={false} />
 
-    <div class="cover-aside" data-in data-delay="0.2">
-      <p class="cover-lede">
+    <div class="chal-panel" data-in>
+      <div class="chal-kicker">
+        <p class="n-eyebrow"><i></i>03 — Challenges</p>
+        <p class="chal-count">{counts.total} / {counts.events}</p>
+      </div>
+      <h1 id="challenges-title" class="chal-title">
+        <span class="n-line"><span data-line>Challenges</span></span>{" "}
+        <span class="n-line"><span data-line>that attack <span class="n-spot">the tool,</span></span></span>{" "}
+        <span class="n-line"><span data-line>not the data.</span></span>
+      </h1>
+      <p class="chal-lede">
         {counts.total} challenges across {counts.events} events. Every one ships its
         source, the artifact players received, and a solver or a written route — so
         the claim belongs to the repository, not to this page.
       </p>
-      <a class="n-link" href={REPO} style="margin-top: 1rem">
+      <a class="n-link" href={REPO}>
         Source on GitHub <span class="n-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
 
-    <div class="spread-body">
-      <h1 id="challenges-title" class="cover-title">
-        <span class="n-line"><span data-line>Challenges</span></span>{" "}
-        <span class="n-line"><span data-line>that attack <span class="n-spot">the tool,</span></span></span>
-        <span class="n-line"><span data-line>not the data.</span></span>
-      </h1>
-    </div>
-
-    <div class="spread-band spread-band--wine">
+    <div class="spread-band spread-band--cobalt">
       <ul>
         <li>{counts.total} authored</li>
         <li>{counts.events} events</li>
@@ -230,39 +225,90 @@ const filters = [
 </Night>
 
 <style>
-  .chal-note {
+  .chal-cover {
+    min-height: calc(100svh - var(--bar));
+  }
+
+  .chal-cover::before {
+    content: "";
     position: absolute;
-    z-index: 4;
-    left: 4%;
-    bottom: 11%;
+    z-index: 0;
+    top: -24%;
+    right: -12%;
+    width: 46vw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--acid);
   }
 
-  .challenge-cover-art {
+  .chal-map {
+    position: absolute;
     inset: 0;
+    z-index: 1;
+    opacity: 1;
+    mix-blend-mode: multiply;
   }
 
-  .challenge-cover-art .challenge-map {
+  .chal-map :global(.challenge-map) {
+    width: 100%;
     height: 100%;
   }
 
-
-
-  .cover-aside {
+  .chal-panel {
     position: absolute;
     z-index: 3;
-    top: calc(var(--bar) + 2rem);
     left: var(--pad);
-    width: min(26rem, 36vw);
+    bottom: 6.6rem;
+    width: min(44rem, 54vw);
+    padding: clamp(1.1rem, 2vw, 1.6rem);
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-left: 6px solid var(--cobalt);
   }
 
-  .folio--top {
-    top: calc(var(--bar) + 1rem);
-    bottom: auto;
-    right: -0.04em;
+  .chal-kicker {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--ink);
   }
 
-  .spread--ink .folio {
-    -webkit-text-stroke-color: rgba(243, 236, 222, 0.28);
+  .chal-count {
+    font: 500 0.56rem/1.4 var(--font-mono);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .chal-title {
+    margin-top: 0.9rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.4rem, 4.2vw, 5rem);
+    line-height: 0.84;
+    letter-spacing: -0.055em;
+  }
+
+  .chal-title .n-spot {
+    color: var(--cobalt);
+  }
+
+  .chal-lede {
+    max-width: 46ch;
+    margin-top: 0.9rem;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .chal-panel .n-link {
+    margin-top: 0.8rem;
+  }
+
+  .chal-cover .folio {
+    -webkit-text-stroke-color: color-mix(in srgb, var(--ink) 20%, transparent);
   }
 
   .sheet-head {
@@ -301,11 +347,42 @@ const filters = [
     width: 0.55rem;
   }
 
-  @media (max-width: 900px) {
-    .cover-aside {
+  @media (max-width: 980px) {
+    .chal-cover {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .chal-cover::before {
+      display: none;
+    }
+
+    .chal-map {
+      position: relative;
+      inset: auto;
+      height: 48svh;
+      min-height: 300px;
+      border-bottom: 1px solid var(--ink);
+      overflow: hidden;
+      mix-blend-mode: normal;
+    }
+
+    .chal-panel {
       position: static;
       width: auto;
-      margin-bottom: 1.2rem;
+      margin: 0;
+      padding: 1.3rem var(--pad) 2rem;
+      border: 0;
+      border-left: 0;
+    }
+
+    .chal-title {
+      font-size: clamp(2.4rem, 10.6vw, 3.8rem);
+    }
+
+    .chal-cover .spread-band {
+      position: static;
     }
 
     .sheet-head {

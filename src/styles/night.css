@@ -1,13 +1,15 @@
 /*
-  Atelier — the document world, printed.
+  Atelier — the printed poster.
 
-  The opening is the dark room where the mark is lit. These pages are the
-  monograph printed from it: warm paper, an editorial didone for the titles,
-  ink and three inks — wine, gold, jade — and plates painted softly enough to
-  sit on the page rather than shine over it.
+  One ink on bone paper, then three electric inks pulled out of register:
+  cobalt, acid and magenta. Every black edge is printed twice, cyan one way
+  and signal red the other, the way a two-colour press slips. Linework is
+  dense and drawn by hand; type is a tight grotesque set enormous and kept
+  on an exact grid. Nothing is soft: no gradient, no blur, no glow, no
+  shadow. Depth comes from overlap and from the number of lines.
 
-  The `n-` prefix is the shell's namespace; it is kept across the opening and
-  the pages so the two rooms share one vocabulary.
+  The `n-` prefix is the shell's namespace; it is kept across the pages so
+  the whole site shares one vocabulary.
 */
 
 /* --------------------------------------------------------------------------
@@ -15,26 +17,34 @@
    -------------------------------------------------------------------------- */
 
 :root {
-  --paper: #f3ecde;
-  --paper-2: #ebe1cf;
-  --paper-3: #e0d3bb;
-  --ink: #221b18;
-  --ink-soft: #4e443c;
-  --ink-faint: #87796a;
-  --rule: color-mix(in srgb, var(--ink) 18%, transparent);
-  --rule-soft: color-mix(in srgb, var(--ink) 9%, transparent);
-  --wine: #6d2a34;
-  --wine-deep: #511f27;
-  --rose: #c88f92;
-  --gold: #a87c45;
-  --gold-light: #c9a46a;
-  --jade: #3d5f55;
-  --sapphire: #2d3557;
+  --paper: #f5f4ef;
+  --paper-2: #eae8df;
+  --paper-3: #dcd9cf;
+  --ink: #131211;
+  --ink-soft: #45433d;
+  --ink-faint: #7f7b71;
+  --rule: color-mix(in srgb, var(--ink) 16%, transparent);
+  --rule-soft: color-mix(in srgb, var(--ink) 8%, transparent);
 
-  --font-serif: "Bodoni Moda", "Iowan Old Style", Georgia, serif;
-  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* the electric inks */
+  --cobalt: #1b3ee8;
+  --cobalt-deep: #0d1f8f;
+  --acid: #d9f542;
+  --acid-deep: #b6d321;
+  --magenta: #ef5ce0;
+  --signal: #d93a22;
+  --periwinkle: #bcbae8;
 
+  /* the old names, remapped so every page inherits the new press */
+  --wine: var(--cobalt);
+  --wine-deep: var(--cobalt-deep);
+  --rose: var(--magenta);
+  --gold: var(--signal);
+  --gold-light: #ef6a4f;
+  --jade: var(--cobalt-deep);
+  --sapphire: var(--cobalt);
+
+  --font-serif: var(--font-display);
   --night-ease: cubic-bezier(0.22, 0.72, 0.18, 1);
   --night-out: cubic-bezier(0.16, 1, 0.3, 1);
   --pad: clamp(1.1rem, 4vw, 5rem);
@@ -280,8 +290,21 @@
   border-top: 1px solid var(--rule);
 }
 
+.n-band--cobalt {
+  background: var(--cobalt);
+  color: var(--paper);
+  --ink: #f5f4ef;
+  --ink-soft: #dfe2ff;
+  --ink-faint: #b9c2ff;
+  --rule: rgba(245, 244, 239, 0.28);
+  --rule-soft: rgba(245, 244, 239, 0.14);
+  --wine: var(--acid);
+  --gold: var(--acid);
+  --signal: var(--magenta);
+}
+
 .n-band--ink {
-  background: #1d1714;
+  background: var(--ink);
   color: var(--paper);
   --ink: #f3ecde;
   --ink-soft: #c7beb0;
@@ -363,12 +386,11 @@
 }
 
 .n-display {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: clamp(3.2rem, 8.2vw, 8.6rem);
-  font-weight: 500;
-  line-height: 0.92;
-  letter-spacing: -0.025em;
-  font-optical-sizing: auto;
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
@@ -384,7 +406,6 @@
 }
 
 .n-spot {
-  font-style: italic;
   color: var(--wine);
 }
 
@@ -394,20 +415,20 @@
 }
 
 .n-h2 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: clamp(2.1rem, 4.4vw, 3.9rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
 .n-h3 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: clamp(1.3rem, 1.8vw, 1.7rem);
   font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 
 .n-lede {
@@ -1582,7 +1603,7 @@
 
 .n-footer {
   position: relative;
-  background: #1d1714;
+  background: var(--ink);
   color: var(--paper);
   border-top: 1px solid var(--rule);
   padding-block: clamp(2.4rem, 5vh, 3.6rem) 1.6rem;
@@ -1913,14 +1934,14 @@
 }
 
 .spread--ink {
-  background: #1d1714;
+  background: var(--ink);
   color: var(--paper);
   --ink: #f3ecde;
   --ink-soft: #c7beb0;
   --ink-faint: #93867a;
   --rule: rgba(243, 236, 222, 0.2);
-  --wine: #d9b478;
-  --gold: #d9b478;
+  --wine: var(--acid);
+  --gold: var(--acid);
 }
 
 .spread-art {
@@ -1961,14 +1982,13 @@
 .folio {
   position: absolute;
   z-index: 1;
-  right: -0.06em;
-  bottom: -0.12em;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
+  right: -0.05em;
+  bottom: -0.14em;
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: clamp(12rem, 30vw, 30rem);
   line-height: 0.7;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.08em;
   color: transparent;
   -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 26%, transparent);
   pointer-events: none;
@@ -2013,11 +2033,11 @@
 
 /* The cover title crossing the art. */
 .cover-title {
-  font-family: var(--font-serif);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: clamp(3rem, 8.6vw, 9.2rem);
-  line-height: 0.9;
-  letter-spacing: -0.03em;
+  line-height: 0.84;
+  letter-spacing: -0.05em;
   max-width: 13ch;
   text-wrap: balance;
 }
@@ -2055,7 +2075,7 @@
   justify-content: space-between;
   gap: 0.8rem 2rem;
   padding: 1.15rem var(--pad);
-  background: #1d1714;
+  background: var(--ink);
   color: var(--paper);
   font: 500 0.625rem/1.5 var(--font-mono);
   letter-spacing: 0.16em;
@@ -2063,16 +2083,16 @@
 }
 
 .spread-band--wine {
-  background: var(--wine-deep);
+  background: var(--cobalt);
 }
 
 .spread-band--cobalt {
-  background: #2d3557;
+  background: var(--cobalt);
 }
 
 .spread-band--gold {
-  background: var(--gold);
-  color: #1d1714;
+  background: var(--acid);
+  color: var(--ink);
 }
 
 .spread-band a {
@@ -2083,7 +2103,7 @@
 }
 
 .spread-band--gold a {
-  color: #1d1714;
+  color: var(--ink);
 }
 
 .spread-band ul {
@@ -2092,10 +2112,10 @@
   gap: 0.5rem 2rem;
 }
 
-/* A run of panels with staggered heights, each one a plate. */
+/* A run of panels, each one a printed specimen. */
 .panels {
   display: grid;
-  grid-template-columns: 0.9fr 1.15fr 0.95fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
   border-top: 1px solid var(--rule);
 }
@@ -2104,56 +2124,42 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: clamp(1.2rem, 2.4vw, 2.2rem);
+  gap: 1.2rem;
+  padding: clamp(1.4rem, 2.4vw, 2.2rem);
   border-right: 1px solid var(--rule);
-  min-height: 34rem;
+  min-height: clamp(24rem, 40vh, 32rem);
 }
 
 .panel:last-child {
   border-right: 0;
 }
 
-.panel:nth-child(2) {
-  padding-top: clamp(5rem, 12vh, 9rem);
-}
-
-.panel:nth-child(3) {
-  padding-top: clamp(2rem, 5vh, 4rem);
-}
-
 .panel-num {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(4rem, 8vw, 7.5rem);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(3.4rem, 6vw, 6rem);
   line-height: 0.8;
-  color: color-mix(in srgb, var(--ink) 16%, transparent);
-}
-
-.panel:nth-child(2) .panel-num {
-  color: color-mix(in srgb, var(--gold) 55%, transparent);
-}
-
-.panel:nth-child(3) .panel-num {
-  color: color-mix(in srgb, var(--wine) 40%, transparent);
+  letter-spacing: -0.06em;
+  color: color-mix(in srgb, var(--ink) 22%, transparent);
 }
 
 .panel-title {
   margin-top: auto;
-  font-family: var(--font-serif);
-  font-size: clamp(1.4rem, 2.1vw, 2rem);
-  font-weight: 500;
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 
 .panel-note {
   font-size: 0.9rem;
-  line-height: 1.65;
+  line-height: 1.6;
   color: var(--ink-soft);
 }
 
 .panel-mark {
-  color: var(--gold);
+  color: var(--wine);
 }
 
 /* A horizontal reel: the track is translated by the page scroll on wide
@@ -2198,38 +2204,71 @@
   background: var(--paper);
   color: var(--ink);
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1.12fr 0.88fr;
   align-items: center;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  padding: clamp(1.5rem, 4vh, 3rem) var(--pad);
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  padding: clamp(1.2rem, 3.4vh, 2.4rem) var(--pad);
   border-right: 1px solid var(--rule);
+  overflow: hidden;
+}
+
+/* The index is printed enormous and cropped by the panel, behind the copy. */
+.reel-item::after {
+  content: attr(data-index);
+  position: absolute;
+  z-index: 0;
+  right: 1vw;
+  bottom: -0.16em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(12rem, 26vw, 26rem);
+  line-height: 0.7;
+  letter-spacing: -0.08em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 30%, transparent);
+  pointer-events: none;
+  user-select: none;
 }
 
 .reel-plate {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-height: 72vh;
-  display: grid;
-  place-items: center;
-  padding: clamp(1.4rem, 3.4vw, 3rem);
-  background: var(--paper);
+  height: min(74vh, 660px);
+  display: block;
+  background: transparent;
+  border: 1px solid var(--ink);
+}
+
+.reel-plate :global(.plate-slot) {
+  width: 100%;
+  height: 100%;
+}
+
+.reel-plate :global(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
 }
 
 /* Each plate is printed on its own sheet, on its own colour field. */
 .reel-item:nth-child(1) {
-  background: #e3b7b4;
+  background: var(--acid);
 }
 
 .reel-item:nth-child(2) {
-  background: #2d3557;
-  --ink: #f3ecde;
-  --ink-soft: #d8cfc0;
-  --ink-faint: #b9afa0;
-  --rule: rgba(243, 236, 222, 0.35);
-  --wine: #e3b7b4;
+  background: var(--cobalt);
+  --ink: #f5f4ef;
+  --ink-soft: #dfe2ff;
+  --ink-faint: #b9c2ff;
+  --rule: rgba(245, 244, 239, 0.35);
+  --wine: var(--acid);
+  --gold: var(--magenta);
 }
 
 .reel-item:nth-child(3) {
-  background: #d9b478;
+  background: var(--magenta);
 }
 
 .reel-item:nth-child(2) .n-tag {
@@ -2242,16 +2281,17 @@
 }
 
 .reel-plate .plate {
-  max-height: 74vh;
-  width: auto;
-  max-width: 100%;
+  height: 100%;
+  width: 100%;
 }
 
 .reel-copy {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  max-width: 30rem;
+  max-width: 32rem;
 }
 
 .reel-index {
@@ -2261,11 +2301,11 @@
 }
 
 .reel-name {
-  font-family: var(--font-serif);
-  font-size: clamp(1.9rem, 3.1vw, 3rem);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4.2vw, 4.4rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
   overflow-wrap: anywhere;
   hyphens: auto;
 }

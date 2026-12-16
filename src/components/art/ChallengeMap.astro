@@ -6,15 +6,14 @@
  * that hosted them. On paper it reads as an old star chart: ink rules, gold and
  * jewel nodes, a wash behind each cluster. The list below is still the record.
  */
-import { FLAB_FILL_RULE, FLAB_PATH } from "../../lib/flabMark";
 
-const { labels = true } = Astro.props as { labels?: boolean };
+const { labels = true, cover = false } = Astro.props as { labels?: boolean; cover?: boolean };
 
 const CATEGORY_COLOUR: Record<string, string> = {
-  reverse: "#a87c45",
-  pwn: "#3d5f55",
-  web: "#2d3557",
-  blockchain: "#6d2a34",
+  reverse: "#d93a22",
+  pwn: "#1b3ee8",
+  web: "#ef5ce0",
+  blockchain: "#1b3ee8",
 };
 
 type EventGroup = {
@@ -120,19 +119,19 @@ const nodes = groups.flatMap((group, groupIndex) =>
       y: group.y + Math.sin(angle) * radius * 0.72,
       cx: group.x,
       cy: group.y,
-      colour: CATEGORY_COLOUR[challenge.family] ?? "#221b18",
+      colour: CATEGORY_COLOUR[challenge.family] ?? "#131211",
     };
   }),
 );
 
-const stars = Array.from({ length: 70 }, (_, index) => {
+const stars = Array.from({ length: 240 }, (_, index) => {
   const n = Math.sin(index * 127.1 + 311.7) * 43758.5453;
   const m = Math.sin(index * 269.5 + 183.3) * 28001.8384;
   return {
     x: Math.abs(n % 1) * 1600,
     y: Math.abs(m % 1) * 880,
     r: 0.6 + Math.abs(Math.sin(index)) * 1.1,
-    o: 0.12 + Math.abs(Math.cos(index * 1.7)) * 0.22,
+    o: 0.1 + Math.abs(Math.cos(index * 1.7)) * 0.3,
   };
 });
 
@@ -142,43 +141,19 @@ const constellation = groups.map((group) => `${group.x},${group.y}`).join(" ");
 <svg
   class="challenge-map"
   viewBox="0 0 1600 900"
+  preserveAspectRatio={cover ? "xMidYMid slice" : "xMidYMid meet"}
   role="img"
   aria-label="Twenty-two challenges gathered into eight events"
 >
 
   {stars.map((star) => (
-    <circle cx={star.x} cy={star.y} r={star.r} fill="#221b18" opacity={star.o} />
+    <circle cx={star.x} cy={star.y} r={star.r} fill="#131211" opacity={star.o} />
   ))}
-
-  <g
-    transform="translate(800 420) scale(1.65) translate(-201 -136)"
-    fill="#221b18"
-    fill-opacity="0.03"
-    stroke="#221b18"
-    stroke-opacity="0.055"
-    stroke-width="0.7"
-    aria-hidden="true"
-  >
-    <path d={FLAB_PATH} fill-rule={FLAB_FILL_RULE} />
-    <path d={FLAB_PATH} fill="none" fill-rule={FLAB_FILL_RULE} />
-  </g>
-
-  {labels && (
-    <text
-      x="800"
-      y="640"
-      text-anchor="middle"
-      fill="#87796a"
-      font-family="IBM Plex Mono, monospace"
-      font-size="12"
-      letter-spacing="5"
-    >TWENTY-TWO · EIGHT EVENTS</text>
-  )}
 
   <polyline
     points={constellation}
     fill="none"
-    stroke="#6d2a34"
+    stroke="#1b3ee8"
     stroke-width="1"
     stroke-dasharray="3 9"
     opacity="0.85"
@@ -186,15 +161,15 @@ const constellation = groups.map((group) => `${group.x},${group.y}`).join(" ");
 
   {groups.map((group) => (
     <g class="map-cluster">
-      <circle cx={group.x} cy={group.y} r="3" fill="#221b18" />
-      <circle cx={group.x} cy={group.y} r="42" fill="none" stroke="#a87c45" stroke-width="0.8" stroke-opacity="0.45" />
+      <circle cx={group.x} cy={group.y} r="3" fill="#131211" />
+      <circle cx={group.x} cy={group.y} r="54" fill="none" stroke="#d93a22" stroke-width="0.8" stroke-opacity="0.45" />
       {labels && (
         <g>
           <text
             x={group.x}
             y={group.labelY}
             text-anchor="middle"
-            fill="#4e443c"
+            fill="#45433d"
             font-family="IBM Plex Mono, monospace"
             font-size="15"
             letter-spacing="2.2"
@@ -205,7 +180,7 @@ const constellation = groups.map((group) => `${group.x},${group.y}`).join(" ");
             x={group.x}
             y={group.labelY + 20}
             text-anchor="middle"
-            fill="#87796a"
+            fill="#7f7b71"
             font-family="IBM Plex Mono, monospace"
             font-size="12"
             letter-spacing="1.6"
@@ -222,7 +197,7 @@ const constellation = groups.map((group) => `${group.x},${group.y}`).join(" ");
       <title>{node.name}</title>
       <line x1={node.cx} y1={node.cy} x2={node.x} y2={node.y} stroke={node.colour} stroke-opacity="0.3" stroke-width="0.8" />
       <circle class="map-halo" cx={node.x} cy={node.y} r="20" fill={node.colour} opacity="0" />
-      <circle cx={node.x} cy={node.y} r="8" fill="#f6efe3" stroke={node.colour} stroke-width="1.4" />
+      <circle cx={node.x} cy={node.y} r="10" fill="#f5f4ef" stroke={node.colour} stroke-width="1.6" />
       <circle cx={node.x} cy={node.y} r="2.8" fill={node.colour} />
     </g>
   ))}

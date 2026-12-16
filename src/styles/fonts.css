@@ -51,10 +51,25 @@
   src: url("/fonts/ibm-plex-mono-600.woff2") format("woff2");
 }
 
+/*
+  Inter Tight: the poster face. A neutral grotesque with tight sidebearings,
+  drawn to be set very large and tracked in; it is what the covers and the
+  section titles are printed in. The subset keeps the arrows (U+2190–2199)
+  the links close on, so no mark falls back to a system face.
+*/
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-tight-var.woff2") format("woff2");
+}
+
 :root {
   --font-sans:
-    "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+    "Inter Tight", "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
