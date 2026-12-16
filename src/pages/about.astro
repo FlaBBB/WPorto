@@ -167,8 +167,10 @@ const LINKS = [
 
   <section class="n-portal portal-scene" aria-labelledby="contact-title">
     <div class="door-panels" aria-hidden="true">
-      <div class="door-orbit" style={`background-image:url(${ART.doorMain})`}></div>
+      <div class="door-panel door-panel--left" style={`background-image:url(${ART.doorMain})`}></div>
+      <div class="door-panel door-panel--head" style={`background-image:url(${ART.doorMain})`}></div>
       <div class="door-panel door-panel--corner" style={`background-image:url(${ART.doorCorner})`}></div>
+      <div class="door-panel door-panel--band" style={`background-image:url(${ART.doorMain})`}></div>
     </div>
 
     <Scene
@@ -429,20 +431,6 @@ const LINKS = [
     background: transparent;
   }
 
-  .door-orbit {
-    position: absolute;
-    z-index: 0;
-    left: 34.72%;
-    top: 36.23%;
-    width: 111.1vw;
-    height: 111.1vw;
-    border-radius: 50%;
-    background-color: #17161a;
-    background-size: cover;
-    background-position: 0% 50%;
-    pointer-events: none;
-  }
-
   .door-panel {
     position: absolute;
     z-index: 0.2;
@@ -452,11 +440,31 @@ const LINKS = [
     pointer-events: none;
   }
 
+  .door-panel--left {
+    left: 32.2%;
+    top: 2%;
+    width: 17.3%;
+    height: 55%;
+    background-position: 0% 50%;
+  }
+
+  .door-panel--head {
+    left: 53.4%;
+    top: 0;
+    width: 22.6%;
+    height: 19%;
+    background-position: 30% 0%;
+  }
+
   .door-panel--corner {
     inset: 0 0 auto auto;
-    width: 16.6%;
-    height: 30%;
+    width: 23.6%;
+    height: 36.6%;
     background-position: 0% 50%;
+  }
+
+  .door-panel--band {
+    display: none;
   }
 
   .portal-scene :global(.pf-hero) {
@@ -571,16 +579,18 @@ const LINKS = [
   }
 
   @media (max-width: 980px) {
+    .door-panel--left,
+    .door-panel--head,
     .door-panel--corner {
       display: none;
     }
 
-    .door-orbit {
-      left: 0;
-      top: 0;
-      width: 100vw;
+    .door-panel--band {
+      display: block;
+      inset: 0 0 auto 0;
+      width: 100%;
       height: 48svh;
-      border-radius: 0;
+      background-position: 0% 50%;
     }
 
     .portal-scene :global(.pf-hero) {
