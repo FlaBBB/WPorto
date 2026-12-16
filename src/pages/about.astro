@@ -5,8 +5,9 @@
  * The cover is a two-field poster: the statement set enormous on bone paper,
  * the printed field bleeding off the right edge past a hard seam. The method
  * is then a cobalt sheet with three drawn specimens; the evidence is a ledger;
- * the door is a bone sheet: the cut portrait on the right, the type and the
- * three links in a column on the left.
+ * the door is a bone sheet with one printed plate sweeping in from the
+ * bottom right: the cut portrait stands over it, the type and the three links
+ * stay on paper at the left.
  */
 import Night from "../layouts/Night.astro";
 import Sigil from "../components/art/Sigil.astro";
@@ -165,6 +166,12 @@ const LINKS = [
   </section>
 
   <section class="n-portal portal-scene" aria-labelledby="contact-title">
+    <div class="door-panels" aria-hidden="true">
+      <div class="door-orbit" style={`background-image:url(${ART.doorMain})`}></div>
+      <div class="door-panel door-panel--corner" style={`background-image:url(${ART.doorCorner})`}></div>
+      <div class="door-panel door-panel--strip" style={`background-image:url(${ART.doorStrip})`}></div>
+    </div>
+
     <Scene
       layers={[
         { src: ART.figHero!, depth: 0.05, class: "pf-hero", fit: "contain" },
@@ -419,7 +426,44 @@ const LINKS = [
   }
 
   .portal-scene :global(.scene) {
-    background: var(--paper);
+    z-index: 1;
+    background: transparent;
+  }
+
+  .door-orbit {
+    position: absolute;
+    z-index: 0;
+    left: 34.72%;
+    top: 36.23%;
+    width: 111.1vw;
+    height: 111.1vw;
+    border-radius: 50%;
+    background-color: #17161a;
+    background-size: cover;
+    background-position: 0% 100%;
+    pointer-events: none;
+  }
+
+  .door-panel {
+    position: absolute;
+    z-index: 0.2;
+    background-color: #17161a;
+    background-size: cover;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  .door-panel--corner {
+    inset: 0 0 auto auto;
+    width: 16.6%;
+    height: 30%;
+    background-position: 0% 100%;
+  }
+
+  .door-panel--strip {
+    inset: 0 auto 0 0;
+    width: 3.05%;
+    background-position: 0% 100%;
   }
 
   .portal-scene :global(.pf-hero) {
@@ -534,15 +578,32 @@ const LINKS = [
   }
 
   @media (max-width: 980px) {
+    .door-panel--strip {
+      display: none;
+    }
+
+    .door-panel--strip,
+    .door-panel--corner {
+      display: none;
+    }
+
+    .door-orbit {
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 48svh;
+      border-radius: 0;
+    }
+
     .portal-scene :global(.pf-hero) {
-      inset: 0;
+      inset: 18px 0 auto 0;
       width: 100%;
-      height: 46svh;
+      height: 44svh;
     }
 
     .portal-scene :global(.pf-hero img) {
       object-fit: cover;
-      object-position: 50% 10%;
+      object-position: 50% 0%;
     }
 
     .about-grid {

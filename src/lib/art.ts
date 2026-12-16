@@ -19,9 +19,12 @@ export const ART: Record<string, string | undefined> = {
   /** Writing cover. The printed pages. */
   writingPlate: "/art/print/cover-field.webp",
 
-  /** The door scene: the night garden and its cut-out ornaments. */
+  /** The door scene: the cut portrait and its printed backdrops. */
   workField: "/art/scenes/work-field.webp",
   figHero: "/art/scenes/fig-hero-cut.webp",
+  doorMain: "/art/backdrops/backdrop-k.webp",
+  doorCorner: "/art/backdrops/backdrop-k.webp",
+  doorStrip: "/art/backdrops/backdrop-k.webp",
   chalField: "/art/scenes/chal-field.webp",
 
   /** Work cover and reel, 01 WordyChain. The exploded stack. */

@@ -67,25 +67,67 @@ ComfyUI). **The settings matter more than the prompt.**
   2× width, WebP q72–80.
 - Record the seed, size and prompt in the page's plate comment or the commit.
 
-## Upscaling a plate
+## Upscaling
 
-The plates are generated at 1400–1600 px, then upscaled ×2 with **Kandinsky
-ImageSR 2.0** (MIT, BF16 transformer + FLUX VAE) on Modal:
+Everything is generated at 1344–1920 px, then upscaled ×2 with **Kandinsky
+ImageSR 2.0** (MIT, BF16 transformer + FLUX VAE) on Modal. The upscale runs on
+the *generated plate*, never on the public file: `public/art/` holds downscales,
+and the figure is a cut of its plate.
 
 ```bash
 /home/FlaB/tmp/qwen-fusal-modal/.venv/bin/modal run scripts/upscale_kandinsky.py
-# one plate: --only work-jmc
+# one asset:      --only fig-hero-cut
+# the prints too: --set prints --force
 ```
 
+| Asset | Generated plate | Master |
+|---|---|---|
+| `scenes/fig-hero-cut` | `art-incoming/scenes/same-face-1.png` 1344×1792 | `upscaled/fig-hero-cut.png` 2688×3584 |
+| `scenes/work-field` | `art-incoming/scenes/work-1.png` 1920×1088 | `upscaled/work-field.png` 3840×2176 |
+| `scenes/chal-field` | `art-incoming/scenes/chal2-1.png` 1920×1088 | `upscaled/chal-field.png` 3840×2176 |
+| `print/about-field` | tall garden plate, 1100×1763 (plate not kept) | `upscaled/about-field.webp` 2200×3526 |
+| `print/cover-field` | wide band cropped off that plate | `upscaled/cover-field.webp` 3200×1126 |
+| `print/work-stack` | `jk/gen/stack-test1.png` 1920×1280, cropped | `upscaled/work-stack.webp` 2800×2422 |
+| `print/work-jmc` | `jk/gen/jmc-test1.png` 1600×1184 | `upscaled/work-jmc.webp` 2800×2054 |
+| `print/work-harness` | `jk/gen/harness-test1.png` 1600×1184 | `upscaled/work-harness.webp` 2800×2054 |
+
 - One L4, `creativity 4`, 25% tile overlap; the first run downloads 7.4 GB into
-  the `wporto-upscale-cache` volume.
-- The model keeps the hard edges and the hatching; at display size it removes a
-  little of the paper grain, which the site's `.n-grain` overlay puts back.
-- Downscale the ×2 result to the sizes in the table (1300–2000 px wide), map
-  near-white back to `#f5f4ef`, WebP q74–80. The five plates are 1.8 MB total.
+  the `wporto-upscale-cache` volume. Three scenes take ~3 min end to end.
+- Scenes are written lossless as PNG so a cut can be keyed at full resolution;
+  the print masters stay WebP q95. Each master has a JSON sidecar with its
+  source, model revision and size.
+- The plates were generated at 1536–1920 px, so their masters in the table came
+  from the first ×2 run. Re-running `--set prints` reads the public files, which
+  are downscales of those masters: it cannot add detail, only change it.
+- The model keeps the hard edges and the hatching, and tightens the hairlines at
+  the cost of some paper grain, which the site's `.n-grain` overlay puts back.
+- Downscale a master to the slot's ×2 width, map near-white back to `#f5f4ef`,
+  WebP q72–80. The five plates are 1.8 MB total.
 - Do not feed the images through a second generative pass; the model is a
   resampler, not a repainter. At `creativity` above 5 it starts smoothing the
   screen-print dots.
+
+## The door backdrop
+
+The reference is three printed regions behind the figure: a far-left strip, a
+lower-left block, and one huge plate whose left edge is a single circular arc.
+Only circles and rectangles are allowed; the arc is not a freehand cut. The
+build keeps that grammar:
+
+| Surface | Shape | Rule |
+|---|---|---|
+| `.door-orbit` | 111vw disc | a circle clipped by the section rectangle; its top-left arc is the one curve on the page |
+| `.door-panel--strip` | 3% × full height | rectangle at the page edge |
+| `.door-panel--corner` | 16.6% × 30% | rectangle behind the top of the hair |
+
+The plate is `backdrop-k.webp` (1536×1920): near-black with small torn newsprint
+fragments, cobalt and magenta slivers, a fine red grid and white scratches, so
+the visible bay reads as a dense printed wall at 1:1 rather than a zoomed crop.
+`doorMain`, `doorCorner` and `doorStrip` all point at it; `background-position:
+0% 100%` samples its dense bottom-left edge. Options kept in
+`art-incoming/backdrops/`: `b` (large newsprint/graffiti strokes, the coat's
+camouflage), `l` (dense blue/magenta newsprint), `h` (quiet dark grid), `j`
+(dense torn newsprint). No upscale: the plate is shown near 1:1.
 
 ## The three editions
 
