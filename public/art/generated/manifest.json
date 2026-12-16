@@ -1,0 +1,94 @@
+{
+  "model": "abenzerps/Qwen-Image-2.1-Uncensored-Quantized",
+  "note": "Generated on Modal, Qwen-Image-2.1 Q8_0 via ComfyUI. Prompts in art-incoming/prompts/.",
+  "assets": [
+    {
+      "file": "/art/generated/about-field.webp",
+      "source": "about-field-v1",
+      "width": 1024,
+      "height": 1280,
+      "seed": 1202,
+      "steps": 25,
+      "cfg": 1.0,
+      "prompt": "Flat two-ink screen-print editorial illustration on warm cream paper, tall portrait book-cover format. Large ornamental flat field: stylised rose mandalas, fan-shaped palm leaves, slender architectural arches, thin radiating hairlines and small gold florets, dense along the top and bottom edges and across the right two-thirds. The left third is almost completely empty warm cream paper, one wide clear column reserved for type. Limited flat inks only: muted dusty rose, pale antique gold, muted sage jade, deep oxblood wine, dark near-black ink linework. No vivid magenta, no hot pink, no bright teal, no orange, no neon. Hard-edged solid colour shapes, crisp printed edges, high contrast, matte uncoated paper, flat graphic design. No gradients, no soft shading, no 3D, no glow, no photograph, no watercolour, no text, no letters, no watermark.",
+      "negative_prompt": null
+    },
+    {
+      "file": "/art/generated/work-a.webp",
+      "source": "work-field-a-v1",
+      "width": 1280,
+      "height": 864,
+      "seed": 1203,
+      "steps": 25,
+      "cfg": 1.0,
+      "prompt": "Flat two-ink screen-print editorial illustration on warm cream paper, wide landscape 3:2, one of a matched set of three printed posters. Five large overlapping flat planes and folded ribbon-like sheets stacked like layered parcels, each plane one solid flat ink: muted dusty rose, pale antique gold, muted sage jade, deep oxblood wine and dark indigo cobalt. Thin dark ink rules, hairline registration marks and a few small solid gold dots where the planes overlap. Cropped hard by the canvas edges, generous quiet warm cream paper in the lower left. Limited flat inks, hard-edged solid colour fields, crisp printed edges, thin ink linework, high contrast, matte uncoated paper, flat graphic design. No gradients, no soft shading, no 3D, no glow, no photograph, no text, no letters, no watermark.",
+      "negative_prompt": null
+    },
+    {
+      "file": "/art/generated/work-b.webp",
+      "source": "work-field-b-v1",
+      "width": 1280,
+      "height": 864,
+      "seed": 1204,
+      "steps": 25,
+      "cfg": 1.0,
+      "prompt": "Flat two-ink screen-print editorial illustration on warm cream paper, wide landscape 3:2, one of a matched set of three printed posters. Two simple ceramic vessels side by side, resting on one thin dark ink line: the left vessel muted dusty rose, the right vessel muted sage jade, both flat solid silhouettes with delicate dark ink outlines and a few hairline contour marks. A single pale antique gold thread leaves the rim of the left vessel, arcs across the empty paper and coils once around the right vessel, ending in a small gold dot. Lots of empty warm cream paper around the vessels, delicate and quiet. Limited flat inks, hard-edged solid colour fields, crisp printed edges, high contrast, matte uncoated paper, flat graphic design. No gradients, no soft shading, no 3D, no glow, no photograph, no text, no letters, no watermark.",
+      "negative_prompt": null
+    },
+    {
+      "file": "/art/generated/work-c.webp",
+      "source": "work-field-c-v1",
+      "width": 1280,
+      "height": 864,
+      "seed": 1205,
+      "steps": 25,
+      "cfg": 1.0,
+      "prompt": "Flat two-ink screen-print editorial illustration on warm cream paper, wide landscape 3:2, one of a matched set of three printed posters. A large circular ring of eight flat round beads on a thin dark ink circle, like a lifecycle diagram: the beads alternate muted dusty rose, pale antique gold, muted sage jade and deep oxblood wine, with one single bead in solid deep oxblood wine slightly larger than the rest. Short hairline ticks radiate outward from the ring; small solid gold dots between the beads. Centred on the page with generous empty warm cream paper around it. Limited flat inks, hard-edged solid colour fields, crisp printed edges, thin ink linework, high contrast, matte uncoated paper, flat graphic design. No gradients, no soft shading, no 3D, no glow, no photograph, no text, no letters, no watermark.",
+      "negative_prompt": null
+    },
+    {
+      "file": "/art/generated/challenges-field.webp",
+      "source": "challenges-field-v2",
+      "width": 1248,
+      "height": 704,
+      "seed": 1207,
+      "steps": 25,
+      "cfg": 1.0,
+      "prompt": "Flat ink star chart on warm cream paper, wide landscape 16:9 book cover. Eight clearly separated clusters of small circular nodes, each cluster six to nine nodes joined by thin but confident near-black ink constellation lines, arranged as an irregular map across the right two-thirds of the page. Each cluster carries one bold flat accent shape \u2014 a solid dot, short bar or small diamond \u2014 in muted dusty rose, pale antique gold, muted sage jade, deep oxblood wine or dark indigo cobalt. Nodes have real ink weight and clear contrast; generous open paper between clusters. The left third is completely empty warm cream paper, reserved for the title. Flat printed marks, crisp edges, high contrast, matte uncoated paper, editorial print. No gradients, no soft shading, no 3D, no glow, no photograph, no text, no letters, no numbers, no watermark.",
+      "negative_prompt": null
+    },
+    {
+      "file": "/art/generated/shape-mandala.webp",
+      "source": "shape-mandala-v1",
+      "width": 1024,
+      "height": 1024,
+      "seed": 1209,
+      "steps": 25,
+      "cfg": 1.0,
+      "prompt": "Flat two-ink screen-print ornament on plain white paper. A single floral mandala with eightfold symmetry: layered dusty rose petals, a pale antique gold centre rosette, small muted sage jade leaves and thin near-black ink outlines, perfectly centred with generous even white margin on all sides. Nothing else on the page, no border, no frame, no shadow. Hard-edged solid colour shapes, crisp printed edges, high contrast, flat graphic design, screen-print registration. No gradients, no soft shading, no 3D, no glow, no photograph, no text, no letters, no watermark.",
+      "negative_prompt": null
+    },
+    {
+      "file": "/art/generated/shape-flourish.webp",
+      "source": "shape-flourish-v1",
+      "width": 1024,
+      "height": 1024,
+      "seed": 1208,
+      "steps": 25,
+      "cfg": 1.0,
+      "prompt": "Flat two-ink screen-print ornament on plain white paper. A single sweeping calligraphic flourish: one bold curved swash with a few small leaves, round dots and one fine hairline tail, centred on the page, drawn in dark near-black ink with one muted dusty rose accent and a single pale antique gold dot. Generous even white margin on all sides, nothing else on the page, no border, no frame, no shadow. Hard-edged solid shapes, crisp printed edges, high contrast, flat graphic design, screen-print registration. No gradients, no soft shading, no 3D, no glow, no photograph, no paper texture, no text, no letters, no watermark.",
+      "negative_prompt": null
+    },
+    {
+      "file": "/art/generated/shape-shards.webp",
+      "source": "shape-shards-v1",
+      "width": 1024,
+      "height": 1024,
+      "seed": 1211,
+      "steps": 25,
+      "cfg": 1.0,
+      "prompt": "Flat two-ink screen-print ornament on plain white paper. A compact cluster of overlapping geometric shards: sharp triangles, irregular quadrilaterals and thin slivers in solid near-black ink, deep oxblood wine, pale antique gold and muted sage jade, arranged like a broken starburst with hard edges and thin ink outlines. Centred with generous even white margin on all sides, nothing else on the page, no frame, no shadow. Crisp printed edges, high contrast, flat graphic design, screen-print registration. No gradients, no soft shading, no 3D, no glow, no photograph, no text, no letters, no watermark.",
+      "negative_prompt": null
+    }
+  ]
+}
