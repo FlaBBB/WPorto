@@ -260,5 +260,5 @@ test("answers unknown paths with the 404 page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Nothing here after hours",
   );
-  await expect(page.locator(".n-hero .n-link").first()).toBeVisible();
+  await expect(page.locator(".spread .n-link").first()).toBeVisible();
 });

@@ -1,37 +1,61 @@
 ---
 /**
- * 404: the same night, with nothing in it.
+ * 404: the same book, a page that was never printed.
  *
- * It keeps the shell — the bar, the ground, the footer — so a wrong turn still
- * belongs to the site, and offers the one door back.
+ * A clean paper spread, the shard mark at the right edge, and the two ways
+ * back. No background scene: the page is the ground.
  */
 import Night from "../layouts/Night.astro";
-import Bloom from "../components/art/Bloom.astro";
+import Decoration from "../components/art/Decoration.astro";
+import Shards from "../components/art/Shards.astro";
+import { ART } from "../lib/art";
 
 const title = "Page not found — Fikri Muhammad Abdillah";
 ---
 
 <Night
   title={title}
-  metaDescription="This page doesn’t exist. Start from the opening."
+  metaDescription="This page doesn’t exist. Start from the cover."
   path="/404"
 >
-  <section class="n-hero" aria-labelledby="not-found-title">
-    <Bloom variant="hero" watermark />
-    <div class="n-wrap">
-      <p class="n-eyebrow"><i></i>404 — Off the map</p>
-      <h1 id="not-found-title" class="n-display" style="margin-top: clamp(1rem, 2.4vh, 1.6rem); max-width: 16ch">
+  <section class="spread" aria-labelledby="not-found-title">
+    <div class="nf-shards">
+      <Decoration src={ART.decorShards}>
+        <Shards />
+      </Decoration>
+    </div>
+    <p class="vlabel vlabel--left">404 — Off the map</p>
+    <span class="folio folio--top" aria-hidden="true">404</span>
+
+    <div class="spread-body">
+      <p class="n-eyebrow"><i></i>404</p>
+      <h1 id="not-found-title" class="cover-title">
         Nothing here <span class="n-spot">after hours.</span>
       </h1>
-      <p class="n-lede" style="margin-top: clamp(1.4rem, 3vh, 2rem)">
-        This page doesn’t exist. The work is still there — start from the opening.
+      <p class="cover-lede" style="max-width: 36ch">
+        This page doesn’t exist. The work is still there — start from the cover,
+        or go straight to the source.
       </p>
-      <div class="n-hero-foot" style="max-width: 44rem">
-        <a class="n-link" href="/">
-          Back to the opening <span class="n-arrow" aria-hidden="true">↗</span>
-        </a>
+      <div class="n-hero-foot" style="max-width: 40rem; border-top-color: var(--rule)">
+        <a class="n-link" href="/">Back to the cover <span class="n-arrow" aria-hidden="true">↗</span></a>
         <a class="n-link" href="/work/">See the work <span class="n-arrow" aria-hidden="true">↗</span></a>
       </div>
     </div>
   </section>
 </Night>
+
+<style>
+  .nf-shards {
+    position: absolute;
+    z-index: 1;
+    right: -6rem;
+    top: 9%;
+    width: clamp(18rem, 28vw, 28rem);
+  }
+
+  .spread { background: var(--paper); }
+
+  .cover-title {
+    max-width: 13ch;
+  }
+</style>

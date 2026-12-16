@@ -93,14 +93,15 @@ screen-print prompts, then cropped and converted to WebP. The chosen files:
 | `harness` | `public/art/generated/work-c.webp` | `work-field-c-v1` (cropped 4% right) |
 | `challengesCover` | `public/art/generated/challenges-field.webp` | `challenges-field-v2` |
 | `decorMandala` | `public/art/generated/shape-mandala.webp` | `shape-mandala-v1` (multiply) |
-| `decorFlourish` | `public/art/generated/shape-flourish.webp` | `shape-flourish-v1` (multiply) |
+| `decorFlourish` | `public/art/generated/shape-flourish.webp` | `shape-flourish-v1` (cut out) |
+| `decorShards` | `public/art/generated/shape-shards.webp` | `shape-shards-v1` (cut out, on the 404) |
 
 The prompts and per-image metadata live beside the raw renders in
 `art-incoming/` (git-ignored); the chosen files are the only ones committed.
-The decorative shapes are generated on white and blended with `multiply`, so
-the paper of their background disappears into the page. The remaining slots
-(`decorShards`, the paper texture, the icons) still use the drawn
-placeholders until the next batch.
+The decorative shapes are generated on white and cut out to alpha before they
+ship, so they sit on paper or wine without a box. The mandala opens the
+contact plate, the shards mark the 404, the flourish is wired for the next
+surface; the paper texture and the icons still use the drawn placeholders.
 
 ## What is already drawn
 

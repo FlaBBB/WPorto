@@ -26,7 +26,7 @@ export const ART: Record<string, string | undefined> = {
   challengesCover: "/art/generated/challenges-field.webp",
 
   /** Decorative cut-outs, transparent or paper-backed, used with multiply. */
-  decorShards: undefined,
+  decorShards: "/art/generated/shape-shards.webp",
   decorMandala: "/art/generated/shape-mandala.webp",
   decorFlourish: "/art/generated/shape-flourish.webp",
 

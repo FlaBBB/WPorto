@@ -21,10 +21,17 @@ const { src, class: className = "" } = Astro.props;
     user-select: none;
   }
 
+  .decoration--multiply > :global(img) {
+    mix-blend-mode: multiply;
+  }
+
   .decoration > :global(img) {
     display: block;
     width: 100%;
     height: auto;
-    mix-blend-mode: multiply;
+    /* The generated shapes are cut out, so they sit on any ground without a
+       white box. Kept as a rule so a paper-backed shape can opt into multiply
+       with the modifier below. */
+    mix-blend-mode: normal;
   }
 </style>
