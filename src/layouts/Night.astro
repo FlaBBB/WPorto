@@ -16,11 +16,13 @@ const {
   metaDescription = description,
   path,
   ogType = "website",
+  footer = true,
 } = Astro.props as {
   title: string;
   metaDescription?: string;
   path: string;
   ogType?: "website" | "article";
+  footer?: boolean;
 };
 
 const ROUTES = [
@@ -95,6 +97,7 @@ const year = new Date().getFullYear();
       <slot />
     </main>
 
+    {footer && (
     <footer class="n-footer">
       <div class="n-wrap">
         <div class="n-footer-top">
@@ -117,6 +120,7 @@ const year = new Date().getFullYear();
         </div>
       </div>
     </footer>
+    )}
 
     <script>
       import { initNightMotion } from "../lib/nightMotion";

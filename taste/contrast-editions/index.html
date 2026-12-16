@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrast editions — taste canvas</title>
+<!--
+  Taste canvas · three dark-room editions, measured from four John Kafka references.
+
+  Feels:  three ways to keep a dark page luminous without a grey — a warm
+          oxblood/olive room, a cold cobalt room, and a hot magenta room.
+
+  Rules:
+  1. A: ground #17100B; door #4B0B0D; display gold #D9A25F (6.9:1); body bone #F2E6D2 (12.6:1).
+  2. B: ground #121212; door cobalt #1B3EE8; display paper #F5F4EF (6.6:1); link acid #D9F542 (5.9:1).
+  3. C: ground #120A12; display magenta #FB18FB (6.2:1); body pale #F3D8F9 (14.9:1); acid only as a mark.
+  4. Body on dark ≥4.5:1, display ≥3:1; every secondary tone is tinted from the ground, never grey.
+  5. A dark section is a full room: ground, rules, links and folio change together; no light stripe.
+  6. Crimson #8E1A14 on ink is a field only (2.1:1); acid is never body text on oxblood.
+
+  Swaps: the references' faces are not used; Inter Tight carries all three.
+  Avoid: grey secondary text on colour, two fields in one room, a dark band that is only a stripe.
+
+  source-*.png are the references: not committed, remove them before sharing.
+-->
+<script src="canvas.js"></script>
+<style>
+  @font-face {
+    font-family: "Inter Tight";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../../public/fonts/inter-tight-var.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../../public/fonts/ibm-plex-mono-500.woff2") format("woff2");
+  }
+  :root {
+    --a-ground: #17100b;
+    --a-door: #4b0b0d;
+    --a-crimson: #8e1a14;
+    --a-gold: #d9a25f;
+    --a-bone: #f2e6d2;
+    --a-umber: #6e5235;
+    --b-paper: #e9e9f4;
+    --b-bone: #f5f4ef;
+    --b-ink: #121212;
+    --b-cobalt: #1b3ee8;
+    --b-red: #c04032;
+    --b-periwinkle: #a6b1dc;
+    --b-acid: #d9f542;
+    --c-magenta: #fb18fb;
+    --c-orchid: #e05bf8;
+    --c-violet: #a860ee;
+    --c-pale: #f3d8f9;
+    --c-ink: #120a12;
+    --c-acid: #d9f542;
+    --display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --canvas: #0d0d0d;
+    --canvas-ink: #8a8a8a;
+    --canvas-ink-strong: #ededed;
+    --canvas-panel: rgba(28, 28, 28, 0.92);
+    --canvas-line: rgba(255, 255, 255, 0.1);
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 · the four references, measured -->
+<template id="sources" data-name="Sources · four John Kafka references, measured" data-w="720" data-h="708">
+  <style>
+    :host { display: block; height: 100%; background: #0d0d0d; color: #ededed; font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 14px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr 1fr; gap: 10px; }
+    .head { grid-column: 1 / -1; display: flex; justify-content: space-between; font: 500 9px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #8a8a8a; }
+    figure { margin: 0; min-height: 0; display: flex; flex-direction: column; }
+    .img { flex: 1; min-height: 0; overflow: hidden; background: #000; }
+    img { width: 100%; height: 100%; object-fit: cover; display: block; object-position: 50% 30%; }
+    figcaption { padding-top: 6px; font: 500 8.5px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #8a8a8a; }
+    figcaption b { color: #ededed; font-weight: 500; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Sources · four plates</span><span>not committed</span></div>
+    <figure><div class="img"><img src="source-a.png" alt="Reference A: a dark olive/black portrait with gold light and a hot orange-red pattern."></div><figcaption><b>A · olive + gold</b> · dark warm ground</figcaption></figure>
+    <figure><div class="img"><img src="source-d.png" alt="Reference D: a crimson curtain portrait, near-black red ground, pale skin and gold rings."></div><figcaption><b>D · oxblood</b> · crimson as field</figcaption></figure>
+    <figure><div class="img"><img src="source-b.png" alt="Reference B: a pale periwinkle ground with electric red and blue, white pearls."></div><figcaption><b>B · cobalt + paper</b> · cold light ground</figcaption></figure>
+    <figure><div class="img"><img src="source-c.png" alt="Reference C: a hot magenta field with lavender hair and acid-green and white accents."></div><figcaption><b>C · magenta</b> · one hot field</figcaption></figure>
+  </div>
+</template>
+
+<!-- 2 · palette A -->
+<template id="palette-a" data-name="Palette A · Oxblood & Olive" data-w="720" data-h="248">
+  <style>
+    :host { display: block; height: 100%; background: var(--a-ground); color: var(--a-bone); font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 16px 18px 12px; display: flex; flex-direction: column; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--a-gold); }
+    .strip { display: flex; height: 84px; margin-top: 10px; }
+    .band { height: 100%; display: flex; align-items: flex-end; padding: 5px; box-sizing: border-box; }
+    .band span { font: 500 8px/1 var(--mono); letter-spacing: .08em; }
+    .keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(242,230,210,.25); }
+    .key b { display: block; font: 500 9.5px/1.2 var(--mono); color: var(--a-bone); }
+    .key i { display: block; margin-top: 3px; font: 500 8px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--a-gold); font-style: normal; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Palette A · Oxblood &amp; Olive</span><span>warm room</span></div>
+    <div class="strip">
+      <div class="band" style="width:38%;background:#17100b"><span style="color:#f2e6d2">GROUND 38</span></div>
+      <div class="band" style="width:20%;background:#4b0b0d"><span style="color:#f2e6d2">DOOR 20</span></div>
+      <div class="band" style="width:14%;background:#8e1a14"><span style="color:#f2e6d2">FIELD 14</span></div>
+      <div class="band" style="width:12%;background:#6e5235"><span style="color:#f2e6d2">UMBER 12</span></div>
+      <div class="band" style="width:10%;background:#d9a25f"><span style="color:#17100b">GOLD 10</span></div>
+      <div class="band" style="width:6%;background:#f2e6d2"><span style="color:#17100b">BONE 6</span></div>
+    </div>
+    <div class="keys">
+      <div class="key"><b>#17100b</b><i>ground</i></div>
+      <div class="key"><b>#4b0b0d</b><i>door · 12.6:1</i></div>
+      <div class="key"><b>#8e1a14</b><i>field only</i></div>
+      <div class="key"><b>#6e5235</b><i>rule</i></div>
+      <div class="key"><b>#d9a25f</b><i>display · 6.9:1</i></div>
+      <div class="key"><b>#f2e6d2</b><i>body · 12.6:1</i></div>
+    </div>
+  </div>
+</template>
+
+<!-- 3 · palette B -->
+<template id="palette-b" data-name="Palette B · Cobalt & Paper" data-w="720" data-h="248">
+  <style>
+    :host { display: block; height: 100%; background: var(--b-ink); color: var(--b-bone); font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 16px 18px 12px; display: flex; flex-direction: column; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--b-periwinkle); }
+    .strip { display: flex; height: 84px; margin-top: 10px; }
+    .band { height: 100%; display: flex; align-items: flex-end; padding: 5px; box-sizing: border-box; }
+    .band span { font: 500 8px/1 var(--mono); letter-spacing: .08em; }
+    .keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(245,244,239,.2); }
+    .key b { display: block; font: 500 9.5px/1.2 var(--mono); color: var(--b-bone); }
+    .key i { display: block; margin-top: 3px; font: 500 8px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--b-periwinkle); font-style: normal; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Palette B · Cobalt &amp; Paper</span><span>cold room</span></div>
+    <div class="strip">
+      <div class="band" style="width:30%;background:#121212"><span style="color:#f5f4ef">INK 30</span></div>
+      <div class="band" style="width:30%;background:#e9e9f4"><span style="color:#121212">PAPER 30</span></div>
+      <div class="band" style="width:16%;background:#1b3ee8"><span style="color:#f5f4ef">COBALT 16</span></div>
+      <div class="band" style="width:10%;background:#a6b1dc"><span style="color:#121212">PERI 10</span></div>
+      <div class="band" style="width:9%;background:#c04032"><span style="color:#f5f4ef">RED 9</span></div>
+      <div class="band" style="width:5%;background:#d9f542"><span style="color:#121212">ACID 5</span></div>
+    </div>
+    <div class="keys">
+      <div class="key"><b>#121212</b><i>ground</i></div>
+      <div class="key"><b>#e9e9f4</b><i>paper</i></div>
+      <div class="key"><b>#1b3ee8</b><i>door · 6.6:1</i></div>
+      <div class="key"><b>#a6b1dc</b><i>secondary</i></div>
+      <div class="key"><b>#c04032</b><i>mark</i></div>
+      <div class="key"><b>#d9f542</b><i>link · 5.9:1</i></div>
+    </div>
+  </div>
+</template>
+
+<!-- 4 · palette C -->
+<template id="palette-c" data-name="Palette C · Magenta & Ink" data-w="720" data-h="248">
+  <style>
+    :host { display: block; height: 100%; background: var(--c-ink); color: var(--c-pale); font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 16px 18px 12px; display: flex; flex-direction: column; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--c-magenta); }
+    .strip { display: flex; height: 84px; margin-top: 10px; }
+    .band { height: 100%; display: flex; align-items: flex-end; padding: 5px; box-sizing: border-box; }
+    .band span { font: 500 8px/1 var(--mono); letter-spacing: .08em; }
+    .keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(243,216,249,.22); }
+    .key b { display: block; font: 500 9.5px/1.2 var(--mono); color: var(--c-pale); }
+    .key i { display: block; margin-top: 3px; font: 500 8px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-orchid); font-style: normal; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Palette C · Magenta &amp; Ink</span><span>hot room</span></div>
+    <div class="strip">
+      <div class="band" style="width:26%;background:#120a12"><span style="color:#f3d8f9">INK 26</span></div>
+      <div class="band" style="width:34%;background:#fb18fb"><span style="color:#120a12">MAGENTA 34</span></div>
+      <div class="band" style="width:16%;background:#e05bf8"><span style="color:#120a12">ORCHID 16</span></div>
+      <div class="band" style="width:12%;background:#a860ee"><span style="color:#120a12">VIOLET 12</span></div>
+      <div class="band" style="width:8%;background:#f3d8f9"><span style="color:#120a12">PALE 8</span></div>
+      <div class="band" style="width:4%;background:#d9f542"><span style="color:#120a12">ACID 4</span></div>
+    </div>
+    <div class="keys">
+      <div class="key"><b>#120a12</b><i>ground</i></div>
+      <div class="key"><b>#fb18fb</b><i>field · 6.2:1</i></div>
+      <div class="key"><b>#e05bf8</b><i>secondary</i></div>
+      <div class="key"><b>#a860ee</b><i>rule</i></div>
+      <div class="key"><b>#f3d8f9</b><i>body · 14.9:1</i></div>
+      <div class="key"><b>#d9f542</b><i>mark</i></div>
+    </div>
+  </div>
+</template>
+
+<!-- 5 · measured contrast -->
+<template id="contrast" data-name="Contrast · measured pairs, all three rooms" data-w="720" data-h="330">
+  <style>
+    :host { display: block; height: 100%; background: #f5f4ef; color: #131211; font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 16px 18px; display: flex; flex-direction: column; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #7f7b71; }
+    .row { display: grid; grid-template-columns: 46px 1fr 1fr 1fr; gap: 8px; align-items: stretch; padding: 7px 0; border-bottom: 1px solid rgba(19,18,17,.14); }
+    .row:last-child { border-bottom: 0; }
+    .ed { font: 500 10px/1.3 var(--mono); letter-spacing: .12em; color: #45433d; align-self: center; }
+    .pair { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; }
+    .pair b { font-size: 17px; font-weight: 600; letter-spacing: -.03em; }
+    .pair i { font: 500 8.5px/1 var(--mono); font-style: normal; letter-spacing: .06em; }
+    .cap { margin-top: auto; padding-top: 8px; font: 500 8px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #7f7b71; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Contrast · measured, not guessed</span><span>WCAG 2.2</span></div>
+    <div class="row">
+      <div class="ed">A</div>
+      <div class="pair" style="background:#17100b;color:#f2e6d2"><b>Bone</b><i>12.6:1</i></div>
+      <div class="pair" style="background:#4b0b0d;color:#f2e6d2"><b>Bone</b><i>12.6:1</i></div>
+      <div class="pair" style="background:#4b0b0d;color:#d9a25f"><b>Gold</b><i>6.9:1</i></div>
+    </div>
+    <div class="row">
+      <div class="ed">B</div>
+      <div class="pair" style="background:#121212;color:#f5f4ef"><b>Paper</b><i>17.0:1</i></div>
+      <div class="pair" style="background:#1b3ee8;color:#f5f4ef"><b>Paper</b><i>6.6:1</i></div>
+      <div class="pair" style="background:#1b3ee8;color:#d9f542"><b>Acid</b><i>5.9:1</i></div>
+    </div>
+    <div class="row">
+      <div class="ed">C</div>
+      <div class="pair" style="background:#120a12;color:#f3d8f9"><b>Pale</b><i>14.9:1</i></div>
+      <div class="pair" style="background:#120a12;color:#fb18fb"><b>Magenta</b><i>6.2:1</i></div>
+      <div class="pair" style="background:#fb18fb;color:#120a12"><b>Ink</b><i>6.0:1</i></div>
+    </div>
+    <p class="cap">Every pair passes AA for body text; the display faces clear AAA.</p>
+  </div>
+</template>
+
+<!-- 6 · door A -->
+<template id="door-a" data-name="Signature A · the door, Oxblood & Olive" data-w="600" data-h="384">
+  <style>
+    :host { display: block; height: 100%; background: var(--a-door); color: var(--a-bone); font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 20px 22px; display: flex; flex-direction: column; }
+    .kicker { display: flex; justify-content: space-between; font: 500 8.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--a-gold); }
+    h1 { margin: 18px 0 0; font-size: 72px; font-weight: 600; line-height: .78; letter-spacing: -.065em; color: var(--a-gold); }
+    .links { margin-top: auto; border-top: 1px solid rgba(242,230,210,.28); }
+    .links a { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid rgba(242,230,210,.28); color: var(--a-bone); text-decoration: none; font-size: 18px; font-weight: 500; letter-spacing: -.03em; }
+    .links i { font: 500 8px/1 var(--mono); font-style: normal; letter-spacing: .1em; color: var(--a-gold); }
+    .links b { font-weight: 400; color: var(--a-gold); }
+  </style>
+  <div class="wrap">
+    <div class="kicker"><span>04 — Contact</span><span>A · oxblood</span></div>
+    <h1>Let’s<br>talk.</h1>
+    <div class="links">
+      <a href="#"><i>01</i><span>GitHub</span><b>↗</b></a>
+      <a href="#"><i>02</i><span>LinkedIn</span><b>↗</b></a>
+      <a href="#"><i>03</i><span>Email</span><b>↗</b></a>
+    </div>
+  </div>
+</template>
+
+<!-- 7 · door B -->
+<template id="door-b" data-name="Signature B · the door, Cobalt & Paper" data-w="600" data-h="384">
+  <style>
+    :host { display: block; height: 100%; background: var(--b-cobalt); color: var(--b-bone); font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 20px 22px; display: flex; flex-direction: column; }
+    .kicker { display: flex; justify-content: space-between; font: 500 8.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--b-bone); opacity: .75; }
+    h1 { margin: 18px 0 0; font-size: 72px; font-weight: 600; line-height: .78; letter-spacing: -.065em; color: var(--b-bone); }
+    .links { margin-top: auto; border-top: 1px solid rgba(245,244,239,.35); }
+    .links a { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid rgba(245,244,239,.35); color: var(--b-bone); text-decoration: none; font-size: 18px; font-weight: 500; letter-spacing: -.03em; }
+    .links i { font: 500 8px/1 var(--mono); font-style: normal; letter-spacing: .1em; color: var(--b-paper); opacity: .7; }
+    .links b { font-weight: 400; color: var(--b-acid, #d9f542); }
+  </style>
+  <div class="wrap">
+    <div class="kicker"><span>04 — Contact</span><span>B · cobalt</span></div>
+    <h1>Let’s<br>talk.</h1>
+    <div class="links">
+      <a href="#"><i>01</i><span>GitHub</span><b>↗</b></a>
+      <a href="#"><i>02</i><span>LinkedIn</span><b>↗</b></a>
+      <a href="#"><i>03</i><span>Email</span><b>↗</b></a>
+    </div>
+  </div>
+</template>
+
+<!-- 8 · door C -->
+<template id="door-c" data-name="Signature C · the door, Magenta & Ink" data-w="600" data-h="384">
+  <style>
+    :host { display: block; height: 100%; background: var(--c-ink); color: var(--c-pale); font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 20px 22px; display: flex; flex-direction: column; }
+    .kicker { display: flex; justify-content: space-between; font: 500 8.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--c-orchid); }
+    h1 { margin: 18px 0 0; font-size: 72px; font-weight: 600; line-height: .78; letter-spacing: -.065em; color: var(--c-magenta); }
+    .links { margin-top: auto; border-top: 1px solid rgba(243,216,249,.26); }
+    .links a { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid rgba(243,216,249,.26); color: var(--c-pale); text-decoration: none; font-size: 18px; font-weight: 500; letter-spacing: -.03em; }
+    .links i { font: 500 8px/1 var(--mono); font-style: normal; letter-spacing: .1em; color: var(--c-violet); }
+    .links b { font-weight: 400; color: var(--c-acid); }
+  </style>
+  <div class="wrap">
+    <div class="kicker"><span>04 — Contact</span><span>C · magenta</span></div>
+    <h1>Let’s<br>talk.</h1>
+    <div class="links">
+      <a href="#"><i>01</i><span>GitHub</span><b>↗</b></a>
+      <a href="#"><i>02</i><span>LinkedIn</span><b>↗</b></a>
+      <a href="#"><i>03</i><span>Email</span><b>↗</b></a>
+    </div>
+  </div>
+</template>
+
+<!-- 9 · the rhythm, three editions -->
+<template id="rhythm" data-name="Application · section rhythm, three editions" data-w="720" data-h="316">
+  <style>
+    :host { display: block; height: 100%; background: #f5f4ef; color: #131211; font-family: var(--display); }
+    .wrap { height: 100%; box-sizing: border-box; padding: 16px 18px; display: flex; flex-direction: column; gap: 9px; }
+    .head { display: flex; justify-content: space-between; font: 500 9px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #7f7b71; }
+    .row { display: grid; grid-template-columns: 54px repeat(6, 1fr); gap: 4px; align-items: stretch; }
+    .tag { font: 500 9px/1 var(--mono); letter-spacing: .1em; color: #45433d; align-self: center; }
+    .cell { height: 54px; padding: 6px; box-sizing: border-box; font: 500 7.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .cell b { display: block; font-family: var(--display); font-size: 11px; font-weight: 600; letter-spacing: -.02em; text-transform: none; }
+    .legend { margin-top: auto; font: 500 8px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #7f7b71; }
+  </style>
+  <div class="wrap">
+    <div class="head"><span>Application · the rhythm of six sections</span><span>ground changes only</span></div>
+    <div class="row">
+      <div class="tag">A</div>
+      <div class="cell" style="background:#f2e6d2;color:#17100b"><b>Cover</b>bone</div>
+      <div class="cell" style="background:#f2e6d2;color:#17100b"><b>About</b>bone</div>
+      <div class="cell" style="background:#4b0b0d;color:#f2e6d2"><b>Method</b>oxblood</div>
+      <div class="cell" style="background:#f2e6d2;color:#17100b"><b>Work</b>bone</div>
+      <div class="cell" style="background:#17100b;color:#f2e6d2"><b>Door</b>ground</div>
+      <div class="cell" style="background:#17100b;color:#d9a25f"><b>Close</b>gold</div>
+    </div>
+    <div class="row">
+      <div class="tag">B</div>
+      <div class="cell" style="background:#f5f4ef;color:#121212"><b>Cover</b>bone</div>
+      <div class="cell" style="background:#f5f4ef;color:#121212"><b>About</b>bone</div>
+      <div class="cell" style="background:#121212;color:#f5f4ef"><b>Method</b>ink</div>
+      <div class="cell" style="background:#f5f4ef;color:#121212"><b>Work</b>bone</div>
+      <div class="cell" style="background:#1b3ee8;color:#f5f4ef"><b>Door</b>cobalt</div>
+      <div class="cell" style="background:#121212;color:#d9f542"><b>Close</b>acid</div>
+    </div>
+    <div class="row">
+      <div class="tag">C</div>
+      <div class="cell" style="background:#f5f4ef;color:#121212"><b>Cover</b>bone</div>
+      <div class="cell" style="background:#f5f4ef;color:#121212"><b>About</b>bone</div>
+      <div class="cell" style="background:#fb18fb;color:#120a12"><b>Method</b>magenta</div>
+      <div class="cell" style="background:#f5f4ef;color:#121212"><b>Work</b>bone</div>
+      <div class="cell" style="background:#120a12;color:#fb18fb"><b>Door</b>ink</div>
+      <div class="cell" style="background:#1b3ee8;color:#f5f4ef"><b>Close</b>cobalt</div>
+    </div>
+    <p class="legend">Cover and About stay bone in all three; only the rooms change.</p>
+  </div>
+</template>
+
+</body>
+</html>

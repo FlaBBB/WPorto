@@ -21,6 +21,7 @@
   --paper-2: #eae8df;
   --paper-3: #dcd9cf;
   --ink: #131211;
+  --ink-deep: #100f0d;
   --ink-soft: #45433d;
   --ink-faint: #7f7b71;
   --rule: color-mix(in srgb, var(--ink) 16%, transparent);
@@ -304,13 +305,13 @@
 }
 
 .n-band--ink {
-  background: var(--ink);
+  background: var(--ink-deep);
   color: var(--paper);
-  --ink: #f3ecde;
-  --ink-soft: #c7beb0;
-  --ink-faint: #93867a;
-  --rule: rgba(243, 236, 222, 0.2);
-  --rule-soft: rgba(243, 236, 222, 0.1);
+  --ink: #f5f4ef;
+  --ink-soft: #d8d4c8;
+  --ink-faint: #a8a295;
+  --rule: rgba(245, 244, 239, 0.22);
+  --rule-soft: rgba(245, 244, 239, 0.1);
 }
 
 .n-hero {
@@ -1934,12 +1935,12 @@
 }
 
 .spread--ink {
-  background: var(--ink);
+  background: var(--ink-deep);
   color: var(--paper);
-  --ink: #f3ecde;
-  --ink-soft: #c7beb0;
-  --ink-faint: #93867a;
-  --rule: rgba(243, 236, 222, 0.2);
+  --ink: #f5f4ef;
+  --ink-soft: #d8d4c8;
+  --ink-faint: #a8a295;
+  --rule: rgba(245, 244, 239, 0.22);
   --wine: var(--acid);
   --gold: var(--acid);
 }
@@ -2075,7 +2076,7 @@
   justify-content: space-between;
   gap: 0.8rem 2rem;
   padding: 1.15rem var(--pad);
-  background: var(--ink);
+  background: var(--ink-deep);
   color: var(--paper);
   font: 500 0.625rem/1.5 var(--font-mono);
   letter-spacing: 0.16em;
