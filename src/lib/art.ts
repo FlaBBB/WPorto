@@ -23,7 +23,9 @@ export const ART: Record<string, string | undefined> = {
   workField: "/art/scenes/work-field.webp",
   figHero: "/art/scenes/fig-hero-cut.webp",
   doorMain: "/art/backdrops/backdrop-n.webp",
-  doorCorner: "/art/backdrops/backdrop-n.webp",
+  doorLeft: "/art/backdrops/backdrop-p.webp",
+  doorHead: "/art/backdrops/backdrop-n.webp",
+  doorCorner: "/art/backdrops/backdrop-m.webp",
   chalField: "/art/scenes/chal-field.webp",
 
   /** Work cover and reel, 01 WordyChain. The exploded stack. */

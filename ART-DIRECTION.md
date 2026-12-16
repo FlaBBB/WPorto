@@ -110,24 +110,26 @@ and the figure is a cut of its plate.
 ## The door backdrop
 
 The figure is framed by three printed boxes, all rectangles and all behind the
-portrait; the paper is the page. The positions are the client's drawn boxes:
+portrait; the paper is the page. The positions follow the client's sketch:
 
-| Surface | Box | Position |
-|---|---|---|
-| `.door-panel--left` | tall plate in the paper gap | left 32.2%, top 2%, 17.3% × 55% |
-| `.door-panel--head` | banner behind the top of the head | left 53.4%, top 0, 22.6% × 19% |
-| `.door-panel--corner` | block behind the right hair | top right, 23.6% × 36.6% |
+| Surface | Box | Position | Texture |
+|---|---|---|---|
+| `.door-panel--left` | tall plate in the paper gap | left 32.2%, top 2%, 17.3% × 55% | `backdrop-p` |
+| `.door-panel--head` | banner behind the top of the head | left 52%, top 0, 18% × 19% | `backdrop-n` |
+| `.door-panel--corner` | block behind the right hair | left 74%, top 0, 23.6% × 36.6% | `backdrop-m` |
 
-The texture is `backdrop-n.webp` (1536×1920), generated from the coat crop
-`art-incoming/ref/coat-design.png`, so the boxes carry the jacket's exact
-design: cobalt graffiti, magenta paint, signal-red grid, torn newsprint. It is
-shown at 1:1 with per-box `background-position` values, so the print stays
-small-scale and dense instead of a zoomed crop. The coat itself now sits on
-paper at full strength; the boxes repeat its material behind the head and in
-the gap, and the figure overlaps them. On mobile a single rectangle band
-(`.door-panel--band`, 48svh) takes their place. Options kept in
-`art-incoming/backdrops/`: `m` (darker coat print), `b` (large newsprint/graffiti
-strokes), `l` (dense blue), `h` (quiet grid), `j` (dense torn newsprint).
+Every box carries a different sheet, all generated from the coat patch
+`art-incoming/ref/coat-patch.png`: `p` is the full-bleed continuation at the
+patch's scale (dense blue tags, white newsprint, red grid), `n` is the denser
+blue/magenta wall, `m` the darker print. Shown with `background-size: cover`
+inside the boxes, the print stays small-scale; no box enlarges the graffiti.
+The coat itself sits on paper at full strength, so the figure reads against the
+boxes instead of camouflaging into them.
+
+The sketch's large bottom plate (a clipped circle behind the lower body) is the
+next step; it needs a sheet generated at the coat's skin scale, not the current
+zoomed-in walls. On mobile a single rectangle band (`--band`, 48svh) stands in
+for the three boxes.
 
 ## The three editions
 
