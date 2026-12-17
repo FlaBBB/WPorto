@@ -10,6 +10,7 @@
 import Night from "../../layouts/Night.astro";
 import Glyph from "../../components/art/Glyph.astro";
 import PrintMarks from "../../components/art/PrintMarks.astro";
+import { ART, ART_ALT } from "../../lib/art";
 import { WRITING, padIndex, writingProfile } from "../../lib/writing";
 
 export function getStaticPaths() {
@@ -63,15 +64,17 @@ const GLYPHS: Record<string, string> = {
         <figure class="article-cover-art" data-in>
           <div class="article-mount">
             <img
-              src={writeup.cover.src}
-              alt={writeup.cover.alt}
-              width="1324"
-              height="660"
+              src={ART.writingPlate}
+              alt={ART_ALT.writingPlate}
+              width="2000"
+              height="704"
               loading="eager"
               decoding="async"
             />
           </div>
-          <figcaption>{writeup.cover.caption}</figcaption>
+          <figcaption>
+            The cover field, kept for this writeup.
+          </figcaption>
         </figure>
       </div>
 
@@ -88,12 +91,10 @@ const GLYPHS: Record<string, string> = {
     <section class="n-band" aria-label="The article">
       <div class="n-wrap article-grid">
         <p class="article-intro" data-in>
-          TCP1P International 2024 ran for two days in October, and I played it with
-          team Serikat Newbie Indonesia. We finished 10th overall and 4th among
-          Indonesian teams; my part was five reverse-engineering challenges. They are
-          collected here in the order the writeup presents them — cheapest first —
-          because that order is also the story: each one asks for a different kind of
-          attention, and the last one asks for all of them at once.
+          These five are the reverse-engineering challenges I solved at TCP1P
+          International 2024. They’re in the order I solved them, cheapest first. The
+          original posts are in Indonesian, on Medium, with the screenshots and solver
+          listings.
         </p>
 
         <nav class="n-chapter-nav" aria-label="Chapters">
@@ -133,19 +134,16 @@ const GLYPHS: Record<string, string> = {
 
           <div class="n-article-close">
             <p class="n-eyebrow" data-in><i></i>Afterword</p>
-            <h2 class="pull-quote" data-in>
-              “Find the layer<br />the tool leaves out.”
-            </h2>
             <p data-in>
-              None of these are broken by a single trick. Each one is broken by noticing
-              that a tool is telling you a smaller story than the binary is: a decompiler
-              that stops at the first return, a virtual machine standing between you and
-              the code, an exception handler that only runs when the program is already
+              None of these is broken by a single trick. Each solve came down to
+              noticing that a tool was showing less than the program was doing: a
+              decompiler that stopped at the first return, a VM between me and the
+              code, an exception handler that only ran when the program was already
               failing.
             </p>
             <p data-in>
-              The full posts keep the screenshots and the solver listings, which is why
-              each challenge links out to Medium rather than being reproduced here.
+              The full posts keep the screenshots and the solver listings. Each chapter
+              links to its own post.
             </p>
           </div>
         </div>
@@ -153,7 +151,7 @@ const GLYPHS: Record<string, string> = {
     </section>
 
     <footer class="n-wrap n-article-footer">
-      <p class="n-mono">Originally published on Medium, {writeup.dateLabel}</p>
+      <p class="n-mono">Originally published on Medium, {writeup.dateLabel} · in Indonesian</p>
       <div class="n-article-footer-links">
         <a class="n-link" href={writeup.href}>
           Read the original post <span class="n-arrow" aria-hidden="true">↗</span>
@@ -179,13 +177,14 @@ const GLYPHS: Record<string, string> = {
   .article-copy {
     display: flex;
     flex-direction: column;
-    padding: calc(var(--bar) + clamp(1.2rem, 2.6vh, 2rem)) var(--pad) clamp(5rem, 9vh, 6.6rem);
+    padding: clamp(1.2rem, 2.6vh, 2rem) var(--pad) clamp(5rem, 9vh, 6.6rem);
   }
 
   .article-cover .cover-title {
     margin-top: auto;
     font-size: clamp(2.8rem, 4.8vw, 5.8rem);
     max-width: 12ch;
+    overflow-wrap: break-word;
   }
 
   .article-cover .cover-lede {
@@ -215,9 +214,11 @@ const GLYPHS: Record<string, string> = {
   }
 
   .article-facts dd {
+    min-width: 0;
     font: 500 0.72rem/1.5 var(--font-mono);
     letter-spacing: 0.04em;
     color: var(--ink);
+    overflow-wrap: break-word;
   }
 
   .article-cover-art {
@@ -246,8 +247,8 @@ const GLYPHS: Record<string, string> = {
 
   .article-cover-art figcaption {
     max-width: 48ch;
-    font: 500 0.58rem/1.55 var(--font-mono);
-    letter-spacing: 0.06em;
+    font: 500 0.6875rem/1.55 var(--font-mono);
+    letter-spacing: 0.03em;
     color: #dfe2ff;
   }
 
@@ -311,6 +312,33 @@ const GLYPHS: Record<string, string> = {
   }
 
   @media (max-width: 1000px) {
+    .article-cover-grid {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .article-cover-art {
+      order: -1;
+      border-left: 0;
+      border-bottom: 1px solid var(--ink);
+      padding: clamp(1.2rem, 4vw, 2rem);
+    }
+
+    .article-copy {
+      padding: clamp(1.4rem, 4vh, 2.2rem) var(--pad) 2.2rem;
+    }
+
+    .article-cover .cover-title {
+      margin-top: 1.4rem;
+      max-width: none;
+      font-size: min(clamp(2.1rem, 9.2vw, 3.6rem), 11.8vw);
+      overflow-wrap: anywhere;
+    }
+
+    .article-cover .spread-band {
+      position: static;
+    }
+
     .article-intro,
     .n-chapters {
       grid-column: 1 / -1;
@@ -323,6 +351,13 @@ const GLYPHS: Record<string, string> = {
     .cover-aside {
       position: static;
       margin-bottom: 1rem;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .article-facts div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
     }
   }
 </style>

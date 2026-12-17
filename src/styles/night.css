@@ -2350,9 +2350,16 @@
   scroll-snap-type: x mandatory;
 }
 
-/* The script upgrades it to a pinned horizontal scroll on a wide screen. */
+ /* The script upgrades it to a pinned horizontal scroll on a wide screen. */
 .reel--live {
   height: 320vh;
+}
+
+/* One slide per project, each one viewport wide. `max-content` lets Firefox and
+   WebKit resolve the track wider than the slides, which throws off the scroll
+   position the anchor and focus handlers calculate. */
+.reel--live .reel-track {
+  width: calc(var(--reel-count, 3) * 100vw);
 }
 
 .reel--live .reel-sticky {

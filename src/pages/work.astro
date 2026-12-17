@@ -18,7 +18,7 @@ import { ownerName, projects } from "../lib/portfolio";
 
 <Night
   title={`Work — ${ownerName}`}
-  metaDescription="Public repositories: realtime and web applications, and agentic workflow tooling."
+  metaDescription="Three repositories I’ve made public: a multiplayer word game, a code judge, and agent workflow tooling."
   path="/work/"
 >
   <section class="spread work-cover" aria-labelledby="work-title">
@@ -37,22 +37,26 @@ import { ownerName, projects } from "../lib/portfolio";
       <div class="work-copy">
         <div class="work-kicker">
           <p class="n-eyebrow"><i></i>02 — Work</p>
-          <p class="work-role">Public source · 2024—2026</p>
+          <p class="work-role">Three projects · public repositories</p>
         </div>
 
-        <p class="work-lede" data-in>{projects[0].narrative}</p>
+        <p class="work-lede" data-in>
+          Three public repositories: a multiplayer word game, a code judge, and a
+          workflow harness for agent-driven development. Each one is here because
+          of a decision I can point to.
+        </p>
 
         <h1 id="work-title" class="work-title">
           <span class="n-line"><span data-line>Three</span></span>{" "}
           <span class="n-line"><span data-line>repositories,</span></span>{" "}
-          <span class="n-line"><span data-line class="n-spot">open to read.</span></span>
+          <span class="n-line"><span data-line class="n-spot">you can read.</span></span>
         </h1>
 
         <div class="work-foot">
           <a class="n-link" href="#reel">
-            Scroll the reel <span class="n-arrow" aria-hidden="true">↓</span>
+            See the three projects <span class="n-arrow" aria-hidden="true">↓</span>
           </a>
-          <p class="work-note">Every plate links<br />the repository it describes</p>
+          <p class="work-note">WordyChain · JMC<br />harness-agentic-sdlc</p>
         </div>
       </div>
     </div>
@@ -63,11 +67,17 @@ import { ownerName, projects } from "../lib/portfolio";
           <li><a href={`#${project.id}`}>{project.index} — {project.name}</a></li>
         ))}
       </ul>
-      <a href="#reel">The reel ↓</a>
+      <a href="#reel">Projects ↓</a>
     </div>
   </section>
 
-  <section class="reel" id="reel" data-reel aria-label="The three repositories">
+  <section
+    class="reel"
+    id="reel"
+    data-reel
+    aria-label={`The ${projects.length} repositories`}
+    style={`--reel-count:${projects.length}`}
+  >
     <div class="reel-sticky">
       <div class="reel-track" data-reel-track>
         {projects.map((project) => (
@@ -85,7 +95,7 @@ import { ownerName, projects } from "../lib/portfolio";
                 {project.structure.map((item) => <li class="n-tag">{item}</li>)}
               </ul>
               <a class="n-link" href={project.href}>
-                Source: {project.name} <span class="n-arrow" aria-hidden="true">↗</span>
+                {project.name} on GitHub <span class="n-arrow" aria-hidden="true">↗</span>
               </a>
             </div>
           </article>
@@ -103,12 +113,12 @@ import { ownerName, projects } from "../lib/portfolio";
     <div class="work-close-copy">
       <p class="n-eyebrow" data-in><i></i>03 — Colophon</p>
       <h2 id="work-close" class="work-close-title" data-in>
-        The source<br />is <span class="n-spot">the argument.</span>
+        All three<br />are on <span class="n-spot">GitHub.</span>
       </h2>
       <div class="work-close-foot">
         <p class="cover-lede" data-in>
-          Nothing here asks to be taken on trust. Each plate links the repository it
-          describes, and the repository is the part that can be read, run and checked.
+          Each plate above links the repository it describes. If you want the full
+          list, it’s on my profile.
         </p>
         <a class="n-link" data-in href="https://github.com/FlaBBB">
           github.com/FlaBBB <span class="n-arrow" aria-hidden="true">↗</span>

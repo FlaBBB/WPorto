@@ -77,7 +77,7 @@ export const TCP1P: WritingEntry = {
       "The event's scoreboard at the close, with the Reverse category open. Five of these challenges are the ones written up here.",
   },
   kind: "Reverse engineering",
-  deck: "Five reverse-engineering challenges from a two-day international CTF, in the order I solved them — including the one where the decompiler is the thing being attacked.",
+  deck: "Five reverse-engineering challenges from TCP1P International 2024, in the order I solved them. A licence check, a decompiler that stops early, two VMs, and an exception handler.",
   date: "2024-10-15",
   dateLabel: "Oct 15, 2024",
   event: "TCP1P International 2024",
@@ -90,9 +90,9 @@ export const TCP1P: WritingEntry = {
       name: "Rev / Serial",
       points: "100 pts",
       label: "Serial",
-      deck: "A .NET licence window that will not accept a serial you have not built yourself.",
+      deck: "A .NET licence window that only accepts a serial you build yourself.",
       approach:
-        "dnSpy plus a debugger break lands on the real entry point; the serial is reconstructed from the name hash the checker expects, and that serial is also the AES key that decrypts the flag.",
+        "dnSpy's debugger gets you to the real WinMain. The serial is rebuilt from the two hash outputs the checker compares, and its MD5 becomes the AES key that decrypts the flag.",
       href: `${MEDIUM}/rev-serial-43-100pts-b499ced121cf`,
     },
     {
@@ -100,9 +100,9 @@ export const TCP1P: WritingEntry = {
       name: "Rev / IDA Ghidra Me",
       points: "321 pts",
       label: "Chunks",
-      deck: "A binary whose functions return early, so both IDA and Ghidra show you a fraction of main.",
+      deck: "A binary whose functions return early, so IDA and Ghidra show you a fraction of main.",
       approach:
-        "The real control flow is split into chunks behind lea / push / retn separators; replacing them with NOPs restores the function, which then decompiles into an RC4-style keystream over a fixed ciphertext.",
+        "Main is split into chunks behind lea / push / retn separators. Replace those with NOPs and the function comes back; it's an RC4 check with the key and ciphertext sitting in main.",
       href: `${MEDIUM}/rev-ida-ghidra-me-8-321pts-e9bd952aec1e`,
     },
     {
@@ -110,19 +110,19 @@ export const TCP1P: WritingEntry = {
       name: "Rev / Nyann",
       points: "431 pts",
       label: "NekoVM",
-      deck: "A challenge that ships NekoVM bytecode instead of a native binary.",
+      deck: "A binary with a NekoVM bytecode module embedded in it.",
       approach:
-        "The .n file is bytecode for the neko virtual machine, so the work moves from disassembly to reading what the VM is asked to do with the flag.",
+        "The ELF carries a NEKO-tagged bytecode block. Extract it, dump it with nekoc, and the check turns out to be two substitution tables and a ciphertext of the same length.",
       href: `${MEDIUM}/rev-nyann-6-431pts-a0999364ace4`,
     },
     {
       slug: "average-flag-checker",
       name: "Rev / Average Flag Checker",
       points: "504 pts",
-      label: "Assembly",
-      deck: "A flag checker that resists the decompiler and gives up only when you read the assembly.",
+      label: "Bytecode VM",
+      deck: "A flag checker that hides its logic in a stack VM.",
       approach:
-        "When the pseudocode will not produce a main function, the solve is to stop asking for it: follow the assembly by hand until the comparison the checker makes is visible.",
+        "main builds a huge bytecode array that a small VM executes. Dump the bytecode after it is built, bypass the ptrace check, and the program turns out to be RC4 with a permuted output.",
       href: `${MEDIUM}/rev-average-flag-checker-5-504-4b489b58bbda`,
     },
     {
@@ -130,16 +130,29 @@ export const TCP1P: WritingEntry = {
       name: "Rev / WannaFlag",
       points: "593 pts",
       label: "SEH",
-      deck: "Two documented encryption layers, and a third one that only runs when the program crashes.",
+      deck: "Two encryption layers, and a third that only runs when the program crashes.",
       approach:
-        "The visible layers are padded AES-ECB and an XOR pass, but the real final layer lives in a Structured Exception Handler that mutates the buffer a byte at a time; reimplementing that handler as a decoder produces the flag.",
+        "The visible layers are padded AES-ECB and an XOR pass. The last one lives in a Structured Exception Handler that mutates the buffer one byte at a time; reimplementing the handler as a decoder finishes it.",
       href: `${MEDIUM}/rev-wannaflag-4-593pts-f925bfc32f72`,
     },
   ],
 };
 
-/** Every published writeup, newest first. */
+/** Every published writeup hosted on this site, newest first. */
 export const WRITING: WritingEntry[] = [TCP1P];
+
+/**
+ * The second published writeup, which stays on HackMD.
+ *
+ * It is not a local entry: the full post already exists, the site does not need
+ * to duplicate it, and the index only needs enough copy to give a reader a
+ * reason to open it.
+ */
+export const CYBER_JAWARA = {
+  event: "Cyber Jawara Internationals 2024",
+  note: "1st place with TCP1P × SNI × MAGER. Six solves, four First Bloods. The blockchain half is three reentrancy challenges, including one whose flag says the guard didn’t work. The writeup is in English.",
+  href: "https://hackmd.io/@FlaBBB/WU-CJ-International-24",
+};
 
 /** The author's profile, for the index and the article footer. */
 export const writingProfile = MEDIUM;

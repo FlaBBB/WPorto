@@ -12,11 +12,11 @@ Peer engineers and hiring engineers — the "Technical Collaborator" that `CONTE
 
 ## Product Purpose
 
-Give a technical reader enough traceable evidence to decide, on their own, that the work is worth contacting him about. Success is an inbound technical conversation, not a page view: the reader leaves with a verifiable impression of how he works and a reason to write.
+Give a technical reader a concrete sense of how Fikri works and a reason to start a conversation. Success is an inbound technical conversation, not a page view: the reader leaves knowing what he builds, how he approaches a problem, and where the public work lives.
 
 ## Positioning
 
-A citation layer rather than a claims page: every capability points to public source — a repository, a challenge's shipped files, a published writeup — and the page states what that source does not establish. A neighbouring portfolio can copy the layout; it cannot copy the public record the layout cites. The owner's own rule, confirmed 2026-12-16: if it cannot be pointed at publicly, it is not written as a claim.
+A small public record of real work: three repositories, 22 authored CTF challenges, and two published writeups. The site explains the products first, then the decisions behind them; links to source and full posts let a reader check the details. The writing does not spend its time defending its own credibility.
 
 ## Operating Context
 
@@ -37,12 +37,14 @@ A citation layer rather than a claims page: every capability points to public so
 ## Brand Commitments
 
 - The owner appears as "flab"; the filled `flab` glyph is the site's mark and the Opening's subject.
-- Voice is plain, technical, first person, and states limits before credentials: "I like systems that explain themselves." Existing copy is binding.
+- Voice is plain, technical, first person, and specific. It states limits where they belong and admits what is unfinished or abandoned. "I like systems that explain themselves" is the About page's starting point, grounded in logs, errors, and telemetry rather than presented as a philosophy.
+- Existing copy is a draft, not binding. The public record and the owner's interview set the facts.
 - No invented testimonials, employers, certifications, or awards.
 
 ## Evidence on Hand
 
 - `content-inventory.md` and `docs/content/proof-inventory.md`: row-by-row records of what the site may claim and what it may not, each traceable to a file or public repository.
+- `VOICE.md`: interview-derived editorial context. Confirmed facts, personal voice, engineering preferences, and material that is explicitly not for publication are kept separate.
 - Public repositories cited: WordyChain, JMC, harness-agentic-sdlc, ctf-challenges, Seleksi-Internal-LKS, Cybers_security.
 - Published writing: TCP1P International 2024 on Medium (10th overall, 4th Indonesian team) and Cyber Jawara Internationals 2024 on HackMD (team's 1st place, four First Bloods).
 - Artwork: `public/images/work/*.webp` are source-derived visuals, not product screenshots; they must not be presented as UI captures.
@@ -50,9 +52,9 @@ A citation layer rather than a claims page: every capability points to public so
 
 ## Product Principles
 
-1. A claim without a public source is not a claim.
-2. Show the mechanism — package boundaries, workflow steps, challenge design — instead of the adjective.
-3. Let the reader verify without trusting the page; every record names its own limit.
+1. Show the work first, then the mechanism. Introduce the product before its implementation and the problem before its solution.
+2. State a limit once, where it belongs. Do not turn every section into a disclaimer.
+3. Link the source and trust the reader to inspect it.
 4. The site is itself evidence of craft, but decoration never gates content.
 5. Keep the surface small: one Opening, four routes, one contact path.
 

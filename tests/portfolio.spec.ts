@@ -37,6 +37,16 @@ test.describe("Cover", () => {
     await expect(page).toHaveURL(/\/about\/$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { level: 1 })).toContainText("explain");
   });
+
+  test("keeps the description and role visible on a narrow cover", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.locator(".cover-role")).toBeVisible();
+    await expect(page.locator(".cover-lede")).toBeVisible();
+    await expect(page.locator(".cover-lede")).toContainText("TypeScript");
+  });
 });
 
 test.describe("Document shell", () => {
@@ -87,27 +97,38 @@ test.describe("Document shell", () => {
     );
     expect(overflow).toBeLessThanOrEqual(1);
   });
+
+  test("keeps every route inside the viewport on a narrow screen", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const route of ["/", ...DOC_ROUTES.map((entry) => entry.path), WRITEUP]) {
+      await page.goto(route);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, `horizontal overflow on ${route}`).toBeLessThanOrEqual(1);
+    }
+  });
 });
 
 test.describe("About", () => {
-  test("states the profile, its principles, and six evidence records", async ({
+  test("states the profile, its principles, and four places to look", async ({
     page,
   }) => {
     await page.goto("/about/");
     await expect(page.locator("h1")).toContainText("systems that explain themselves");
     await expect(page.locator(".panel")).toHaveCount(3);
-    await expect(page.locator(".n-record details")).toHaveCount(6);
-    await expect(page.locator(".n-ledger > .n-record")).toHaveCount(6);
+    await expect(page.locator(".n-ledger > .n-record")).toHaveCount(4);
+    await expect(page.locator(".n-record-links a")).toHaveCount(6);
+    await expect(page.getByRole("heading", { name: "Where to find my work." })).toBeVisible();
   });
 
-  test("opens one evidence record at a time", async ({ page }) => {
+  test("keeps every destination visible without a disclosure", async ({ page }) => {
     await page.goto("/about/");
-    const records = page.locator(".n-record details");
-    await expect(records.first()).toHaveAttribute("open", "");
-    await expect(records.nth(1)).not.toHaveAttribute("open", "");
-    await records.nth(1).locator("summary").click();
-    await expect(records.nth(1)).toHaveAttribute("open", "");
-    await expect(records.first()).not.toHaveAttribute("open", "");
+    await expect(page.locator(".n-record details")).toHaveCount(0);
+    await expect(page.locator(".n-record-links a").first()).toBeVisible();
+    await expect(
+      page.locator('.n-record-links a[href="https://github.com/FlaBBB"]'),
+    ).toHaveCount(1);
   });
 
   test("closes with the three text-first contact paths", async ({ page }) => {
@@ -154,6 +175,44 @@ test.describe("Work", () => {
     const after = await track.evaluate((el) => getComputedStyle(el).transform);
     expect(after).not.toBe(before);
   });
+
+  test("syncs reel anchors and keyboard focus without mutating sticky scrollLeft", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/work/");
+    await expect(page.locator(".reel")).toHaveClass(/reel--live/);
+    const sticky = page.locator(".reel-sticky");
+    const jmc = page.locator("#jmc");
+    const harness = page.locator("#harness");
+
+    await page.locator('.spread-band a[href="#jmc"]').click();
+    await expect
+      .poll(async () => {
+        const box = await jmc.boundingBox();
+        return box ? Math.abs(Math.round(box.x)) : 9999;
+      })
+      .toBeLessThanOrEqual(2);
+    expect(await sticky.evaluate((el) => el.scrollLeft)).toBe(0);
+
+    // Tabbing / focusing an offscreen reel slide must sync window scroll, not sticky.scrollLeft.
+    const harnessSource = harness.locator("a.n-link");
+    await harnessSource.focus();
+    await expect
+      .poll(async () => {
+        const box = await harness.boundingBox();
+        return box ? Math.abs(Math.round(box.x)) : 9999;
+      })
+      .toBeLessThanOrEqual(2);
+    expect(await sticky.evaluate((el) => el.scrollLeft)).toBe(0);
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect(page.locator(".reel")).not.toHaveClass(/reel--live/);
+    const mobileTransform = await page
+      .locator("[data-reel-track]")
+      .evaluate((el) => el.style.transform);
+    expect(mobileTransform).toBe("");
+  });
 });
 
 test.describe("Challenges", () => {
@@ -194,6 +253,12 @@ test.describe("Writing", () => {
     );
     expect(hrefs).toEqual(CHAPTERS.map((slug) => `${WRITEUP}#${slug}`));
     await expect(page.locator(".writing-art img")).toBeVisible();
+    await expect(
+      page.locator(
+        '.also a[href="https://hackmd.io/@FlaBBB/WU-CJ-International-24"]',
+      ),
+    ).toHaveCount(1);
+    await expect(page.locator(".also")).toContainText("Cyber Jawara Internationals 2024");
   });
 
   test("reads one writeup as one investigation with five chapters", async ({
@@ -247,11 +312,12 @@ test.describe("without JavaScript", () => {
     await expect(page.locator(".n-nav a")).toHaveCount(4);
   });
 
-  test("keeps the About evidence and contact paths", async ({ page }) => {
+  test("keeps the About destinations and contact paths", async ({ page }) => {
     await page.goto("/about/");
     await expect(page.locator(".panel")).toHaveCount(3);
     await expect(page.locator(".portal-links a")).toHaveCount(3);
-    await expect(page.locator(".n-record details")).toHaveCount(6);
+    await expect(page.locator(".n-ledger > .n-record")).toHaveCount(4);
+    await expect(page.locator(".n-record-links a").first()).toBeVisible();
   });
 });
 
@@ -259,7 +325,7 @@ test("answers unknown paths with the 404 page", async ({ page }) => {
   const response = await page.goto("/this-page-does-not-exist/");
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Nothing here after hours",
+    "Nothing on this plate",
   );
   await expect(page.locator(".spread .n-link").first()).toBeVisible();
 });

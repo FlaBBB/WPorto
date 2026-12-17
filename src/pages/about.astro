@@ -1,13 +1,13 @@
 ---
 /**
- * About: a cover, a specimen sheet, a ledger and a door.
+ * About: a cover, a specimen sheet, a public record and a door.
  *
  * The cover is a two-field poster: the statement set enormous on bone paper,
  * the printed field bleeding off the right edge past a hard seam. The method
- * is then a cobalt sheet with three drawn specimens; the evidence is a ledger;
- * the door is a bone sheet with one printed plate sweeping in from the
- * bottom right: the cut portrait stands over it, the type and the three links
- * stay on paper at the left.
+ * is then a cobalt sheet with three drawn specimens; the public record is a
+ * list of destinations; the door is a bone sheet with one printed plate
+ * sweeping in from the bottom right: the cut portrait stands over it, the type
+ * and the three links stay on paper at the left.
  */
 import Night from "../layouts/Night.astro";
 import Sigil from "../components/art/Sigil.astro";
@@ -17,13 +17,13 @@ import Specimen from "../components/art/Specimen.astro";
 import Scene from "../components/art/Scene.astro";
 import { ART, ART_ALT } from "../lib/art";
 import {
+  elsewhere,
   email,
   githubProfile,
   linkedInProfile,
   ownerName,
   profileIntro,
   profilePrinciples,
-  profileRecords,
   profileStatement,
 } from "../lib/portfolio";
 
@@ -36,15 +36,15 @@ const year = new Date().getFullYear();
 
 const principleMarks = ["boundaries", "workflow", "learning"] as const;
 const LINKS = [
-  { href: githubProfile, label: "GitHub", meta: "source" },
-  { href: linkedInProfile, label: "LinkedIn", meta: "work" },
-  { href: `mailto:${email}`, label: "Email", meta: "note" },
+  { href: githubProfile, label: "GitHub", meta: "repositories" },
+  { href: linkedInProfile, label: "LinkedIn", meta: "profile" },
+  { href: `mailto:${email}`, label: "Email", meta: "direct" },
 ];
 ---
 
 <Night
   title={`About — ${ownerName}`}
-  metaDescription={profileIntro}
+  metaDescription="I write TypeScript web apps, realtime systems, and agent tooling; I also write CTF challenges. This is how I work and where to find the rest."
   path="/about/"
   footer={false}
 >
@@ -68,7 +68,7 @@ const LINKS = [
 
         <div class="about-foot">
           <a class="n-link" href="#principles">
-            Three things I keep visible <span class="n-arrow" aria-hidden="true">↓</span>
+            Three things I keep coming back to <span class="n-arrow" aria-hidden="true">↓</span>
           </a>
           <p class="about-note">Bone paper, four inks,<br />pulled out of register</p>
         </div>
@@ -87,11 +87,11 @@ const LINKS = [
 
     <div class="spread-band">
       <ul>
-        <li>Practice — TypeScript, web and realtime</li>
-        <li>Tooling — request to deploy</li>
-        <li>Proof — repos, writeups, challenge source</li>
+        <li>Work — TypeScript, realtime, agent tooling</li>
+        <li>CTFs — reverse engineering, mostly</li>
+        <li>Elsewhere — GitHub, LinkedIn, CTFtime</li>
       </ul>
-      <a href="#principles">Read on ↓</a>
+      <a href="#principles">How I work ↓</a>
     </div>
   </section>
 
@@ -100,12 +100,12 @@ const LINKS = [
       <div class="principles-top">
         <p class="n-eyebrow" data-in><i></i>02 — How I work</p>
         <h2 id="principles-title" class="n-h2" data-in>
-          Three things<br />I keep visible.
+          Three things<br />I keep coming back to.
         </h2>
         <p class="n-prose" data-in>
-          The statement is the idea. These are the habits that make it checkable:
-          boundaries named where they can be read, a workflow whose approvals are
-          steps rather than assumptions, and learning kept in the open.
+          I started in a vocational high school, mostly following assignments. A
+          friend from my internship showed me Node.js and LeetCode, and I started
+          digging into things on my own. These are the habits I ended up with.
         </p>
       </div>
 
@@ -124,44 +124,31 @@ const LINKS = [
     </div>
   </section>
 
-  <section class="n-band" id="evidence" aria-labelledby="evidence-title">
+  <section class="n-band" id="where-to-look" aria-labelledby="where-title">
     <div class="n-wrap">
       <div class="evidence-head">
-        <p class="vlabel vlabel--left" style="position: static; writing-mode: vertical-rl">03 <i></i> Evidence</p>
-        <h2 id="evidence-title" class="n-h2" data-in>Six records, and what they do not prove.</h2>
+        <p class="vlabel vlabel--left" style="position: static; writing-mode: vertical-rl">03 <i></i> Elsewhere</p>
+        <h2 id="where-title" class="n-h2" data-in>Where to find my work.</h2>
         <p class="n-prose" data-in>
-          Each row is a capability, the public material behind it, and the limit of
-          that material. The sources stay outside the disclosure, so they are
-          reachable while the detail is closed.
+          The short version is here. The longer version is in these places.
         </p>
       </div>
 
-      <ol class="n-ledger">
-        {profileRecords.map((record, index) => (
+      <ol class="n-ledger n-ledger--plain">
+        {elsewhere.map((row, index) => (
           <li class="n-record" data-in>
-            <details name="evidence" open={index === 0}>
-              <summary>
-                <span class="n-record-num" aria-hidden="true">0{index + 1}</span>
-                <span class="n-record-name">{record.capability}</span>
-                <span class="n-record-toggle" aria-hidden="true"></span>
-              </summary>
-              <dl class="n-record-panel">
-                <div>
-                  <dt>Observed evidence</dt>
-                  <dd>{record.observedEvidence}</dd>
-                </div>
-                <div class="n-qualification">
-                  <dt>What it does not prove</dt>
-                  <dd>{record.qualification}</dd>
-                </div>
-              </dl>
-            </details>
-            <p class="n-record-sources">
-              <span>Source</span>
-              {record.sources.map((source) => (
-                <a href={source.href}>{source.name} ↗</a>
-              ))}
-            </p>
+            <div class="n-record-row">
+              <span class="n-record-num" aria-hidden="true">0{index + 1}</span>
+              <div class="n-record-body">
+                <h3 class="n-record-name">{row.label}</h3>
+                <p>{row.note}</p>
+              </div>
+              <p class="n-record-links">
+                {row.links.map((link) => (
+                  <a href={link.href}>{link.name} ↗</a>
+                ))}
+              </p>
+            </div>
           </li>
         ))}
       </ol>
@@ -191,8 +178,9 @@ const LINKS = [
             Let’s<br /><span class="n-spot">talk.</span>
           </h2>
           <p class="portal-note" data-reveal data-reveal-delay="0.11">
-            Explore the source, connect on LinkedIn, or send a note directly. Every
-            link goes to a public surface, and the inbox is a real one.
+            If something here caught your attention, I’d like to hear what you’re
+            working on. Email is the fastest way to reach me; GitHub and LinkedIn
+            work too.
           </p>
         </div>
 
@@ -406,7 +394,7 @@ const LINKS = [
     color: var(--ink-soft);
   }
 
-  /* ---- evidence ---------------------------------------------------------- */
+  /* ---- elsewhere --------------------------------------------------------- */
   .evidence-head {
     display: grid;
     grid-template-columns: 2.2rem minmax(0, 1fr) minmax(16rem, 26rem);
@@ -418,6 +406,44 @@ const LINKS = [
   .evidence-head .n-h2 {
     grid-column: 2;
     max-width: 18ch;
+  }
+
+  .n-ledger--plain .n-record-row {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr) minmax(10rem, 18rem);
+    gap: var(--gap);
+    align-items: start;
+    padding-block: 1.35rem;
+  }
+
+  .n-ledger--plain .n-record-name {
+    margin: 0;
+  }
+
+  .n-record-body p {
+    max-width: 58ch;
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+
+  .n-record-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    font: 500 0.6875rem/1.6 var(--font-mono);
+    color: var(--ink-faint);
+  }
+
+  .n-record-links a {
+    color: var(--ink);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.1rem;
+  }
+
+  .n-record-links a:hover {
+    color: var(--wine);
   }
 
   /* ---- door -------------------------------------------------------------- */
@@ -783,6 +809,14 @@ const LINKS = [
   }
 
   @media (max-width: 760px) {
+    .n-ledger--plain .n-record-row {
+      grid-template-columns: 2.2rem minmax(0, 1fr);
+    }
+
+    .n-record-links {
+      grid-column: 2;
+    }
+
     .principles .panels {
       grid-template-columns: minmax(0, 1fr);
     }

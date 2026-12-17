@@ -44,7 +44,7 @@ export const ART: Record<string, string | undefined> = {
 export const ART_ALT: Record<string, string> = {
   aboutCover: "A dense screen-printed field of fan palms and arches in electric cobalt, acid green and magenta, cut hard by the frame.",
   coverField: "A wide band of fan palms printed in cobalt, acid and magenta, dense at the right and thinning to bare paper at the left.",
-  writingPlate: "A printed plate for the writeup.",
+  writingPlate: "A wide band of fan palms printed in cobalt, acid and magenta, dense at the right and thinning to bare paper at the left.",
   wordychain: "An exploded axonometric stack of paper plates in cobalt, acid and magenta, drawn in dense black engraving with callout lines.",
   jmc: "Two engraved vessels, one cobalt and one acid green, joined by a single magenta thread on bone paper.",
   harness: "A ring of eight engraved beads in cobalt, acid and magenta, one in black, joined by a single ink line and dashed guide circles.",

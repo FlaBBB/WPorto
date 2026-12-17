@@ -2,11 +2,8 @@
  * The Portfolio Site's content.
  *
  * Everything a visitor reads, and every address they can follow, lives here so
- * the page composes markup instead of restating copy. The section list comes from
- * `sections`, because it is also the header navigation's data.
+ * the page composes markup instead of restating copy.
  */
-
-import { SECTIONS } from "./sections";
 
 export const ownerName = "Fikri Muhammad Abdillah";
 
@@ -15,82 +12,76 @@ export const linkedInProfile = "https://www.linkedin.com/in/fikri-flab/";
 export const email = "f12345ff67@gmail.com";
 
 export const description =
-  "Fikri Muhammad Abdillah’s Portfolio Site: explore TypeScript web and realtime projects, agentic SDLC tooling, and a security-learning archive through public source material.";
+  "I build TypeScript web and realtime applications, agentic development tooling, and CTF challenges. This is where I keep the public parts.";
 
-/** The page's sections, shared with the header's section links. */
-export const sections = SECTIONS;
+/**
+ * The Profile interlude's copy.
+ *
+ * It is the short human statement between the work and the writing: the
+ * statement itself, one paragraph of first-person context, and three habits
+ * drawn from the projects rather than a list of capabilities.
+ */
+export const profileStatement = "I like systems that explain themselves.";
 
-export const profileRecords = [
+export const profileIntro =
+  "I’m Fikri, also known as flab. I work in TypeScript: web apps, realtime rooms, and tooling for agent-driven development. I also write CTF challenges, mostly reverse engineering.";
+
+export const profilePrinciples = [
   {
-    capability: "TypeScript web applications",
-    observedEvidence:
-      "TypeScript web and realtime application structure is publicly visible across WordyChain, JMC, and the harness-agentic-sdlc workflow tooling.",
-    qualification:
-      "Public repositories establish hosted project material, not individual proficiency level, employment history, or sole authorship.",
-    sources: [
-      { name: "WordyChain", href: "https://github.com/FlaBBB/WordyChain" },
-      { name: "JMC", href: "https://github.com/FlaBBB/JMC" },
+    index: "01",
+    title: "Read the layer underneath",
+    note: "A decompiler gives you a clean story. It isn’t always the whole one. My reverse-engineering writeups are mostly about finding the layer the tool skipped.",
+  },
+  {
+    index: "02",
+    title: "Keep the boundaries visible",
+    note: "WordyChain keeps the rules, dictionary, and protocol in separate packages, and the server decides which moves count. In harness-agentic-sdlc, approvals are recorded steps rather than assumptions. Both are easier to check because the boundary is visible.",
+  },
+  {
+    index: "03",
+    title: "Leave a trail",
+    note: "I add logs, error context, and telemetry because I don’t want to guess why something failed. When I first tried Node.js, the logs told me almost nothing; I’ve been trying to write better ones since.",
+  },
+];
+
+/**
+ * The About page's four destinations.
+ *
+ * These replace the old evidence ledger: each row points at public material and
+ * says, in one sentence, what a reader will find there. Limitations live inside
+ * the relevant sentence instead of a separate disclaimer column.
+ */
+export const elsewhere = [
+  {
+    label: "GitHub",
+    note: "WordyChain, JMC, harness-agentic-sdlc, and the challenge repository.",
+    links: [{ name: "github.com/FlaBBB", href: githubProfile }],
+  },
+  {
+    label: "Challenges",
+    note: "22 challenges across 8 events, with source and the file players received.",
+    links: [
       {
-        name: "harness-agentic-sdlc",
-        href: "https://github.com/FlaBBB/harness-agentic-sdlc",
+        name: "ctf-challenges",
+        href: "https://github.com/FlaBBB/ctf-challenges",
       },
     ],
   },
   {
-    capability: "Modular application design with automated tests",
-    observedEvidence:
-      "WordyChain visibly separates realtime and web applications from shared, dictionary, and game-core packages, with unit-flow, end-to-end, and package-level tests; OOT-AI-Agent-Practice pairs a Java store with JUnit 5 tests and a business-rule verifier.",
-    qualification:
-      "Visible project structure and tests do not establish authorship of every component.",
-    sources: [
-      { name: "WordyChain", href: "https://github.com/FlaBBB/WordyChain" },
+    label: "Writing",
+    note: "TCP1P International 2024 on Medium, in Indonesian; Cyber Jawara Internationals 2024 on HackMD, in English.",
+    links: [
+      { name: "Medium", href: "https://medium.com/@f12345ff67" },
       {
-        name: "OOT-AI-Agent-Practice",
-        href: "https://github.com/FlaBBB/OOT-AI-Agent-Practice",
+        name: "HackMD",
+        href: "https://hackmd.io/@FlaBBB/WU-CJ-International-24",
       },
     ],
   },
   {
-    capability: "Project-specific web-stack exposure",
-    observedEvidence:
-      "JMC documents Next.js App Router, TypeScript, PostgreSQL/Prisma, NextAuth.js v5, Tailwind CSS v4, Bun, Docker, Piston-backed code execution, and multiple submission languages.",
-    qualification:
-      "This is JMC’s documented stack, not a personal proficiency claim; the README says the project was written by AI.",
-    sources: [{ name: "JMC", href: "https://github.com/FlaBBB/JMC" }],
-  },
-  {
-    capability: "Agentic SDLC workflow tooling",
-    observedEvidence:
-      "harness-agentic-sdlc publishes a TypeScript CLI and repository-local governance: a request-to-deploy lifecycle, structured YAML workflows, approval and CI evidence, a Mission Control projection, and machine-readable JSON output.",
-    qualification:
-      "This describes the project’s documented capabilities, not verified personal authorship, adoption, or production use.",
-    sources: [
-      {
-        name: "harness-agentic-sdlc",
-        href: "https://github.com/FlaBBB/harness-agentic-sdlc",
-      },
-    ],
-  },
-  {
-    capability: "Security-learning archive",
-    observedEvidence:
-      "A public cybersecurity archive spans cryptography, digital forensics, reverse engineering, binary exploitation, and smart-contract security, drawn from many CTF platforms and paired with supporting tools and cheatsheets.",
-    qualification:
-      "A learning archive, not professional security work, a certification, or production security responsibility.",
-    sources: [
-      {
-        name: "Cybers_security",
-        href: "https://github.com/FlaBBB/Cybers_security",
-      },
-    ],
-  },
-  {
-    capability: "Reconciled professional and competition profile",
-    observedEvidence:
-      "The LinkedIn Source Profile lists an engineering role at Six Zenith Digital, study at Politeknik Negeri Malang, and active Capture The Flag participation; the linked CTFtime profile records competition teams and published writeups since 2023.",
-    qualification:
-      "Profile-stated and self-reported; not independently verified, and not a claim of seniority, employment terms, or professional security responsibility.",
-    sources: [
+    label: "Profiles",
+    note: "LinkedIn for the timeline, CTFtime for the competitions. The first is self-reported; the second is the platform’s record.",
+    links: [
       { name: "LinkedIn", href: linkedInProfile },
       { name: "CTFtime", href: "https://ctftime.org/user/156246" },
     ],
@@ -98,71 +89,25 @@ export const profileRecords = [
 ];
 
 /**
- * The Profile interlude's copy.
- *
- * It is the short human statement between the work and the writing: the
- * statement itself, one paragraph of first-person context drawn from the
- * introduction, and three working principles. The evidence records below stay
- * the factual layer and are reached through their own disclosure.
- */
-export const profileStatement = "I like systems that explain themselves.";
-
-export const profileIntro =
-  "I work in TypeScript across web and realtime applications, and on the tooling that carries a change from request to deploy. The parts I care about are the ones a stranger can check: the boundary, the workflow, the note left behind.";
-
-export const profilePrinciples = [
-  {
-    index: "01",
-    title: "Make boundaries visible",
-    note: "Packages, protocols and responsibilities named where they can be read.",
-  },
-  {
-    index: "02",
-    title: "Show the workflow",
-    note: "The path from request to deploy, with its approvals kept as steps.",
-  },
-  {
-    index: "03",
-    title: "Keep learning in public",
-    note: "CTF notes and writeups in the open, as notes rather than credentials.",
-  },
-];
-
-/**
- * The Archive's five learning topics.
- *
- * These are the subjects the archive's own copy names, kept as plain labels:
- * no counts, achievements or links, because the archive states none. The Archive
- * constellation gathers a star over each of them.
- */
-export const archiveTopics = [
-  "Cryptography",
-  "Digital forensics",
-  "Reverse engineering",
-  "Binary exploitation",
-  "Smart-contract security",
-];
-
-/**
  * Project previews describe public source material, not invented product screens.
  * The source references and the evidence they describe stay together here.
  *
  * `kind` is the short label the Work index prints beside a project, and
- * `narrative` is the paragraph the selected project reveals: what the project is
- * and what its public structure argues, without claims the source cannot carry.
+ * `narrative` is the paragraph the reel reveals: what the project is, what is
+ * interesting about it, and what its public structure actually shows.
  */
 export const projects = [
   {
     id: "wordychain",
     index: "01",
     name: "WordyChain",
-    kind: "Realtime / TypeScript",
+    kind: "Multiplayer word game",
     narrative:
-      "Realtime, web, shared, dictionary and game-core are separate packages with their own tests. The split is the argument: each boundary names what it owns, so the protocol and the rules can be read without the rest of the application.",
-    deck: "Realtime and web boundaries, kept visible.",
-    structureLabel: "Visible WordyChain packages",
-    structure: ["web", "realtime", "shared", "dictionary", "game-core"],
-    copy: "Public project structure separates realtime, web, shared, dictionary, and game-core packages; unit-flow, end-to-end, and package-level test directories are visible.",
+      "WordyChain is a multiplayer Indonesian word-chain game for the desktop browser. A player answers with a word that ends in the suffix left by the previous word, and the server decides whether it counts. Rooms hold two to eight players; the last player with lives left wins. I built it in a couple of days so people without Roblox could play the game it’s based on. The rules, dictionary, and protocol are separate packages, which means I can test the rules without opening a socket. It’s playable, but the dictionary still needs filling and a few rule edge cases need work.",
+    deck: "A multiplayer Indonesian word-chain game, built for the desktop browser.",
+    structureLabel: "Packages in the repository",
+    structure: ["game-core", "dictionary", "shared", "web", "realtime"],
+    copy: "The repository separates gameplay state, dictionary loading, protocol schemas, the web client, and the realtime server; each package has tests.",
     href: "https://github.com/FlaBBB/WordyChain",
     image: "/images/work/wordychain.webp",
     preview: {
@@ -181,13 +126,13 @@ export const projects = [
     id: "jmc",
     index: "02",
     name: "JMC",
-    kind: "Web application",
+    kind: "Code judge",
     narrative:
-      "A judged code-execution platform: a Next.js application, PostgreSQL through Prisma, and a sandboxed runner for several submission languages. The Compose file is the shortest true description of its shape — an application container and a database, wired together locally.",
-    deck: "A documented web application stack.",
+      "JMC is a small code judge. You submit JavaScript, Python, PHP, C++, or C; Piston runs it in a sandbox; the app gives you a verdict. The README is upfront that the implementation was written by AI. What’s public is the shape: a Next.js app, PostgreSQL through Prisma, and a two-service Compose file.",
+    deck: "A code judge for five languages, with a sandboxed runner.",
     structureLabel: "Documented JMC stack",
-    structure: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Docker"],
-    copy: "JMC documents a Next.js and TypeScript application with PostgreSQL/Prisma, NextAuth.js, Tailwind CSS, Bun, Docker, and sandboxed multi-language code execution.",
+    structure: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Piston"],
+    copy: "The README documents Next.js, TypeScript, PostgreSQL/Prisma, NextAuth, Tailwind, Bun, Docker, and Piston-backed execution. It also says the implementation was written by AI.",
     href: "https://github.com/FlaBBB/JMC",
     image: "/images/work/jmc.webp",
     preview: {
@@ -204,13 +149,13 @@ export const projects = [
     id: "harness",
     index: "03",
     name: "harness-agentic-sdlc",
-    kind: "Workflow tooling",
+    kind: "Agent workflow tooling",
     narrative:
-      "A repository-local harness for agent-driven delivery. The workflow is the product: request, plan, approve, implement, validate, review, deploy, verify — each step visible, with its approvals recorded rather than assumed.",
-    deck: "Workflow governance for agent-driven delivery.",
-    structureLabel: "Documented harness-agentic-sdlc surface",
+      "harness-agentic-sdlc is a CLI that wraps a request-to-deploy lifecycle around agent work: task state, approvals, CI results, deployment records, and a JSON view of all of it. I built it during a weekly exercise at work, while I was directing agents instead of editing files. It didn’t fit my setup: coordinating many agents belonged in an agent development environment (ADE), not a single-agent CLI. The repository is still the clearest description of the workflow I was after.",
+    deck: "A lifecycle and approval layer for agent-driven work.",
+    structureLabel: "Documented harness surface",
     structure: ["TypeScript", "CLI", "YAML workflows", "Mission Control", "JSON output"],
-    copy: "A repository-local harness publishes a request-to-deploy lifecycle with structured workflows, approval and CI evidence, a Mission Control projection for multi-feature work, and machine-readable output.",
+    copy: "The README documents a request-to-deploy lifecycle, structured YAML workflows, approval and CI evidence, a Mission Control projection, and JSON output. It was built as an experiment, not a product.",
     href: "https://github.com/FlaBBB/harness-agentic-sdlc",
     image: "/images/work/harness.webp",
     preview: {

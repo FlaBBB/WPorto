@@ -109,7 +109,7 @@ const filters = [
 
 <Night
   title={`Challenges — ${ownerName}`}
-  metaDescription="Twenty-two CTF challenges authored across eight events, with source, the shipped artifact, and a solver or written route."
+  metaDescription="22 CTF challenges I wrote for 8 events, with source and the file players received."
   path="/challenges/"
 >
   <section class="spread chal-cover" aria-labelledby="challenges-title">
@@ -124,17 +124,18 @@ const filters = [
         <p class="chal-count">{counts.total} / {counts.events}</p>
       </div>
       <h1 id="challenges-title" class="chal-title">
-        <span class="n-line"><span data-line>Challenges</span></span>{" "}
-        <span class="n-line"><span data-line>that attack <span class="n-spot">the tool,</span></span></span>{" "}
-        <span class="n-line"><span data-line>not the data.</span></span>
+        <span class="n-line"><span data-line>Challenges I</span></span>{" "}
+        <span class="n-line"><span data-line>wrote for <span class="n-spot">other people</span></span></span>{" "}
+        <span class="n-line"><span data-line>to break.</span></span>
       </h1>
       <p class="chal-lede">
-        {counts.total} challenges across {counts.events} events. Every one ships its
-        source, the artifact players received, and a solver or a written route — so
-        the claim belongs to the repository, not to this page.
+        {counts.total} challenges across {counts.events} events, from a school
+        selection to public CTFs. Most are reverse engineering; the rest are binary
+        exploitation, web, and blockchain. Every one ships its source, the file
+        players received, and a solver or a written route.
       </p>
       <a class="n-link" href={REPO}>
-        Source on GitHub <span class="n-arrow" aria-hidden="true">↗</span>
+        ctf-challenges on GitHub <span class="n-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
 
@@ -145,7 +146,7 @@ const filters = [
         <li>{counts.reverse} reverse</li>
         <li>{counts.hard} rated hard</li>
       </ul>
-      <a href="#set">Read the sheet ↓</a>
+      <a href="#set">See all {counts.total} ↓</a>
     </div>
   </section>
 
@@ -155,8 +156,14 @@ const filters = [
         <div>
           <p class="n-eyebrow" data-in><i></i>The set, by event</p>
           <h2 id="matrix-title" class="n-h2" data-in style="margin-top: 1rem">
-            Twenty-two cells, eight nights.
+            All {counts.total}, grouped by event.
           </h2>
+          <p class="sheet-lede" data-in>
+            Some are small: <em>your-passcode-sir</em> is eighteen sequential
+            comparisons. Some are not: <em>SharpDF</em> encodes its cipher as a
+            338-node graph, and <em>Intorvert</em> has three anti-disassembly layers,
+            ptrace, and a timing guard.
+          </p>
         </div>
         <div class="sheet-tools" data-in>
           <div class="n-filters" role="group" aria-label="Filter challenges by category">
@@ -214,14 +221,13 @@ const filters = [
       ]}
     />
     <div class="chal-close-copy">
-      <p class="n-eyebrow" data-in><i></i>The citation</p>
+      <p class="n-eyebrow" data-in><i></i>The repository</p>
       <h2 id="challenges-close" class="chal-close-title" data-in>
-        The repository<br />carries <span class="n-spot">the claim.</span>
+        Every challenge<br />ships <span class="n-spot">its source.</span>
       </h2>
       <p class="cover-lede" data-in>
-        Source, the shipped artifact, and a solver or written route for every one of
-        the {counts.total}. This page names the work; the repository is where it can
-        be checked.
+        Each folder has the source, the file players received, and a solver or
+        writeup. The README lists the events.
       </p>
       <a class="n-link" data-in href={REPO}>
         github.com/FlaBBB/ctf-challenges <span class="n-arrow" aria-hidden="true">↗</span>
@@ -332,6 +338,14 @@ const filters = [
     flex-direction: column;
     align-items: flex-end;
     gap: 0.7rem;
+  }
+
+  .sheet-lede {
+    max-width: 58ch;
+    margin-top: 0.9rem;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
   }
 
   .sheet-group + .sheet-group {

@@ -66,8 +66,10 @@ secret:
 - **Debuggers** — Intorvert (ptrace + rdtsc), LCM (watchdog SIGKILL)
 - **Disassemblers** — OhNoo (rogue bytes), Denasm (WASM layer)
 
-That is the sentence worth putting on the site: *the challenges attack the
-assumption the tool makes, not the data it reads.*
+**Editorial note (2026-12-17).** The site no longer leads with that sentence.
+Only eight of the twenty-two fit it, so using it as a universal frame would
+overclaim. The Challenges page now states the volume and variety and uses three
+concrete examples from this table instead.
 
 ### Not counted
 
