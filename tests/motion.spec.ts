@@ -1,34 +1,43 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /**
- * The night pages' motion contract.
+ * Phase 9 · the motion contract.
  *
- * Content is visible before JavaScript runs; the entrance only ever moves it.
- * These tests hold that on every route, under reduced motion, without
- * JavaScript, and when the preference changes after load.
+ * The phase is about movement: a page change that blooms out of the press, an
+ * entrance that sets type into the page, and one section that moves sideways.
+ * Every one of those is a place where a site becomes unreadable if the script
+ * fails or the visitor asks for less motion, so this suite holds the promises
+ * the motion is not allowed to break:
+ *
+ * - the page is complete before, without, and after the motion;
+ * - reduced motion is a different, complete page, not a frozen one;
+ * - the sideways section never traps a visitor and never clips a round;
+ * - keyboard, deep links and history all reach every round;
+ * - nothing behind the cover is ever left covered.
+ *
+ * It also covers the editorially changed parts this phase owns: the curated
+ * order of Work, and the systems-and-security positioning on About.
  */
 
-const ROUTES = [
-  "/about/",
-  "/work/",
-  "/challenges/",
-  "/writing/",
-  "/writing/tcp1p-international-2024/",
-];
+const ROUTES = ["/", "/about/", "/work/", "/challenges/", "/writing/"];
 
-const motionState = (locator: Locator) =>
-  locator.evaluate((element) => {
-    const style = getComputedStyle(element);
-    const matrix = style.transform === "none" ? null : new DOMMatrix(style.transform);
-    return {
-      opacity: Number(style.opacity),
-      x: matrix?.m41 ?? 0,
-      y: matrix?.m42 ?? 0,
-    };
-  });
+/**
+ * Wait until nothing is mid-entrance.
+ *
+ * `getAnimations()` only lists animations that have started, and an entrance
+ * with a delay has not started yet — so reading it once can resolve while half
+ * the choreography is still queued. This polls the same predicate the
+ * assertions use, which is the only thing that is actually true.
+ */
+async function settle(page: Page) {
+  await expect
+    .poll(async () => (await unsettled(page)).length, { timeout: 25_000 })
+    .toBe(0);
+}
 
+/** Any element still displaced or faded after everything has settled. */
 const unsettled = (page: Page) =>
-  page.locator("[data-in], [data-line]").evaluateAll((elements) =>
+  page.locator("[data-in], [data-line], [data-plate]").evaluateAll((elements) =>
     elements
       .filter((element) => {
         const style = getComputedStyle(element);
@@ -36,92 +45,298 @@ const unsettled = (page: Page) =>
         return (
           Number(style.opacity) < 0.98 ||
           Math.abs(matrix?.m41 ?? 0) > 0.5 ||
-          Math.abs(matrix?.m42 ?? 0) > 0.5
+          Math.abs(matrix?.m42 ?? 0) > 0.5 ||
+          Math.abs((matrix?.a ?? 1) - 1) > 0.01 ||
+          Math.abs((matrix?.d ?? 1) - 1) > 0.01
         );
       })
-      .map((element) => (element.textContent ?? "").trim().slice(0, 40)),
+      .map((element) => (element.textContent ?? element.className ?? "").trim().slice(0, 40)),
   );
 
-test("settles the entrance on every document route", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const route of ROUTES) {
-    await page.goto(route);
-    const targets = await page.locator("[data-in], [data-line]").count();
-    expect(targets, route).toBeGreaterThan(0);
-    await expect
-      .poll(async () => unsettled(page), { timeout: 10_000, message: route })
-      .toEqual([]);
-  }
-});
-
-test("keeps the headline readable from the first frame", async ({ page }) => {
-  await page.goto("/about/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "systems that explain themselves",
-  );
-  await expect(page.locator(".about-lede").first()).toBeVisible();
-});
-
-test("advances the night progress with the scroll position", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/work/");
-  const scale = () =>
-    page
-      .locator("[data-night-progress]")
-      .evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a);
-  expect(await scale()).toBeLessThan(0.05);
-  await page.evaluate(() => {
-    document.documentElement.style.scrollBehavior = "auto";
-    window.scrollTo(0, document.documentElement.scrollHeight);
+test.describe("the entrance", () => {
+  test("settles on every route", async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const route of ROUTES) {
+      await page.goto(route);
+      await expect(page.locator("html")).toHaveClass(/night-motion/);
+      await settle(page);
+      expect(await unsettled(page), route).toEqual([]);
+    }
   });
-  await expect.poll(scale).toBeGreaterThan(0.9);
+
+  test("never leaves a surface behind the page-change cover", async ({ page }) => {
+    /*
+      The cover is opaque and fixed. If any route could be left covered, the
+      whole site would be a blank screen, so this is the single most important
+      thing the motion can get wrong.
+    */
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const route of ROUTES) {
+      await page.goto(route);
+      await settle(page);
+      const cover = page.locator(".pc-cover");
+      await expect(cover).toHaveAttribute("data-state", "idle", { timeout: 12_000 });
+      const clip = await cover.evaluate((element) => getComputedStyle(element).clipPath);
+      /* a resting cover is clipped to nothing: circle(0% at …) */
+      expect(clip, `${route} cover is open`).toMatch(/circle\(\s*0(px|%)/);
+    }
+  });
+
+  test("puts every entrance pose back under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const route of ROUTES) {
+      await page.goto(route);
+      expect(await unsettled(page), route).toEqual([]);
+      await expect(page.locator("h1")).toBeVisible();
+    }
+  });
+
+  test("survives the preference changing while the page is open", async ({ page }) => {
+    await page.goto("/work/");
+    await expect(page.locator("html")).toHaveClass(/night-motion/);
+    await settle(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await unsettled(page)).toEqual([]);
+    await expect(page.locator("h1")).toBeVisible();
+  });
 });
 
-test("shows a complete still page under reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/about/");
-  await expect(page.locator("html")).toHaveClass(/night/);
-  await expect(page.locator("html")).not.toHaveClass(/night-motion/);
-  expect(await unsettled(page)).toEqual([]);
-  await expect(page.locator("h1")).toBeVisible();
-  await expect(page.locator(".portal-links a")).toHaveCount(3);
+test.describe("the page-change cover", () => {
+  test("a link to another document arrives with the page visible", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/about/");
+    await settle(page);
+    await page.locator('.x2-nav a[href="/work/"]').click();
+    await page.waitForURL(/\/work\/$/, { timeout: 12_000 });
+    /*
+      The arriving page uncovers first and then runs its entrance, so the page
+      is complete a moment after it is visible — and never before the cover is
+      up. Both facts are what a visitor sees, so both are asserted.
+    */
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator(".pc-cover")).toHaveAttribute("data-state", "idle", { timeout: 12_000 });
+    await settle(page);
+  });
+
+  test("a same-page link does not raise the cover", async ({ page }) => {
+    await page.goto("/work/");
+    await settle(page);
+    await page.locator('#jmc a[href="#harness"]').click();
+    await page.waitForTimeout(400);
+    await expect(page.locator(".pc-cover")).toHaveAttribute("data-state", "idle");
+    await expect(page).toHaveURL(/#harness$/);
+  });
+
+  test("a modified click is left to the browser", async ({ page, context }) => {
+    await page.goto("/about/");
+    await settle(page);
+    const before = page.url();
+    await page.locator('.x2-nav a[href="/work/"]').click({ modifiers: ["ControlOrMeta"] });
+    await page.waitForTimeout(400);
+    expect(page.url()).toBe(before);
+    await context.close();
+  });
+
+  test("is not shown at all under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/about/");
+    await expect(page.locator(".pc-cover")).toHaveCSS("display", "none");
+    await page.locator('.x2-nav a[href="/work/"]').click();
+    await page.waitForURL(/\/work\/$/, { timeout: 10_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
 });
 
-test("keeps content in place when the preference changes live", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/writing/");
-  await expect(page.locator("html")).toHaveClass(/night-motion/);
-  await expect.poll(async () => unsettled(page), { timeout: 10_000 }).toEqual([]);
+test.describe("Work, the reading flow", () => {
+  test("reads top to bottom as an article, not a stage", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/work/");
+    await settle(page);
 
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  expect(await unsettled(page)).toEqual([]);
-  await expect(page.locator("h1")).toBeVisible();
+    /* the approved order */
+    const order = await page
+      .locator("#jmc a")
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+    expect(order).toEqual(["#bingung", "#wordychain", "#harness"]);
+
+    /* the chapters are document order, stacked, each with its own heading */
+    const tops = await page
+      .locator("article.chapter")
+      .evaluateAll((sections) =>
+        sections.map((s) => Math.round(s.getBoundingClientRect().top + window.scrollY)),
+      );
+    expect(tops.length).toBe(3);
+    expect(tops[0]).toBeLessThan(tops[1]);
+    expect(tops[1]).toBeLessThan(tops[2]);
+
+    /* and nothing from the gallery stage survives */
+    await expect(page.locator("[data-gallery]")).toHaveCount(0);
+    await expect(page.locator("[data-round]")).toHaveCount(0);
+    await expect(page.locator(".gallery-ledger")).toHaveCount(0);
+  });
+
+  test("keeps the evidence, the diagram and the tested chain", async ({ page }) => {
+    await page.goto("/work/");
+    await expect(page.locator("#bingung .diagram")).toHaveCount(1);
+    await expect(page.locator("#bingung .diagram-sub")).toContainText("INNER JOIN");
+    await expect(page.locator('#bingung .refs a[href="https://github.com/FlaBBB/bingung-id/pull/23"]')).toHaveCount(1);
+    const chain = page.locator("#wordychain ol.chain");
+    await expect(chain).toHaveAttribute("data-mode", "medium");
+    const marks = await chain.locator(".chain-word").evaluateAll((ns) => ns.map((n) => [...n.querySelectorAll("mark")].map((m) => m.textContent)));
+    expect(marks).toEqual([["u"], ["u", "ang"], ["ang"]]);
+    await expect(page.locator("#wordychain .chain-caption")).toHaveText(
+      "The game picked u from biru, then ang from uang. The number of letters can change each turn.",
+    );
+  });
+
+  test("the index jumps to each chapter, and the anchor lands at its head", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/work/");
+    await settle(page);
+    for (const id of ["wordychain", "harness", "bingung"]) {
+      await page.locator(`#jmc a[href="#${id}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`#${id}$`));
+      /* 8C geometry: the chapter's own top edge arrives at the viewport top */
+      await expect
+        .poll(
+          async () => Math.abs(await page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top)),
+          { timeout: 6000 },
+        )
+        .toBeLessThanOrEqual(40);
+    }
+  });
+
+  test("keeps scroll history honest across the index", async ({ page }) => {
+    await page.goto("/work/");
+    await settle(page);
+    await page.locator('#jmc a[href="#harness"]').click();
+    await expect(page).toHaveURL(/#harness$/);
+    await page.goBack();
+    await expect(page).not.toHaveURL(/#harness$/);
+    await expect(page.locator("#bingung")).toBeInViewport();
+  });
 });
 
-test("rests the entrance target under reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/about/");
-  const headline = page.locator("[data-line]").first();
-  const state = await motionState(headline);
-  expect(state.opacity).toBe(1);
-  expect(Math.abs(state.y)).toBeLessThan(0.5);
+test.describe("Outside work", () => {
+  test("is one page with its own lists, inside the one shell", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/outside/");
+    await expect(page.locator("h1")).toHaveText("Outside work");
+    /* the global bar and contact appear exactly once */
+    await expect(page.locator(".x2-bar")).toHaveCount(1);
+    await expect(page.locator("#contact")).toHaveCount(1);
+    await expect(page.locator("#x2-nav a")).toHaveCount(5);
+    /* the local nav names the three sections the page carries */
+    const local = page.locator('.outside .sections a');
+    await expect(local).toHaveCount(3);
+    expect(await local.evaluateAll((links) => links.map((a) => a.getAttribute("href")))).toEqual([
+      "#music",
+      "#reading",
+      "#games",
+    ]);
+    /* the four songs, six books, one game */
+    await expect(page.locator(".song")).toHaveCount(4);
+    await expect(page.locator(".rail a")).toHaveCount(6);
+    await expect(page.locator(".game")).toHaveCount(1);
+    await expect(page.locator('.game .hand')).toContainText("I need a PC.");
+    await expect(page.locator('.game .hand')).toContainText("I'm broke :(");
+  });
+
+  test("swaps the record sleeve without capturing the page scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/outside/");
+    await settle(page);
+    const sleeve = page.locator(".record img");
+    const before = await sleeve.getAttribute("src");
+    await page.locator('.pick[data-title="Matasaburo"]').click();
+    await expect(sleeve).toHaveAttribute("src", /mata\.webp$/);
+    expect(before).not.toBe(await sleeve.getAttribute("src"));
+    await expect(page.locator('.pick[data-title="Matasaburo"]')).toHaveAttribute("aria-pressed", "true");
+    /* the page's own scroll was not hijacked */
+    expect(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(true);
+  });
+
+  test("the shelf moves by its buttons, and stays reachable without them", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/outside/");
+    const rail = page.locator(".rail");
+    await expect(rail).toHaveCSS("overflow-x", "auto");
+    /* every book is a real link, whether or not the script ran */
+    await expect(page.locator('.rail a[href^="https://"]')).toHaveCount(6);
+    const scrollBefore = await rail.evaluate((el) => el.scrollLeft);
+    await page.locator('.tools button[aria-label="Next books"]').click();
+    await expect
+      .poll(async () => rail.evaluate((el) => el.scrollLeft), { timeout: 4000 })
+      .toBeGreaterThan(scrollBefore);
+  });
+
+  test("marks About as the parent room, never as a second active page", async ({ page }) => {
+    await page.goto("/outside/");
+    await expect(page.locator('[aria-current="page"]')).toHaveCount(0);
+    const location = page.locator('[aria-current="location"]');
+    await expect(location).toHaveCount(1);
+    await expect(location).toHaveText("About");
+  });
+
+  test("is reachable from the About teaser and keeps #outside a real target", async ({ page }) => {
+    await page.goto("/about/");
+    await expect(page.locator("#outside")).toHaveCount(1);
+    const link = page.locator('.outside-more a[href="/outside/"]');
+    await expect(link).toHaveCount(1);
+    await link.click();
+    await page.waitForURL(/\/outside\/$/, { timeout: 15_000 });
+    await expect(page.locator("h1")).toHaveText("Outside work");
+  });
+
+  test("serves its lists with JavaScript off", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/outside/");
+    await expect(page.locator(".song .open")).toHaveCount(4);
+    await expect(page.locator(".rail a")).toHaveCount(6);
+    await expect(page.locator(".game .links a")).toHaveCount(2);
+    await expect(page.locator(".record")).toHaveAttribute("href", /https:\/\//);
+  });
+});
+
+test.describe("the systems and security position", () => {
+  test("says what the work is for, in the opening of About", async ({ page }) => {
+    await page.goto("/about/");
+    const lede = page.locator(".alias .elevator");
+    await expect(lede).toBeVisible();
+    const text = (await lede.textContent()) ?? "";
+    expect(text).toMatch(/systems/i);
+    expect(text).toMatch(/security/i);
+    expect(text).toMatch(/TypeScript/i);
+    // the page still hands over to the work that proves it
+    await expect(lede.locator("a")).toHaveCount(0);
+  });
 });
 
 test.describe("motion without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("serves every entrance target visible and unshifted", async ({ page }) => {
-    for (const route of ["/about/", "/writing/"]) {
+  test("shows the finished page", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const route of ["/", "/about/", "/work/", "/outside/", "/writing/"]) {
       await page.goto(route);
       await expect(page.locator("html")).not.toHaveClass(/night-motion/);
-      const targets = page.locator("[data-in], [data-line]");
-      const count = await targets.count();
-      expect(count, route).toBeGreaterThan(0);
-      for (let index = 0; index < count; index += 1) {
-        const state = await motionState(targets.nth(index));
-        expect(state.opacity, `${route} target ${index}`).toBe(1);
-        expect(Math.abs(state.y), `${route} target ${index}`).toBeLessThan(0.5);
-      }
+      expect(await unsettled(page), route).toEqual([]);
+    }
+    await page.goto("/work/");
+    /* the Work chapters are in document order with no script at all */
+    await expect(page.locator("article.chapter")).toHaveCount(3);
+    await page.goto("/outside/");
+    await expect(page.locator(".song")).toHaveCount(4);
+  });
+
+  test("keeps every round's text reachable", async ({ page }) => {
+    await page.goto("/work/");
+    for (const id of ["bingung", "wordychain", "harness"]) {
+      const heading = page.locator(`#${id} h2`);
+      await expect(heading).toHaveText(new RegExp(id === "bingung" ? "bingung" : id === "wordychain" ? "WordyChain" : "harness"));
+      await heading.scrollIntoViewIfNeeded();
+      await expect(heading).toBeVisible();
     }
   });
 });

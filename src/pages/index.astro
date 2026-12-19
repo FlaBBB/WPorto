@@ -1,286 +1,553 @@
 ---
 /**
- * The cover.
+ * Home.
  *
- * One printed field across the top, the name set as large as the page allows
- * underneath, and the four routes printed at the foot as the book's contents.
- * The way in is the contents themselves.
+ * The composition the owner reviewed, rebuilt in this project's vocabulary:
+ * a garden plate cropped off the frame by an irregular edge, the name set as
+ * two lines with the second in cobalt and stepped in, the alias in the hand,
+ * then two routes with equal typographic weight, the featured case, the pair of
+ * doors, the short name story, and the shared contact.
+ *
+ * Every link below resolves against `/`; this is the production route.
  */
-import Night from "../layouts/Night.astro";
-import PrintMarks from "../components/art/PrintMarks.astro";
-import { ART, ART_ALT } from "../lib/art";
-import { ownerName } from "../lib/portfolio";
+import Shell from "../components-prod/Shell.astro";
+import { home, person } from "../content-prod/copy";
+import { summary } from "../content-prod/challenges";
 
-const ROUTES = [
-  { href: "/about/", num: "01", label: "About" },
-  { href: "/work/", num: "02", label: "Work" },
-  { href: "/challenges/", num: "03", label: "Challenges" },
-  { href: "/writing/", num: "04", label: "Writing" },
-];
+const BASE = "/";
+
+/** The route map: label in the copy file, target resolved here. */
+const href = (to: string, hash?: string) => `${BASE}${to === "home" ? "" : to + "/"}${hash ? "#" + hash : ""}`;
+
+const [doorAbout, doorWork] = home.doors;
+
+const challengeLine = `I’ve written ${summary.total} CTF challenges for ${numberWord(summary.events)} events. ${countWord(summary.reverse)} of them are in reverse engineering.`;
+
+/** Counts stay words in the sentence so a change in the data cannot leave "1 challenges". */
+function numberWord(n: number) {
+  return ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] ?? String(n);
+}
+function countWord(n: number) {
+  return ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two"][n] ?? String(n);
+}
 ---
 
-<Night
-  title={`${ownerName} — TypeScript, CTFs, and tooling`}
-  metaDescription="I build TypeScript web apps, including realtime ones, and tooling for agent-driven development. I also write CTF challenges, mostly reverse engineering."
-  path="/"
-  footer={false}
+<Shell
+  doc="home"
+  title={`${person.name} — TypeScript, CTF challenges`}
+  description={home.intro}
 >
-  <section class="spread cover" aria-labelledby="cover-title">
-    <PrintMarks chips={false} />
-    <figure class="cover-art" data-in>
-      <img src={ART.coverField} alt={ART_ALT.coverField} fetchpriority="high" decoding="async" />
-      <figcaption class="cover-caption">
-        <span>Plate 00</span>
-        <span>The cover field</span>
-      </figcaption>
-    </figure>
-
-    <div class="cover-body">
-      <div class="cover-top">
-        <p class="n-eyebrow"><i></i>Portfolio — 2026</p>
-        <p class="cover-role">TypeScript · web &amp; realtime · Jakarta</p>
-      </div>
-
-      <h1 id="cover-title" class="cover-name">
-        <span class="n-line"><span data-line>Fikri Muhammad</span></span>{" "}
-        <span class="n-line"><span data-line class="n-spot">Abdillah</span></span>
-      </h1>
-
-      <div class="cover-foot">
-        <p class="cover-lede">
-          I build TypeScript web apps, including realtime ones, and tooling for
-          agent-driven development. I also write CTF challenges, mostly reverse
-          engineering.
-        </p>
-        <p class="cover-note cover-note--right">
-          Four rooms, one press.<br />
-          Bone paper, four inks.
-        </p>
-      </div>
-    </div>
-
-    <nav class="spread-band cover-contents" aria-label="Contents">
-      <ul>
-        {ROUTES.map((route) => (
-          <li>
-            <a href={route.href}>
-              <span class="cover-contents-num" aria-hidden="true">{route.num}</span>
-              {route.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-      <a class="cover-enter" href="/about/">About me <span aria-hidden="true">→</span></a>
-    </nav>
+  <section class="hero" aria-labelledby="home-title" data-section>
+    <!-- the ink ramp that maps the plate's three primaries onto cobalt + ink -->
+    <svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="hero-ink" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" result="lum"/>
+        <feComponentTransfer in="lum" result="ramp">
+          <feFuncR type="table" tableValues="0.070 0.070 0.070 0.082 0.082 0.082 0.957 0.957 0.957 0.957 0.957"/>
+          <feFuncG type="table" tableValues="0.066 0.066 0.066 0.227 0.227 0.227 0.953 0.953 0.953 0.953 0.953"/>
+          <feFuncB type="table" tableValues="0.063 0.063 0.063 1.000 1.000 1.000 0.929 0.929 0.929 0.929 0.929"/>
+          <feFuncA type="table" tableValues="1 1 1 1 1 1 1 1 1 1 1"/>
+        </feComponentTransfer>
+        <feComposite in="ramp" in2="SourceAlpha" operator="in"/>
+      </filter>
+    </svg>
+    <img
+      class="garden"
+      data-plate
+      src="/art/x/garden-wide.webp"
+      alt="Fan-shaped leaves in cobalt and black ink on warm paper."
+      fetchpriority="high"
+      decoding="async"
+    />
+    <h1 id="home-title"><span class="x2-line" data-line>Fikri Muhammad</span> <span class="x2-line" data-line>Abdillah</span></h1>
+    <p class="hero-sub" data-in>You can call me <em>flab</em>.</p>
   </section>
-</Night>
+
+  <section class="lead" aria-label="Introduction" data-section>
+    <p class="x2-lead" data-in>{home.intro}</p>
+    <div class="door" data-in>
+      <a class="x2-cta" href={href(doorAbout.to)}>{doorAbout.label}<span class="x2-cta-note">{doorAbout.note}</span></a>
+      <a class="x2-cta" href={href(doorWork.to)}>{doorWork.label}<span class="x2-cta-note">{doorWork.note}</span></a>
+    </div>
+  </section>
+
+  <section class="feature" aria-labelledby="feature-title" data-section>
+    <h2 id="feature-title" class="x2-line"><span class="x2-line" data-line>{home.feature.name}</span></h2>
+    <div class="feature-copy">
+      <p>{home.feature.body}</p>
+      <p class="feature-link"><a class="x2-cta" href={href(home.feature.link.to, home.feature.link.hash)}>{home.feature.link.label}</a></p>
+    </div>
+  </section>
+
+  <div class="pair" data-section>
+    <section aria-labelledby="challenges-title">
+      <h2 id="challenges-title">{home.challenges.title}</h2>
+      <p>{challengeLine}</p>
+      <p><a class="x2-cta" href={href(home.challenges.link.to)}>{home.challenges.link.label}</a></p>
+    </section>
+    <section aria-labelledby="writing-title">
+      <h2 id="writing-title">{home.writing.title}</h2>
+      <p>{home.writing.body}</p>
+      <p><a class="x2-cta" href={href(home.writing.link.to)}>{home.writing.link.label}</a></p>
+    </section>
+  </div>
+
+  <section class="tease" aria-labelledby="tease-title" data-section>
+    <img data-plate src="/art/x/jacket.webp" alt="A printed portrait: a rendered face and hair above a flat paper jacket filled with graffiti lettering, newsprint and a red grid." loading="lazy" decoding="async" />
+    <div>
+      <h2 id="tease-title" class="visually-hidden">The name</h2>
+      <p>{home.tease.body}</p>
+      <p><a class="x2-cta" href={href(home.tease.link.to, home.tease.link.hash)}>{home.tease.link.label}</a></p>
+    </div>
+  </section>
+</Shell>
 
 <style>
-  .cover {
+  /* ---- the cover: plate, name, alias ---- */
+  .hero {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
-    height: calc(100svh - var(--bar));
-    min-height: 660px;
+    justify-content: flex-end;
+    height: clamp(365px, 34vw, 695px);
+    margin: clamp(16px, 1.45vw, 32px) var(--x2-pad) clamp(24px, 2.4vw, 48px);
+    padding: 0 2.25vw 2.2vw;
+    border: var(--x2-line);
     overflow: hidden;
   }
 
-  .cover-art {
-    position: relative;
-    flex: 0 0 46%;
-    min-height: 0;
-    overflow: hidden;
-    border-bottom: 1px solid var(--ink);
-  }
-
-  .cover-art img {
-    width: 100%;
+  /* The fan bleeds to the top, right and bottom of the desktop frame. */
+  .garden {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    width: 44%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 32%;
-    mix-blend-mode: normal;
+    object-position: 100% 6%;
+    filter: url(#hero-ink);
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
   }
 
-  .cover-caption {
+  .ink-defs {
     position: absolute;
-    z-index: 2;
-    left: 44px;
-    top: 12px;
-    max-width: calc(100% - 88px);
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .hero h1 {
+    position: relative;
+    margin-left: -0.04em;
+    /* the pair is spaced, not the whole name */
+    font-size: min(8.42vw, 177px);
+    line-height: 0.83;
+    letter-spacing: -0.065em;
+    word-spacing: 0.08em;
+  }
+
+  .hero h1 span {
+    display: table;
+  }
+
+  .hero h1 span + span {
+    margin: 0.06em 0 0 13%;
+    color: var(--x2-blue);
+  }
+
+  .hero-sub {
+    position: relative;
+    margin-top: 1.6vw;
+    font-family: var(--x2-mono);
+    font-size: clamp(0.73rem, 0.82vw, 0.92rem);
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .hero-sub em {
+    margin-left: 0.25em;
+    font-family: var(--font-hand);
+    font-size: clamp(2rem, 2.8vw, 3.5rem);
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--x2-blue);
+  }
+
+  /* ---- introduction and the two routes ---- */
+  .lead {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 5vw 8vw;
+    align-items: center;
+    margin-top: 1.7vw;
+    padding-inline: var(--x2-pad);
+  }
+
+  .lead p {
+    max-width: 46ch;
+  }
+
+  .door {
+    display: grid;
+  }
+
+  .door a {
+    font-weight: 580;
+    line-height: 1.25;
+  }
+
+  /* Keep copy together and let it move below the title when space runs out. */
+  .feature {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    padding: 0.5rem 0.75rem;
-    background: var(--paper);
-    border: 1px solid var(--ink);
-    font: 500 0.55rem/1.4 var(--font-mono);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
+    align-items: flex-start;
+    gap: 1.2rem clamp(2.5rem, 7vw, 9rem);
+    margin-top: clamp(2.4rem, 4vw, 4.6rem);
+    padding: clamp(3rem, 6vw, 7rem) var(--x2-pad);
+    background: var(--x2-paper);
+    border-block: var(--x2-line);
   }
 
-  .cover-caption span + span {
-    color: var(--cobalt);
+  .feature h2 {
+    flex: 0 0 auto;
+    max-width: 100%;
+    font-size: min(14vw, clamp(3.6rem, 7.6vw, 9.6rem));
+    line-height: 0.86;
+    letter-spacing: -0.055em;
+    overflow-wrap: anywhere;
   }
 
-  .cover-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 1rem var(--pad) 4.4rem;
+  .feature-copy {
+    flex: 1 1 min(18rem, 100%);
+    min-width: 0;
+    max-width: 34ch;
+    padding-top: 0.62em;
+    overflow-wrap: anywhere;
   }
 
-  .cover-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.4rem 1.4rem;
-    padding-bottom: 0.7rem;
-    border-bottom: 1px solid var(--ink);
+  .feature-copy > p:first-child {
+    max-width: 30ch;
+    font-size: clamp(1rem, 1.05vw, 1.18rem);
+    line-height: 1.45;
   }
 
-  .cover-role {
-    font: 500 0.56rem/1.5 var(--font-mono);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    text-align: right;
+  .feature-link {
+    margin-top: 1.6rem;
   }
 
-  .cover-name {
+  /* ---- Challenges and Writing: two columns, the second set lower ---- */
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5vw;
+    align-items: stretch;
+  }
+
+  .pair section {
+    padding: var(--x2-space) var(--x2-pad);
+  }
+
+  .pair section + section {
+    padding-top: calc(var(--x2-space) * 1.7);
+    border-left: var(--x2-line);
+  }
+
+  .pair h2 {
+    font-size: clamp(2.2rem, 3.6vw, 4rem);
+  }
+
+  .pair p {
     margin-top: 1rem;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(3.1rem, 9.2vw, 10.4rem);
-    line-height: 0.8;
-    letter-spacing: -0.06em;
   }
 
-  .cover-name .n-spot {
-    color: var(--cobalt);
-  }
-
-  .cover-foot {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.4rem;
-    margin-top: auto;
-    padding-top: 1.2rem;
-  }
-
-  .cover-lede {
-    max-width: 38ch;
-    font-size: clamp(0.95rem, 0.35vw + 0.86rem, 1.06rem);
-    line-height: 1.55;
-    color: var(--ink-soft);
-  }
-
-  .cover-note {
-    font: 500 0.56rem/1.55 var(--font-mono);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-
-  .cover-note--right {
-    text-align: right;
-  }
-
-  .cover-contents {
-    background: var(--ink-deep);
-    border-top: 1px solid var(--ink);
-    padding-block: 0.45rem;
-  }
-
-  .cover-contents ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem clamp(1rem, 2.5vw, 2.4rem);
-  }
-
-  .cover-contents ul a {
-    display: inline-flex;
+  /* ---- the short name story ---- */
+  .tease {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    gap: 0;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    min-width: 44px;
-    color: var(--paper);
-    font: 500 0.6875rem/1.5 var(--font-mono);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    transition: color 0.2s var(--night-ease);
+    padding-right: var(--x2-pad);
+    background: var(--x2-blue);
+    color: white;
+    border-top: var(--x2-line);
   }
 
-  .cover-contents ul a:hover {
-    color: var(--acid);
+  .tease img {
+    width: 100%;
+    height: 30vw;
+    object-fit: cover;
+    object-position: 50% 38%;
   }
 
-  .cover-contents-num {
-    color: var(--acid);
-    font-size: 0.5625rem;
+  .tease > div {
+    padding: clamp(1.6rem, 3vw, 3rem) 0 clamp(1.6rem, 3vw, 3rem) 5vw;
   }
 
-  .cover-enter {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 44px;
-    min-width: 44px;
-    padding-inline: 0.2rem;
-    color: var(--acid);
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
+  .tease p:first-of-type {
+    font-size: clamp(1.8rem, 3.6vw, 5rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    max-width: 24ch;
   }
 
-  @media (max-width: 900px) {
-    .cover {
+  .tease p + p {
+    margin-top: 1.6rem;
+  }
+
+  .tease a:hover {
+    color: var(--x2-acid);
+  }
+
+  .tease :global(.x2-cta) {
+    color: white;
+  }
+
+  .tease :global(.x2-cta::after) {
+    color: var(--x2-acid);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---- tablet: the plate keeps its diagonal; the hand keeps its room ---- */
+  @media (max-width: 930px) {
+    .hero {
+      height: 39vw;
+      min-height: 300px;
+    }
+
+    .hero-sub {
+      font-size: 0.7rem;
+    }
+
+    .lead {
+      gap: 5vw;
+    }
+
+    .tease {
+      grid-template-columns: 30% 1fr;
+    }
+  }
+
+  /* Keep the height limit active on either side of the type change at 620px. */
+  @media (min-width: 701px) and (max-width: 1150px) {
+    .hero {
+      --art-height: min(46vw, 40vh, clamp(210px, 1080px - 78vw, 360px));
+      display: block;
       height: auto;
-      min-height: calc(100svh - var(--bar));
+      padding: 0;
+      overflow: visible;
     }
 
-    .cover-art {
-      flex: none;
-      height: 42svh;
-      min-height: 260px;
+    /* the band keeps the frame and the plate's hard left edge */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: var(--art-height);
+      border: var(--x2-line);
+      pointer-events: none;
     }
 
-    .cover-name {
-      font-size: min(clamp(2.4rem, 12.4vw, 4.2rem), 13.2vw);
-      line-height: 0.84;
+    .garden {
+      width: 100%;
+      height: var(--art-height);
+      clip-path: polygon(0 0, 100% 0, 100% 66%, 40% 76%, 44% 10%, 0 46%);
+    }
+
+    /*
+      The name and the alias sit UNDER the band, never on it: the plate is a
+      painted shape, so the type starts below the tallest the band can be.
+    */
+    .hero h1 {
+      margin: calc(var(--art-height) + 26px) 2.6vw 0;
+      font-size: 74px;
+    }
+
+    .hero h1 span + span {
+      margin: 0.06em 0 0 0.44em;
+    }
+
+    .hero-sub {
+      margin: 10px 2.6vw 0 38%;
+    }
+
+    /* the routes take the first 34% of the row: they are what the name points at */
+    .lead {
+      grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+      align-items: start;
+      margin-top: 20px;
+    }
+
+    .door {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .lead > .x2-lead {
+      grid-column: 2;
+      grid-row: 1;
+      max-width: 52ch;
+    }
+  }
+
+  @media (min-width: 701px) and (max-width: 900px) {
+    .hero h1 {
+      margin-top: calc(var(--art-height) + 20px);
+      font-size: 62px;
+    }
+  }
+
+  /*
+    A short screen (height ≤ 620) has no room for a band and a name and two
+    routes, so the name steps down. The band is left to the tall rule: its
+    `40vh` already shrinks with the height (248px at 621, 224 at 560, 190 at
+    480), so there is nothing to switch here — an earlier version lowered the
+    band to `29vh` at 620 and that is what made it jump 248 → 180.
+  */
+  @media (min-width: 701px) and (max-width: 1150px) and (max-height: 620px) {
+    .hero h1 {
+      margin-top: calc(var(--art-height) + 14px);
+      font-size: 54px;
+    }
+
+    .hero-sub {
+      margin-top: 6px;
+    }
+  }
+
+  /* ---- phone: three lines, one recognisable flower, then the routes ---- */
+  @media (max-width: 700px) {
+    .hero {
+      height: auto;
+      min-height: 0;
+      --phone-cap: clamp(170px, 40vh - 70px, 250px);
+      padding: min(36vw, var(--phone-cap)) 3.4vw 5vw;
+    }
+
+    /*
+      Phone: the plate is a band above the name. One diagonal runs from the
+      left edge down to the right so the name below never meets ink, and the
+      fan keeps its base and its outer edge. The colour treatment is the same
+      filter as desktop, so the palette never depends on load order.
+    */
+    .garden {
+      width: 74%;
+      /* the band must end above the name: the hero reserves room with padding-top */
+      height: min(40vw, calc(var(--phone-cap) - 14px));
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 58%);
+      object-position: 96% 2%;
+    }
+
+    /* 15.65vw up to 443px, then 69px: the scale holds instead of growing */
+    .hero h1 {
+      font-size: min(15.65vw, 69px);
+      line-height: 0.88;
+    }
+
+    .hero h1 span {
+      display: inline;
+    }
+
+    .hero h1 span + span {
+      display: block;
+      margin-left: 4%;
+    }
+
+    .hero-sub {
+      margin-top: 1.1rem;
+    }
+
+    .lead,
+    .pair {
+      grid-template-columns: 100%;
+      gap: 1.5rem;
+    }
+
+    /* the name story keeps its picture column, but both columns may shrink */
+    .tease {
+      grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+    }
+
+    /* the name story's text may not outgrow its column at a doubled text size */
+    .tease > div {
+      padding: 1.5rem 0 1.5rem var(--x2-pad);
+      min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    .cover-body {
-      padding-bottom: 3.2rem;
+    .lead {
+      margin-top: 1.25rem;
+      gap: 0.9rem;
     }
 
-    .cover-foot {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.8rem;
+    .lead p {
+      font-size: clamp(1.15rem, 5vw, 1.4rem);
     }
 
-    .cover-note--right {
-      display: none;
+    .door a {
+      padding-block: 0.56rem;
     }
 
-    .cover .spread-band {
-      position: static;
+    .door :global(.x2-cta-note) {
+      font-size: 0.73rem;
     }
 
-    .cover-contents ul {
-      gap: 0.25rem 0.9rem;
+    .feature {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      padding: clamp(2rem, 9vw, 3rem) var(--x2-pad);
+    }
+
+    .feature h2 {
+      font-size: min(15vw, clamp(2.9rem, 12.4vw, 5rem));
+    }
+
+    .feature-copy {
+      max-width: none;
+      padding-top: 0;
+    }
+
+    .feature-copy > p:first-child {
+      max-width: none;
+    }
+
+    .pair section + section {
+      padding-top: var(--x2-space);
+      border-top: var(--x2-line);
+      border-left: 0;
+    }
+
+    .tease p:first-of-type {
+      font-size: clamp(1.25rem, 5vw, 2rem);
+    }
+
+    .tease img {
+      height: 100%;
+      min-height: 60vw;
     }
   }
 
-  @media (max-width: 700px) {
-    .cover-role {
-      flex: 1 1 100%;
-      text-align: left;
+  @media (max-width: 354px) {
+    .hero h1 {
+      font-size: 15.2vw;
+    }
+  }
+
+  @media (min-width: 443px) and (max-width: 700px) {
+    .garden {
+      object-position: center 72%;
     }
   }
 </style>

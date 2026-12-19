@@ -1,840 +1,421 @@
 ---
-/**
- * About: a cover, a specimen sheet, a public record and a door.
- *
- * The cover is a two-field poster: the statement set enormous on bone paper,
- * the printed field bleeding off the right edge past a hard seam. The method
- * is then a cobalt sheet with three drawn specimens; the public record is a
- * list of destinations; the door is a bone sheet with one printed plate
- * sweeping in from the bottom right: the cut portrait stands over it, the type
- * and the three links stay on paper at the left.
- */
-import Night from "../layouts/Night.astro";
-import Sigil from "../components/art/Sigil.astro";
-import PlateSlot from "../components/art/PlateSlot.astro";
-import PrintMarks from "../components/art/PrintMarks.astro";
-import Specimen from "../components/art/Specimen.astro";
-import Scene from "../components/art/Scene.astro";
-import { ART, ART_ALT } from "../lib/art";
-import {
-  elsewhere,
-  email,
-  githubProfile,
-  linkedInProfile,
-  ownerName,
-  profileIntro,
-  profilePrinciples,
-  profileStatement,
-} from "../lib/portfolio";
+import Shell from "../components-prod/Shell.astro";
+import { about } from "../content-prod/copy";
 
-const words = profileStatement.replace(/\.$/, "").split(" ");
-const lineOne = `${words[0]} ${words[1]}`;
-const lineTwo = words[2];
-const lineFour = `${words[5]}.`;
-
-const year = new Date().getFullYear();
-
-const principleMarks = ["boundaries", "workflow", "learning"] as const;
-const LINKS = [
-  { href: githubProfile, label: "GitHub", meta: "repositories" },
-  { href: linkedInProfile, label: "LinkedIn", meta: "profile" },
-  { href: `mailto:${email}`, label: "Email", meta: "direct" },
-];
+const BASE = "/";
+const { name, team, agents, outside } = about;
+const differs = name.pair.differs;
 ---
 
-<Night
-  title={`About — ${ownerName}`}
-  metaDescription="I write TypeScript web apps, realtime systems, and agent tooling; I also write CTF challenges. This is how I work and where to find the rest."
-  path="/about/"
-  footer={false}
->
-  <section class="spread about-cover" aria-labelledby="about-title">
-    <PrintMarks chips={false} />
-    <div class="about-grid">
-      <div class="about-copy">
-        <div class="about-kicker">
-          <p class="n-eyebrow"><i></i>01 — About</p>
-          <p class="about-role">TypeScript · web &amp; realtime</p>
-        </div>
-
-        <p class="about-lede" data-in>{profileIntro}</p>
-
-        <h1 id="about-title" class="about-statement">
-          <span class="n-line"><span data-line>{lineOne}</span></span>{" "}
-          <span class="n-line"><span data-line>{lineTwo}</span></span>{" "}
-          <span class="n-line"><span data-line>{words[3]} <span class="n-spot">{words[4]}</span></span></span>{" "}
-          <span class="n-line"><span data-line class="n-spot">{lineFour}</span></span>
-        </h1>
-
-        <div class="about-foot">
-          <a class="n-link" href="#principles">
-            Three things I keep coming back to <span class="n-arrow" aria-hidden="true">↓</span>
-          </a>
-          <p class="about-note">Bone paper, four inks,<br />pulled out of register</p>
-        </div>
-      </div>
-
-      <figure class="about-art" data-in data-delay="0.15">
-        <PlateSlot src={ART.aboutCover} alt={ART_ALT.aboutCover}>
-          <Sigil label={`The ${ownerName} monogram`} />
-        </PlateSlot>
-        <figcaption class="about-caption">
-          <span>Fig. 01</span>
-          <span>The field — printed</span>
-        </figcaption>
-      </figure>
+<Shell doc="about" title={`About — Fikri Muhammad Abdillah`} description={name.body}>
+  <!-- 01 · the name -->
+  <section class="alias" id={name.id} aria-labelledby="name-h" data-section>
+    <div class="alias-type">
+      <h1 id="name-h" class="x2-line"><span class="x2-line" data-line>{name.heading}</span></h1>
+      <p class="elevator" data-in>
+        I build web apps in TypeScript and write CTF challenges, mostly in reverse
+        engineering. What I care about is systems that explain themselves: a map
+        that says why it failed, a game whose rules you can test without players,
+        a security writeup you can follow from the first line. I’m job-hunting
+        for teams working on systems and security.
+      </p>
+      <p class="alias-body" data-in>{name.body}</p>
     </div>
+    <!--
+      FIaB → FlaB, set in the mono so the two glyphs stand on one width. The
+      letter that changes is marked once in each word; the arrows are decoration.
+    -->
+    <p class="glyph">
+      <span class="glyph-word" role="img" aria-label="F, capital I, a, B">
+        {name.pair.typed.slice(0, differs)}<b>{name.pair.typed[differs]}</b>{name.pair.typed.slice(differs + 1)}
+      </span>
+      <span class="glyph-arrow" aria-hidden="true">→</span>
+      <span class="glyph-word" role="img" aria-label="F, lowercase l, a, B">
+        {name.pair.read.slice(0, differs)}<b>{name.pair.read[differs]}</b>{name.pair.read.slice(differs + 1)}
+      </span>
+    </p>
+  </section>
 
-    <div class="spread-band">
-      <ul>
-        <li>Work — TypeScript, realtime, agent tooling</li>
-        <li>CTFs — reverse engineering, mostly</li>
-        <li>Elsewhere — GitHub, LinkedIn, CTFtime</li>
-      </ul>
-      <a href="#principles">How I work ↓</a>
+  <!-- 02 · the team -->
+  <section class="tamu" id={team.id} aria-labelledby="team-h" data-section>
+    <div class="tamu-copy">
+      <h2 id="team-h" class="x2-line"><span class="x2-line" data-line>{team.heading}</span></h2>
+      {team.paragraphs.map((p) => (
+        <p>{p}</p>
+      ))}
+    </div>
+    <figure class="tamu-art">
+      <img src="/art/x/garden-wide.webp" alt="A printed garden in cobalt, acid and magenta, cropped by the edge of the field." loading="lazy" decoding="async" />
+    </figure>
+  </section>
+
+  <!-- 03 · working with an agent -->
+  <section class="x2-spread" id={agents.id} aria-labelledby="agents-h" data-section>
+    <h2 id="agents-h" class="x2-line"><span class="x2-line" data-line>When an agent</span> <span class="x2-line" data-line>gets stuck</span></h2>
+    <div>
+      {agents.paragraphs.map((p) => (
+        <p>{p}</p>
+      ))}
+      <p class="refs">
+        <a href={`${BASE}work/#${agents.link.hash}`}>{agents.link.label}</a>
+      </p>
     </div>
   </section>
 
-  <section class="n-band n-band--cobalt principles" id="principles" aria-labelledby="principles-title">
-    <div class="n-wrap">
-      <div class="principles-top">
-        <p class="n-eyebrow" data-in><i></i>02 — How I work</p>
-        <h2 id="principles-title" class="n-h2" data-in>
-          Three things<br />I keep coming back to.
-        </h2>
-        <p class="n-prose" data-in>
-          I started in a vocational high school, mostly following assignments. A
-          friend from my internship showed me Node.js and LeetCode, and I started
-          digging into things on my own. These are the habits I ended up with.
-        </p>
-      </div>
+  <!-- 04 · outside work -->
+  <section class="outside" id={outside.id} aria-labelledby="outside-h" data-section>
+    <h2 id="outside-h" class="x2-line"><span class="x2-line" data-line>Outside work</span></h2>
 
-      <div class="panels">
-        {profilePrinciples.map((principle, index) => (
-          <article class="panel" data-in>
-            <span class="panel-num" aria-hidden="true">{principle.index}</span>
-            <span class="panel-mark" aria-hidden="true">
-              <Specimen name={principleMarks[index]} />
-            </span>
-            <h3 class="panel-title">{principle.title}</h3>
-            <p class="panel-note">{principle.note}</p>
-          </article>
-        ))}
-      </div>
+    <!--
+      The approved figure (Phase 8E, candidate A): a profile in the black hair
+      and the vermilion coat, pinned by one yellow clasp. It is decorative —
+      alt is empty on purpose — because every word it illustrates is in the
+      copy beside it. The slot is the one the visual direction fixed: right of
+      the reading column, bleeding off the right edge to paper.
+    -->
+    <figure class="outside-art" data-plate>
+      <img
+        src="/art/x/figure/portrait-800.webp"
+        srcset="/art/x/figure/portrait-384.webp 384w,
+                /art/x/figure/portrait-640.webp 640w,
+                /art/x/figure/portrait-800.webp 800w,
+                /art/x/figure/portrait-1152.webp 1152w"
+        sizes="(min-width: 701px) min(40.832vw, 858px), (min-width: 500px) 92.8vw, calc(100vw - 36px)"
+        width="1152"
+        height="1440"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+
+    <!--
+      A teaser, not a second archive. The songs, the shelf and the warnet story
+      are on /outside/ where the lists live; this says enough to be worth the
+      click and hands over with one link. #outside stays a real target, so every
+      older link that pointed at the hobbies still lands on them.
+    -->
+    <div class="outside-teaser">
+      <p class="outside-lede" data-in>{outside.teaser.lede}</p>
+      <p class="outside-body" data-in>{outside.teaser.body}</p>
+      <p class="outside-more" data-in>
+        <a class="x2-cta" href={outside.teaser.link.href}>{outside.teaser.link.label}</a>
+      </p>
     </div>
   </section>
-
-  <section class="n-band" id="where-to-look" aria-labelledby="where-title">
-    <div class="n-wrap">
-      <div class="evidence-head">
-        <p class="vlabel vlabel--left" style="position: static; writing-mode: vertical-rl">03 <i></i> Elsewhere</p>
-        <h2 id="where-title" class="n-h2" data-in>Where to find my work.</h2>
-        <p class="n-prose" data-in>
-          The short version is here. The longer version is in these places.
-        </p>
-      </div>
-
-      <ol class="n-ledger n-ledger--plain">
-        {elsewhere.map((row, index) => (
-          <li class="n-record" data-in>
-            <div class="n-record-row">
-              <span class="n-record-num" aria-hidden="true">0{index + 1}</span>
-              <div class="n-record-body">
-                <h3 class="n-record-name">{row.label}</h3>
-                <p>{row.note}</p>
-              </div>
-              <p class="n-record-links">
-                {row.links.map((link) => (
-                  <a href={link.href}>{link.name} ↗</a>
-                ))}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="n-portal portal-scene" aria-labelledby="contact-title">
-    <PrintMarks chips={false} class="door-marks" />
-    <div class="door-panels" aria-hidden="true">
-      <div class="door-plate" data-reveal data-reveal-delay="0.06" data-reveal-y="28" data-reveal-opacity="0.4" style={`background-image:url(${ART.doorPlate})`}></div>
-    </div>
-
-    <Scene
-      layers={[
-        { src: ART.figHero!, class: "pf-hero", fit: "contain" },
-      ]}
-    />
-    <div class="portal-inner">
-      <div class="portal-top" data-reveal>
-        <p class="n-eyebrow"><i></i>04 — Contact</p>
-        <span class="portal-mono">flab.my.id / {year}</span>
-      </div>
-
-      <div class="portal-main">
-        <div class="portal-copy">
-          <h2 id="contact-title" class="portal-title" data-reveal data-reveal-delay="0.05">
-            Let’s<br /><span class="n-spot">talk.</span>
-          </h2>
-          <p class="portal-note" data-reveal data-reveal-delay="0.11">
-            If something here caught your attention, I’d like to hear what you’re
-            working on. Email is the fastest way to reach me; GitHub and LinkedIn
-            work too.
-          </p>
-        </div>
-
-        <div class="portal-contact" data-reveal data-reveal-delay="0.16">
-          <p class="portal-mono">Fikri Muhammad Abdillah · Jakarta</p>
-
-          <div class="portal-links">
-            {LINKS.map((link, index) => (
-              <a href={link.href}>
-                <span class="portal-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                <span class="portal-label">{link.label}</span>
-                <span class="portal-meta">{link.meta}</span>
-                <span aria-hidden="true" class="portal-arrow">↗</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-</Night>
+</Shell>
 
 <style>
-  /* ---- cover ------------------------------------------------------------- */
-  .about-cover {
-    min-height: calc(100svh - var(--bar));
-  }
-
-  .about-grid {
+  /* ---- 01 name ---- */
+  .alias {
     display: grid;
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-    min-height: calc(100svh - var(--bar));
+    grid-template-columns: 1fr 1fr;
+    gap: 5vw;
+    align-items: center;
+    padding: var(--x2-space) var(--x2-pad);
   }
 
-  .about-copy {
-    display: flex;
-    flex-direction: column;
-    padding: clamp(1.2rem, 2.6vh, 2rem) var(--pad) clamp(5.6rem, 9vh, 7.4rem);
-  }
-
-  .about-kicker {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.4rem 1.4rem;
-    padding-bottom: 0.9rem;
-    border-bottom: 1px solid var(--ink);
-  }
-
-  .about-kicker .n-eyebrow {
-    font-size: 0.58rem;
-  }
-
-  .about-role {
-    font: 500 0.56rem/1.5 var(--font-mono);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    text-align: right;
-  }
-
-  .about-lede {
-    max-width: 38ch;
-    margin-top: clamp(1.6rem, 4vh, 2.8rem);
-    font-size: clamp(0.95rem, 0.35vw + 0.88rem, 1.08rem);
-    line-height: 1.55;
-    color: var(--ink-soft);
-  }
-
-  .about-statement {
-    margin-top: auto;
-    padding-top: clamp(2rem, 5vh, 3.6rem);
-    font-family: var(--font-display);
+  .alias h1 {
+    font-family: var(--font-hand);
+    font-size: clamp(5rem, 9vw, 12rem);
     font-weight: 600;
-    font-size: clamp(3rem, 7vw, 8.2rem);
-    line-height: 0.82;
-    letter-spacing: -0.055em;
+    line-height: 0.85;
+    letter-spacing: 0;
+    color: var(--x2-blue);
   }
 
-  .about-statement .n-spot {
-    color: var(--cobalt);
+  .elevator {
+    margin-top: 1.6rem;
+    max-width: 44ch;
+    font-size: clamp(1.05rem, 1.12vw, 1.3rem);
+    line-height: 1.5;
+    letter-spacing: -0.012em;
   }
 
-  .about-foot {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    margin-top: clamp(1.4rem, 3.6vh, 2.6rem);
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--ink);
+  .alias-body {
+    margin-top: 1.4rem;
+    font-size: clamp(1.25rem, 1.87vw, 2.65rem);
+    line-height: 1.25;
+    letter-spacing: -0.027em;
+    max-width: 34ch;
   }
 
-  .about-note {
-    font: 500 0.56rem/1.5 var(--font-mono);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    text-align: right;
+  /*
+    The pair. The mono face gives every glyph the same advance, so the two words
+    hold one box and the only difference the eye finds is I against l.
+  */
+  .glyph {
+    margin: 0;
+    font-family: var(--x2-mono);
+    font-size: 6.6vw;
+    font-weight: 500;
+    line-height: 1;
+    /* the glyphs are not tracked in: I and l must keep their full width here */
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    text-align: center;
+    transform: rotate(-6deg);
+    max-width: none;
   }
 
-  .about-art {
-    position: relative;
+  .glyph-word {
+    display: inline-block;
+  }
+
+  .glyph b {
+    font-weight: 600;
+    color: var(--x2-blue);
+    border-bottom: 3px solid currentColor;
+  }
+
+  .glyph-arrow {
+    margin: 0 0.4em;
+    font-size: 0.62em;
+    vertical-align: 0.1em;
+    color: var(--x2-ink);
+  }
+
+  /* ---- 02 the team, on the acid field ---- */
+  .tamu {
+    display: grid;
+    grid-template-columns: 1.22fr 1fr;
+    gap: 5vw;
+    align-items: stretch;
+    background: var(--x2-acid);
+    border-top: var(--x2-line);
     overflow: hidden;
-    border-left: 1px solid var(--ink);
-    background: var(--paper);
   }
 
-  .about-art :global(.plate-slot) {
-    position: absolute;
-    inset: 0;
+  .tamu-copy {
+    padding: var(--x2-space) 0 var(--x2-space) var(--x2-pad);
   }
 
-  .about-art :global(img) {
+  .tamu h2 {
+    font-size: clamp(2.6rem, 5.2vw, 7rem);
+    line-height: 0.9;
+    margin-bottom: 1.2rem;
+    max-width: 14ch;
+  }
+
+  .tamu p {
+    max-width: 48ch;
+  }
+
+  /* the plate keeps its own colours and is clipped to the right-hand column */
+  .tamu-art {
+    margin: 0;
+    min-height: 0;
+    max-height: 650px;
+    align-self: center;
+  }
+
+  .tamu-art img {
     width: 100%;
     height: 100%;
+    max-height: 650px;
     object-fit: cover;
-    object-position: 50% 26%;
-    mix-blend-mode: normal;
-  }
-
-  .about-caption {
-    position: absolute;
-    z-index: 3;
-    left: 0;
-    top: 0;
-    display: flex;
-    gap: 1rem;
-    padding: 0.55rem 0.8rem;
-    background: var(--paper);
-    border-bottom: 1px solid var(--ink);
-    border-right: 1px solid var(--ink);
-    font: 500 0.55rem/1.4 var(--font-mono);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-  }
-
-  .about-caption span + span {
-    color: var(--cobalt);
-  }
-
-  /* ---- principles -------------------------------------------------------- */
-  .principles {
-    padding-block: clamp(4rem, 9vh, 7rem);
-  }
-
-  .principles .n-wrap {
-    display: grid;
-    gap: clamp(2rem, 5vh, 3.4rem);
-  }
-
-  .principles-top {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);
-    align-items: end;
-    gap: 1.2rem var(--gap);
-  }
-
-  .principles-top .n-eyebrow {
-    grid-column: 1 / -1;
-    color: var(--acid);
-  }
-
-  .principles-top .n-eyebrow i {
-    background: var(--acid);
-  }
-
-  .principles-top .n-h2 {
-    max-width: 13ch;
-    font-size: clamp(2.6rem, 5.2vw, 5.2rem);
-    letter-spacing: -0.045em;
-    color: var(--paper);
-  }
-
-  .principles-top .n-prose {
-    max-width: 38ch;
-    justify-self: end;
-    padding-bottom: 0.4rem;
-    color: var(--ink-soft);
-  }
-
-  .principles .panel-num {
-    color: var(--acid);
-  }
-
-  .principles .panel:nth-child(2) .panel-num {
-    color: var(--paper);
-  }
-
-  .principles .panel:nth-child(3) .panel-num {
-    color: var(--acid);
-  }
-
-  .principles .panel-mark {
-    margin-block: auto;
-    color: var(--paper);
-  }
-
-  .principles .panel-mark :global(svg) {
-    width: clamp(150px, 12vw, 200px);
-    height: auto;
-  }
-
-  .principles .panel-title {
-    color: var(--paper);
-  }
-
-  .principles .panel-note {
-    color: var(--ink-soft);
-  }
-
-  /* ---- elsewhere --------------------------------------------------------- */
-  .evidence-head {
-    display: grid;
-    grid-template-columns: 2.2rem minmax(0, 1fr) minmax(16rem, 26rem);
-    gap: var(--gap);
-    align-items: end;
-    margin-bottom: clamp(2rem, 5vh, 3.4rem);
-  }
-
-  .evidence-head .n-h2 {
-    grid-column: 2;
-    max-width: 18ch;
-  }
-
-  .n-ledger--plain .n-record-row {
-    display: grid;
-    grid-template-columns: 3.2rem minmax(0, 1fr) minmax(10rem, 18rem);
-    gap: var(--gap);
-    align-items: start;
-    padding-block: 1.35rem;
-  }
-
-  .n-ledger--plain .n-record-name {
-    margin: 0;
-  }
-
-  .n-record-body p {
-    max-width: 58ch;
-    margin-top: 0.35rem;
-    font-size: 0.9375rem;
-    line-height: 1.7;
-    color: var(--ink-soft);
-  }
-
-  .n-record-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 1rem;
-    font: 500 0.6875rem/1.6 var(--font-mono);
-    color: var(--ink-faint);
-  }
-
-  .n-record-links a {
-    color: var(--ink);
-    border-bottom: 1px solid var(--rule);
-    padding-bottom: 0.1rem;
-  }
-
-  .n-record-links a:hover {
-    color: var(--wine);
-  }
-
-  /* ---- door -------------------------------------------------------------- */
-  .portal-scene {
-    min-height: calc(100svh - var(--bar));
-    overflow: hidden;
-    background: var(--paper);
-    color: var(--ink);
-    --ink: #131211;
-    --ink-soft: #45433d;
-    --ink-faint: #625e55;
-    --wine: var(--cobalt);
-    --gold: var(--signal);
-    --rule: rgba(19, 18, 17, 0.2);
-    border-top: 1px solid var(--ink);
-  }
-
-  .portal-scene :global(.scene) {
-    z-index: 2;
-    background: transparent;
-  }
-
-  .door-panels {
-    --door-cx: 84.02cqw;
-    --door-plate-top: 51.5cqh;
-    --door-inner-r: 51cqw;
-    position: absolute;
-    z-index: 0;
-    inset: 0;
-    container-type: size;
-    pointer-events: none;
-  }
-
-  .door-plate {
-    position: absolute;
-    z-index: 0;
-    left: calc(var(--door-cx) - var(--door-inner-r));
-    top: var(--door-plate-top);
-    width: calc(var(--door-inner-r) * 2);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background-color: #131211;
-    /* Match 1:1 motif scale with the portrait coat (116cqh tall, 1.5:1 ratio). */
-    background-size: 174cqh 116cqh;
-    background-repeat: repeat;
-    background-position: 0% 0%;
-    pointer-events: none;
-  }
-
-  .door-plate::before,
-  .door-plate::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    pointer-events: none;
+    object-position: right;
     mix-blend-mode: multiply;
-    opacity: 0.65;
+    clip-path: polygon(27% 0, 100% 0, 100% 100%, 0 100%);
   }
 
-  .door-plate::before {
-    border: 1.25px solid var(--signal);
-    transform: translate(-3px, -1px);
-  }
-
-  .door-plate::after {
-    border: 1.25px solid #00a6c8;
-    transform: translate(1px, -3px);
-  }
-
-  .portal-scene :global(.door-marks) {
-    z-index: 4;
-  }
-
-  .portal-scene :global(.door-marks .pm--tl),
-  .portal-scene :global(.door-marks .pm--tr) {
-    top: 12px;
-  }
-
-  .portal-scene :global(.door-marks .pm--tr),
-  .portal-scene :global(.door-marks .pm--br) {
-    color: rgba(245, 244, 239, 0.72);
-  }
-
-  .portal-scene :global(.door-marks .pm-cross) {
-    top: 14px;
-  }
-
-  .portal-scene :global(.pf-hero) {
-    inset: 3% -2.8% -10% auto;
-    width: 61%;
-    height: 107%;
-    mix-blend-mode: normal;
-  }
-
-  .portal-scene :global(.pf-hero img) {
-    object-fit: contain;
-    object-position: 100% 50%;
-  }
-
-  .portal-inner {
-    --portal-col: clamp(17.25rem, 23vw, 24rem);
-    position: relative;
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100svh - var(--bar));
-    padding: clamp(1.4rem, 3vh, 2.4rem) var(--pad) clamp(2.4rem, 5vh, 3.6rem);
-  }
-
-  .portal-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-    width: var(--portal-col);
-    padding-bottom: 0.9rem;
-    border-bottom: 1px solid var(--ink);
-  }
-
-  .portal-top > * {
-    white-space: nowrap;
-  }
-
-  .portal-top .n-eyebrow {
-    gap: 0.55rem;
-    font-size: 0.6875rem;
-    letter-spacing: 0.14em;
-  }
-
-  .portal-top .n-eyebrow i {
-    width: 1.15rem;
-  }
-
-  .portal-top .portal-mono {
-    letter-spacing: 0.09em;
-  }
-
-  .n-portal .n-eyebrow i {
-    background: var(--signal);
-  }
-
-  .portal-mono {
-    font: 500 0.6875rem/1.5 var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-
-  .portal-main {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.4rem, 3vh, 2.2rem);
-    width: var(--portal-col);
-    margin-top: auto;
-    padding-top: clamp(1rem, 3vh, 2rem);
-  }
-
-  .portal-copy {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(0.9rem, 2vh, 1.35rem);
-  }
-
-  .portal-title {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(3.4rem, 6.2vw, 6.8rem);
-    line-height: 0.84;
-    letter-spacing: -0.045em;
-    color: var(--ink);
-    text-wrap: balance;
-  }
-
-  .portal-title .n-spot {
-    color: var(--cobalt);
-  }
-
-  .portal-note {
-    max-width: 36ch;
-    font-size: clamp(0.95rem, 0.3vw + 0.88rem, 1.02rem);
-    line-height: 1.6;
-    color: var(--ink-soft);
-  }
-
-  .portal-contact {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .portal-links {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    border-top: 1px solid var(--ink);
-  }
-
-  .portal-links a {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    align-items: center;
-    gap: 0.8rem;
-    min-height: 44px;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--rule);
-    font-family: var(--font-display);
-    font-size: clamp(1.18rem, 1.7vw, 1.55rem);
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    transition: color 0.18s var(--night-ease);
-  }
-
-  .portal-label {
+  /* ---- 03 the agent spread ---- */
+  /* "bingung.id" is one long unbreakable token; at doubled text it must wrap */
+  .x2-spread {
     min-width: 0;
+  }
+
+  .x2-spread > * {
+    min-width: 0;
+  }
+
+  .x2-spread .refs a {
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .refs {
+    margin-top: 2rem;
+    font-family: var(--x2-mono);
+    font-size: 0.94rem;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  /* ---- 04 outside work ---- */
+  .outside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--x2-space) var(--x2-pad);
+    border-top: var(--x2-line);
+  }
+
+  .outside h2 {
+    font-size: clamp(4.4rem, 8.3vw, 11rem);
+    line-height: 0.86;
     overflow-wrap: anywhere;
   }
 
-  .portal-links a:hover,
-  .portal-links a:focus-visible {
-    color: var(--cobalt);
+  .outside-art {
+    margin: 2.6rem 0 0;
   }
 
-  .portal-links a:focus-visible {
-    outline: 2px solid var(--cobalt);
-    outline-offset: 4px;
+  .outside-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 6 / 5;
+    max-height: 360px;
+    object-fit: cover;
+    object-position: 50% 20%;
   }
 
-  .portal-num,
-  .portal-meta {
-    font: 500 0.6875rem/1 var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    transition: color 0.18s var(--night-ease);
+  .outside-teaser {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-top: 2.4rem;
+    align-content: start;
+    overflow-wrap: anywhere;
   }
 
-  .portal-links a:hover .portal-num,
-  .portal-links a:focus-visible .portal-num {
-    color: var(--ink);
+  .outside-lede {
+    max-width: 46ch;
+    font-size: clamp(1.15rem, 1.5vw, 1.55rem);
+    line-height: 1.35;
+    letter-spacing: -0.022em;
   }
 
-  .portal-links a:hover .portal-meta,
-  .portal-links a:focus-visible .portal-meta {
-    color: var(--cobalt);
+  .outside-body {
+    max-width: 46ch;
+    margin-top: 1rem;
   }
 
-  .portal-arrow {
-    justify-self: end;
-    transition: transform 0.24s var(--night-ease);
+  .outside-more {
+    margin-top: 1.6rem;
   }
 
-  .portal-links a:hover .portal-arrow,
-  .portal-links a:focus-visible .portal-arrow {
-    transform: translate(3px, -3px);
+  .outside-more .x2-cta {
+    max-width: 26rem;
   }
 
-  @media (max-width: 980px) {
-    .portal-scene :global(.door-marks),
-    .door-plate {
-      display: none;
+  /* Only the outer layout gains a column. The teaser stays one reading column. */
+  @media (min-width: 701px) {
+    .outside {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+      column-gap: clamp(2rem, 8vw, 14rem);
+      align-items: start;
     }
 
-    .portal-scene :global(.pf-hero) {
-      inset: 0 0 auto 0;
-      width: 100%;
-      height: 48svh;
+    .outside h2 {
+      grid-column: 1 / -1;
     }
 
-    .portal-scene :global(.pf-hero img) {
-      object-fit: cover;
-      object-position: 50% 4%;
-    }
-
-    .about-grid {
-      grid-template-columns: minmax(0, 1fr);
-      min-height: 0;
-    }
-
-    .about-copy {
-      padding-top: clamp(1.4rem, 4vh, 2.2rem);
-      padding-bottom: 2.4rem;
-    }
-
-    .about-statement {
-      margin-top: 2rem;
-      padding-top: 0;
-      font-size: min(clamp(2.4rem, 12.4vw, 4.6rem), 13.2vw);
-      overflow-wrap: anywhere;
-    }
-
-    .about-art {
-      min-height: 62svh;
-      border-left: 0;
-      border-top: 1px solid var(--ink);
-    }
-
-    .about-foot {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .about-note {
-      text-align: left;
-    }
-
-    .about-cover .spread-band {
-      position: static;
-    }
-
-    .principles-top {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .principles-top .n-prose {
-      justify-self: start;
-    }
-
-    .principles .panel {
-      min-height: 26rem;
-    }
-
-    .evidence-head {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .evidence-head .n-h2 {
-      grid-column: 1;
-    }
-
-    .evidence-head > .vlabel {
-      display: none;
-    }
-
-    .portal-inner {
-      padding-top: 1.2rem;
-      padding-bottom: 0;
-      justify-content: flex-end;
-    }
-
-    .portal-inner::before {
-      display: none;
-    }
-
-    .portal-top {
-      display: none;
-    }
-
-    .portal-main {
-      width: auto;
-      margin-inline: calc(var(--pad) * -1);
-      padding: 1.4rem var(--pad) 2.2rem;
-      border-top: 1px solid var(--ink);
-      background: var(--paper);
-    }
-
-    .portal-title {
-      font-size: min(clamp(2.6rem, 15vw, 4.6rem), 15vw);
-      overflow-wrap: anywhere;
-    }
-  }
-
-  @media (max-width: 760px) {
-    .n-ledger--plain .n-record-row {
-      grid-template-columns: 2.2rem minmax(0, 1fr);
-    }
-
-    .n-record-links {
+    .outside-art {
       grid-column: 2;
+      grid-row: 2;
+      margin: 0;
     }
 
-    .principles .panels {
-      grid-template-columns: minmax(0, 1fr);
+    .outside-art img {
+      /* the approved 4:5 plate; the teaser beside it decides the row's height,
+         so the figure keeps its own ratio rather than being squashed to fit */
+      aspect-ratio: 4 / 5;
+      height: auto;
+      max-height: none;
+      object-position: 46% 22%;
     }
 
-    .principles .panel {
-      min-height: 0;
-      border-right: 0;
-      border-bottom: 1px solid var(--rule);
-      padding-block: 1.6rem 2rem;
+    .outside-teaser {
+      grid-column: 1;
+      grid-row: 2;
     }
 
-    .principles .panel:last-child {
-      border-bottom: 0;
-    }
-
-    .principles .panel-mark {
-      margin-block: 0.4rem;
+    .outside-lede,
+    .outside-body {
+      max-width: 40ch;
     }
   }
 
+  /* ---- tablet ---- */
+  @media (max-width: 930px) {
+    .tamu {
+      grid-template-columns: 1.7fr 1fr;
+    }
+
+    .glyph {
+      font-size: 9vw;
+    }
+  }
+
+  /* ---- phone ----
+     One block, placed after every room rule on this page, so it wins on order
+     as well as specificity. The shared shell rule (x2c.css) turns `.x2-spread`
+     and the contact into one column with `!important`; the page never repeats
+     that, and this block never uses `!important` itself. */
+  @media (max-width: 700px) {
+    .alias,
+    .tamu,
+    .x2-spread {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    .alias {
+      gap: 3rem;
+    }
+
+    .alias h1 {
+      font-size: 5.6rem;
+    }
+
+    /* 21 characters on the narrowest phone; measured, not guessed */
+    .glyph {
+      font-size: 6.6vw;
+      transform: rotate(-4deg);
+    }
+
+    .tamu-copy {
+      padding: var(--x2-space) var(--x2-pad) 0;
+    }
+
+    .tamu h2 {
+      font-size: 2.6rem;
+    }
+
+    .tamu-art {
+      max-height: none;
+    }
+
+    .tamu-art img {
+      height: 48vw;
+      max-height: none;
+      object-position: center 81%;
+      clip-path: none;
+    }
+  }
+
+  /* Leave enough room for each word when the reader doubles the root size. */
+  @media (max-width: 499px) {
+    .outside h2 {
+      font-size: 3.6rem;
+    }
+  }
+
+  @media (max-width: 419px) {
+    .outside h2 {
+      font-size: 3rem;
+    }
+  }
+
+  @media (max-width: 354px) {
+    .outside h2 {
+      font-size: 2.6rem;
+    }
+
+    .glyph {
+      font-size: 6.2vw;
+    }
+  }
 </style>

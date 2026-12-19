@@ -1,0 +1,21 @@
+---
+/**
+ * Outside work: the one room that is not about work.
+ *
+ * Songs on repeat, the shelf, and the game that costs a warnet trip. The
+ * component owns the whole page body; the shell supplies the bar, the contact
+ * and the page-change cover, exactly once, so this route is not a second site
+ * with its own header.
+ */
+import Shell from "../components-prod/Shell.astro";
+import Outside from "../components-prod/Outside.astro";
+---
+
+<Shell
+  doc="outside"
+  parent="about"
+  title="Outside work — Fikri Muhammad Abdillah"
+  description="Songs I keep coming back to, what I read, and the occasional trip to a warnet."
+>
+  <Outside />
+</Shell>

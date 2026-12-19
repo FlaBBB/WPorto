@@ -1,0 +1,633 @@
+---
+import { songs, books, games } from "../content-prod/outside";
+const first = songs[0];
+if (!first) throw new Error("Outside work needs a first song for the record sleeve.");
+---
+
+<div class="outside" data-outside>
+  <nav class="sections" aria-label="Outside work">
+    <a href="#music">Music</a>
+    <a href="#reading">Reading</a>
+    <a href="#games">Games</a>
+  </nav>
+  <div class="title">
+    <h1>Outside work</h1>
+    <a class="hand" href="mailto:f12345ff67@gmail.com?subject=A%20song%20for%20you">send me a song ↗</a>
+  </div>
+
+  <section id="music" aria-labelledby="songs-title">
+    <a class="record" href={first.href} target="_blank" rel="noopener" aria-label={`Open ${first.title} on Apple Music`}>
+      <img src={first.cover} width="680" height="680" alt={first.title} />
+    </a>
+    <div class="list">
+      <h2 id="songs-title">On repeat</h2>
+      {songs.map((song, i) => (
+        <div class="song">
+          <button type="button" class="pick" disabled aria-pressed={i === 0}
+            data-title={song.title} aria-label={`Show artwork for ${song.title} by ${song.artist}`}>
+            <span class="num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <img src={song.cover} alt="" width="72" height="72" />
+            <span class="track">{song.title}<span>{song.artist}</span></span>
+          </button>
+          <a href={song.href} class="open" target="_blank" rel="noopener"
+            aria-label={`Open ${song.title} on Apple Music`}>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M5 19 19 5M5 5h14v14" />
+            </svg>
+          </a>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="reading" aria-labelledby="shelf-title">
+    <div class="railhead">
+      <h2 id="shelf-title">My shelf</h2>
+      <div class="tools" hidden>
+        <button type="button" aria-label="Previous books" aria-controls="book-list">←</button>
+        <button type="button" aria-label="Next books" aria-controls="book-list">→</button>
+      </div>
+    </div>
+    <div class="rail" id="book-list">
+      {books.map((book) => (
+        <a href={book.href} target="_blank" rel="noopener">
+          <img src={book.cover} loading="lazy" decoding="async" alt="" />
+          <span>{book.kind} ↗</span>
+          <strong>{book.title}</strong>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="games" aria-labelledby="games-title">
+    <h2 id="games-title">Games</h2>
+    <div class="game-list">
+      {games.map((game) => (
+        <article class="game">
+          <h3>{game.title}</h3>
+          <p>{game.story}</p>
+          {game.links && game.links.length > 0 && (
+            <div class="links">
+              {game.links.map(({ href, label }) => (
+                <a href={href} target="_blank" rel="noopener">{label} ↗</a>
+              ))}
+            </div>
+          )}
+          {game.note && <span class="hand">{game.note}</span>}
+        </article>
+      ))}
+    </div>
+  </section>
+</div>
+
+<script>
+  function mountOutside(root: HTMLElement) {
+    const record = root.querySelector<HTMLAnchorElement>(".record")!;
+    const sleeve = record.querySelector("img")!;
+    const picks = root.querySelectorAll<HTMLButtonElement>(".pick");
+    const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+    for (const pick of picks) {
+      pick.disabled = false;
+      pick.addEventListener("click", () => {
+        if (pick.getAttribute("aria-pressed") === "true") return;
+        const link = pick.parentElement!.querySelector<HTMLAnchorElement>(".open")!;
+        const thumb = pick.querySelector("img")!;
+        picks.forEach((other) => other.setAttribute("aria-pressed", String(other === pick)));
+        record.href = link.href;
+        record.setAttribute("aria-label", link.getAttribute("aria-label")!);
+        sleeve.alt = pick.dataset.title ?? "";
+        sleeve.src = thumb.src;
+        if (!quiet.matches) {
+          sleeve.getAnimations().forEach((motion) => motion.cancel());
+          sleeve.animate([{ transform: "translateX(-6%)", opacity: 0.8 }, { transform: "none", opacity: 1 }],
+            { duration: 230, easing: "ease-out" });
+        }
+      });
+    }
+
+    const rail = root.querySelector<HTMLElement>(".rail")!;
+    const tools = root.querySelector<HTMLElement>(".tools")!;
+    const prev = tools.querySelector<HTMLButtonElement>("button:first-child")!;
+    const next = tools.querySelector<HTMLButtonElement>("button:last-child")!;
+    function sync() {
+      const end = rail.scrollWidth - rail.clientWidth;
+      tools.hidden = end < 2;
+      prev.disabled = rail.scrollLeft < 2;
+      next.disabled = rail.scrollLeft >= end - 2;
+    }
+    function move(direction: number) {
+      const cards = rail.querySelectorAll("a");
+      const first = cards[0], second = cards[1];
+      if (!first || !second) return;
+      const step = second.offsetLeft - first.offsetLeft;
+      rail.scrollBy({ left: direction * step * 2, behavior: quiet.matches ? "instant" : "smooth" });
+    }
+    prev.addEventListener("click", () => move(-1));
+    next.addEventListener("click", () => move(1));
+    rail.addEventListener("scroll", sync, { passive: true });
+    new ResizeObserver(sync).observe(rail);
+    sync();
+  }
+  document.querySelectorAll<HTMLElement>("[data-outside]").forEach(mountOutside);
+</script>
+<style>
+  .outside {
+    --paper: var(--x2-paper, #f4f3eb);
+    --ink: var(--x2-ink, #151512);
+    --blue: var(--x2-blue, #203af6);
+    --lime: var(--x2-acid, #e4ff14);
+    --edge: var(--x2-pad, 4vw);
+    --line: 1px solid var(--ink);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+  .outside {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.35;
+    background: var(--paper);
+    color: var(--ink);
+    letter-spacing: -0.04em;
+  }
+  a,
+  button {
+    color: inherit;
+    text-decoration: none;
+  }
+  button {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: -3px;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .title,
+  .railhead,
+  .tools,
+  .song,
+  .song .pick,
+  .links,
+  .sections {
+    display: flex;
+    align-items: center;
+  }
+  .title,
+  .railhead {
+    justify-content: space-between;
+  }
+  .sections {
+    gap: 1.4rem;
+    padding: 1rem var(--edge) 0;
+    flex-wrap: wrap;
+  }
+  .sections a,
+  .num,
+  .rail a span {
+    font: 400 0.76rem/1.25 var(--x2-mono, monospace);
+    letter-spacing: 0.03em;
+  }
+  .sections a {
+    padding-block: 0.45rem;
+  }
+  .hand {
+    font: 700 clamp(1.48rem, 2.45vw, 3.7rem) / 1 var(--font-hand, Caveat, cursive);
+    color: var(--blue);
+    letter-spacing: -0.04em;
+    transform: rotate(-5deg);
+    display: inline-block;
+    text-transform: none;
+  }
+  .title {
+    padding: 2vw var(--edge) 3.3vw;
+    align-items: baseline;
+  }
+  h1,
+  h2 {
+    font-weight: 700;
+    letter-spacing: -0.088em;
+    line-height: 0.99;
+  }
+  h1 {
+    font-size: min(10.2vw, 10rem);
+    margin-left: -0.05em;
+  }
+  h2 {
+    font-size: clamp(3rem, 5.5vw, 9rem);
+  }
+  #music {
+    background: var(--blue);
+    color: white;
+    display: grid;
+    grid-template-columns: 51% 49%;
+    align-items: center;
+    padding: 3.3vw var(--edge);
+    border-block: var(--line);
+  }
+  .record {
+    display: block;
+    width: 32vw;
+    position: relative;
+    margin-left: 1vw;
+    transform: rotate(-5deg);
+    isolation: isolate;
+  }
+  .record:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(34%) scale(0.97);
+    border-radius: 100%;
+    background:
+      radial-gradient(
+        circle,
+        var(--paper) 0 1%,
+        var(--lime) 1% 16%,
+        #191919 16% 16.8%,
+        var(--lime) 16.8% 18%,
+        transparent 18%
+      ),
+      conic-gradient(
+        #ffffff03,
+        #ffffff46 11%,
+        #ffffff00 16% 33%,
+        #ffffff1a 41%,
+        #ffffff00 52%,
+        #ffffff43 63%,
+        #ffffff04 69% 89%,
+        #ffffff18 95%,
+        transparent
+      ),
+      repeating-radial-gradient(circle, #080808 0 2px, #202020 2.5px, #090909 3px);
+    border: 3px solid #191919;
+    z-index: -1;
+    transition: transform 0.4s;
+  }
+  .record:hover:before {
+    transform: translateX(39%) scale(0.97) rotate(30deg);
+  }
+  .record img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    box-shadow: 3px 5px 9px #0003;
+  }
+  .list {
+    padding-left: 2vw;
+  }
+  .list h2 {
+    margin: 0 0 1.55vw -0.045em;
+  }
+  .song {
+    border-top: 1px solid #fffb;
+    gap: 0.7rem;
+  }
+  .song:last-child {
+    border-bottom: 1px solid #fffb;
+  }
+  .song .pick {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    gap: 1.35vw;
+    width: 100%;
+    text-align: left;
+    padding: 0.7vw 0;
+  }
+  .song img {
+    flex-shrink: 0;
+    width: clamp(2.8rem, 4vw, 7rem);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .song .open {
+    font: 400 1.8rem/1 sans-serif;
+    min-width: 44px;
+    text-align: center;
+    padding: 0.46rem 0;
+  }
+  .track {
+    font-size: clamp(1.15rem, 1.85vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.055em;
+  }
+  .track span {
+    display: block;
+    color: #fff;
+    font-size: clamp(0.85rem, 1.05vw, 2rem);
+    margin-top: 0.3em;
+    letter-spacing: -0.025em;
+  }
+  .song .pick[aria-pressed="true"],
+  .song .pick:hover,
+  .song .open:hover {
+    color: var(--lime);
+  }
+  .song .pick[aria-pressed="true"] .num {
+    font-size: 0;
+  }
+  .song .pick[aria-pressed="true"] .num:after {
+    content: "→";
+    font: 700 1.1rem/1 sans-serif;
+  }
+  .num {
+    width: 1.3rem;
+    flex-shrink: 0;
+  }
+  .railhead {
+    padding: 3.8vw var(--edge) 2vw;
+  }
+  .tools {
+    gap: 0.55rem;
+  }
+  .tools button {
+    width: clamp(46px, 4vw, 85px);
+    aspect-ratio: 1;
+    font-size: 1.9rem;
+    border-radius: 50%;
+    border: 1px solid;
+  }
+  .tools button:hover:enabled {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .tools button:disabled {
+    opacity: 0.28;
+    cursor: auto;
+  }
+  .rail {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 2.4vw;
+    overflow: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-left: var(--edge);
+    padding: 6px var(--edge) 3.3vw;
+    scrollbar-width: none;
+  }
+  .rail a {
+    overflow-wrap: anywhere;
+    scroll-snap-align: start;
+    flex: none;
+    width: 17.2vw;
+  }
+  .rail a img {
+    display: block;
+    width: 100%;
+    height: 25.8vw;
+    object-fit: contain;
+    object-position: bottom left;
+    transition: transform 0.25s;
+  }
+  .rail a:hover img {
+    transform: translateY(-5px);
+  }
+  .rail a span {
+    display: block;
+    text-transform: uppercase;
+    margin: 1.2rem 0 0.6rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
+  .rail a strong {
+    font-size: clamp(1.25rem, 1.8vw, 3rem);
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+    display: block;
+  }
+  #games {
+    margin-inline: var(--edge);
+    padding-block: clamp(1.8rem, 3.7vw, 4.5rem);
+    border-block: var(--line);
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+    gap: 3vw;
+  }
+  #games h2 {
+    margin-left: -0.045em;
+  }
+  .game {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 3vw;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+  .game + .game {
+    border-top: var(--line);
+    margin-top: 2rem;
+    padding-top: 2rem;
+  }
+  .game h3 {
+    grid-column: 1;
+    margin: 0 0 0.55rem;
+    font-size: clamp(1.35rem, 2.1vw, 2rem);
+    letter-spacing: -0.06em;
+    line-height: 1.1;
+  }
+  .game p {
+    grid-column: 1;
+    max-width: 58ch;
+    font-size: clamp(1rem, 1.26vw, 1.22rem);
+    line-height: 1.5;
+    letter-spacing: -0.03em;
+  }
+  .game .hand {
+    white-space: pre-line;
+    grid-column: 2;
+    grid-row: 1/4;
+    font-size: clamp(1.4rem, 1.95vw, 2rem);
+    justify-self: end;
+    max-width: 12ch;
+    text-align: center;
+    margin-right: 0.2rem;
+  }
+  .links {
+    grid-column: 1;
+    gap: 0.3rem 1.4rem;
+    flex-wrap: wrap;
+    font-size: 0.9rem;
+    margin-top: 0.72rem;
+  }
+  .links a {
+    border-bottom: 1px solid;
+    line-height: 1.85;
+  }
+  .links a:hover {
+    color: var(--blue);
+    text-decoration: none;
+  }
+  @media (max-width: 760px) {
+    .outside {
+      --edge: 5vw;
+    }
+    .sections {
+      gap: 1rem;
+    }
+    .title {
+      display: block;
+      padding-block: 6vw;
+    }
+    .title .hand {
+      display: none;
+    }
+    h1 {
+      font-size: 14.25vw;
+    }
+    h2 {
+      font-size: 12vw;
+    }
+    #music {
+      display: block;
+      padding-block: 8vw;
+    }
+    .record {
+      width: 60vw;
+      margin-left: 4.5vw;
+    }
+    .list {
+      padding: 0;
+      margin-top: 9vw;
+    }
+    .list h2 {
+      margin-bottom: 4vw;
+    }
+    .song .pick {
+      gap: 3vw;
+      padding: 10px 0;
+    }
+    .song .open {
+      font-size: 1.5rem;
+    }
+    .num {
+      width: 1rem;
+    }
+    .railhead {
+      padding-block: 8vw 5vw;
+    }
+    .railhead h2 {
+      font-size: 10.5vw;
+    }
+    .rail {
+      gap: 5vw;
+      padding-bottom: 8vw;
+    }
+    .rail a {
+      width: 39vw;
+    }
+    .rail a img {
+      height: 58.5vw;
+    }
+    .tools button {
+      width: 44px;
+    }
+    .rail a strong {
+      font-size: 1.14rem;
+    }
+    .rail a span {
+      margin: 0.8rem 0 0.35rem;
+    }
+    #games {
+      display: block;
+      padding-block: 7vw;
+    }
+    #games h2 {
+      font-size: 10.5vw;
+      margin-bottom: 1.5rem;
+    }
+    .game {
+      column-gap: 0.5rem;
+    }
+    .game h3,
+    .game p {
+      grid-column: 1/-1;
+    }
+    .game .hand {
+      grid-row: 3;
+      max-width: 10ch;
+      font-size: 1.18rem;
+      margin-top: 1rem;
+    }
+    .links {
+      grid-row: 3;
+      gap: 0.2rem 1rem;
+      margin-top: 1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    :before {
+      transition: none;
+    }
+  }
+  
+  [hidden] {
+    display: none;
+  }
+  .pick:disabled {
+    cursor: default;
+  }
+  .outside .song .open {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+  }
+  .outside h1,
+  .outside h2,
+  .outside .game h3 {
+    color: inherit;
+  }
+  .outside .song .pick:disabled {
+    opacity: 1;
+  }
+  .outside .rail a {
+    color: inherit;
+  }
+  .outside .record:focus-visible {
+    outline-offset: 5px;
+  }
+  .outside .song .open {
+    text-decoration: none;
+  }
+  .game-list {
+    min-width: 0;
+  }
+  .game .hand {
+    overflow-wrap: anywhere;
+  }
+  .list {
+    min-width: 0;
+  }
+  .tools {
+    flex: none;
+  }
+  .railhead {
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .links a {
+    min-height: 28px;
+  }
+  .track {
+    min-width: 0;
+  }
+  .game .links {
+    min-width: 0;
+  }
+</style>

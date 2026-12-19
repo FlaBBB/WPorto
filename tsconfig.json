@@ -1,3 +1,10 @@
 {
-  "extends": "astro/tsconfigs/strict"
+  // Astro's own presets exclude `dist` from type-checking but not the preview
+  // output. `build:preview` and `preview:local` write `dist-preview`, so a
+  // preview build left on disk made `astro check` type-check its bundled
+  // `_astro/*.js` and fail with errors that are not in this source tree
+  // (ts(1111) "Private field '#c' must be declared in an enclosing class").
+  // Excluding it keeps `npm run check` a check on source, which is what CI runs.
+  "extends": "astro/tsconfigs/strict",
+  "exclude": ["dist", "dist-preview"]
 }

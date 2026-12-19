@@ -1,403 +1,498 @@
 ---
 /**
- * Work: a cover, a reel, a colophon.
+ * Phase 2C · Work.
  *
- * The cover is the exploded stack on the left, bleeding past the trim, and the
- * index set on the right against a hard seam. The three projects are a
- * horizontal reel: the page scrolls sideways through them while the rest of the
- * site scrolls down. On a phone the reel becomes a stack.
+ * bingung.id leads: the opening, the empty map, the two changes with their two
+ * links. WordyChain follows with the two turns the game really produces; the
+ * chain, the letters and the sentence around them all come from the one
+ * certified example file. harness-agentic-sdlc closes as a short experiment.
  */
-import Night from "../layouts/Night.astro";
-import ProjectPlate from "../components/art/ProjectPlate.astro";
-import PlateSlot from "../components/art/PlateSlot.astro";
-import PrintMarks from "../components/art/PrintMarks.astro";
-import Scene from "../components/art/Scene.astro";
-import { ART, ART_ALT } from "../lib/art";
-import { ownerName, projects } from "../lib/portfolio";
+import Shell from "../components-prod/Shell.astro";
+import { work } from "../content-prod/copy";
+import { EXAMPLES } from "../content-prod/wordychain-example";
+import { chainCells, chainSentences } from "../content-prod/chain";
+
+const { bingung, wordychain, harness, chapters } = work;
+
+/** The one chain the Work page shows: the server-started example, labelled. */
+const wc = EXAMPLES.find((e) => e.kind === "server");
+if (!wc) throw new Error("WordyChain example: no server-started chain in examples.ts");
+
+/** The cells, derived by the same function the DOM test uses (content-2c/chain.ts). */
+const cells = chainCells(wc);
+if (!cells.length) throw new Error("WordyChain chain: no cells");
+
+/**
+ * The one paragraph under the chain. Its words and letters are filled from the
+ * chain data by the same function the DOM test uses; the words are emphasis,
+ * so the printed sentence is exactly the template's sentence, no extra spaces.
+ */
+const caption = chainSentences(wc, wordychain.example);
 ---
 
-<Night
-  title={`Work — ${ownerName}`}
-  metaDescription="Three repositories I’ve made public: a multiplayer word game, a code judge, and agent workflow tooling."
-  path="/work/"
+<Shell
+  doc="work"
+  title="Selected work — Fikri Muhammad Abdillah"
+  description={bingung.intro[0]}
 >
-  <section class="spread work-cover" aria-labelledby="work-title">
-    <PrintMarks chips={false} />
-    <div class="work-grid">
-      <figure class="work-art" data-in>
-        <PlateSlot src={ART.wordychain} alt={ART_ALT.wordychain}>
-          <ProjectPlate project={projects[0]} />
-        </PlateSlot>
-        <figcaption class="work-caption">
-          <span>Plate 01</span>
-          <span>WordyChain — five packages</span>
-        </figcaption>
-      </figure>
-
-      <div class="work-copy">
-        <div class="work-kicker">
-          <p class="n-eyebrow"><i></i>02 — Work</p>
-          <p class="work-role">Three projects · public repositories</p>
-        </div>
-
-        <p class="work-lede" data-in>
-          Three public repositories: a multiplayer word game, a code judge, and a
-          workflow harness for agent-driven development. Each one is here because
-          of a decision I can point to.
-        </p>
-
-        <h1 id="work-title" class="work-title">
-          <span class="n-line"><span data-line>Three</span></span>{" "}
-          <span class="n-line"><span data-line>repositories,</span></span>{" "}
-          <span class="n-line"><span data-line class="n-spot">you can read.</span></span>
-        </h1>
-
-        <div class="work-foot">
-          <a class="n-link" href="#reel">
-            See the three projects <span class="n-arrow" aria-hidden="true">↓</span>
-          </a>
-          <p class="work-note">WordyChain · JMC<br />harness-agentic-sdlc</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="spread-band">
-      <ul>
-        {projects.map((project) => (
-          <li><a href={`#${project.id}`}>{project.index} — {project.name}</a></li>
-        ))}
-      </ul>
-      <a href="#reel">Projects ↓</a>
+  <section class="title" aria-labelledby="work-h" data-section>
+    <h1 id="work-h" class="x2-line"><span class="x2-line" data-line>Selected</span> <span class="x2-line" data-line>work</span></h1>
+    <!--
+      The index carries `id="jmc"`: the Phase 2A page had a JMC chapter there,
+      and old links end in `#jmc`. The chapter is gone, the index is a real
+      target, and no empty focusable element was added. Mapping recorded in
+      notes/phase-2c1-3a-report.md.
+    -->
+    <div class="index" id="jmc">
+      {chapters.map((c) => (
+        <a href={`#${c.id}`}>{c.num} · {c.name}</a>
+      ))}
     </div>
   </section>
 
-  <section
-    class="reel"
-    id="reel"
-    data-reel
-    aria-label={`The ${projects.length} repositories`}
-    style={`--reel-count:${projects.length}`}
-  >
-    <div class="reel-sticky">
-      <div class="reel-track" data-reel-track>
-        {projects.map((project) => (
-          <article class="reel-item" id={project.id} data-index={project.index}>
-            <div class="reel-plate">
-              <PlateSlot src={ART[project.id]} alt={ART_ALT[project.id] ?? `${project.name}: ${project.deck}`}>
-                <ProjectPlate project={project} />
-              </PlateSlot>
-            </div>
-            <div class="reel-copy">
-              <p class="reel-index">{project.index} — {project.kind}</p>
-              <h2 class="reel-name">{project.name}</h2>
-              <p class="reel-note">{project.narrative}</p>
-              <ul class="n-chips" aria-label={project.structureLabel}>
-                {project.structure.map((item) => <li class="n-tag">{item}</li>)}
-              </ul>
-              <a class="n-link" href={project.href}>
-                {project.name} on GitHub <span class="n-arrow" aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </article>
+  <!-- 01 · bingung.id -->
+  <article class="chapter" id={chapters[0].id} aria-labelledby="bingung-h" data-section>
+    <div class="chapter-open">
+      <div class="chapter-head">
+        <small>{chapters[0].num}</small>
+        <h2 id="bingung-h" class="x2-line"><span class="x2-line" data-line>{chapters[0].name}</span></h2>
+      </div>
+      <div>
+        {bingung.intro.map((p) => (
+          <p>{p}</p>
         ))}
       </div>
     </div>
-  </section>
 
-  <section class="spread work-close" aria-labelledby="work-close">
-    <Scene
-      layers={[
-        { src: ART.workField!, class: "ws-base", fit: "cover" },
-      ]}
-    />
-    <div class="work-close-copy">
-      <p class="n-eyebrow" data-in><i></i>03 — Colophon</p>
-      <h2 id="work-close" class="work-close-title" data-in>
-        All three<br />are on <span class="n-spot">GitHub.</span>
-      </h2>
-      <div class="work-close-foot">
-        <p class="cover-lede" data-in>
-          Each plate above links the repository it describes. If you want the full
-          list, it’s on my profile.
+    <div class="chapter-body">
+      <!-- the two concepts the duplicate check could not tell apart -->
+      <p class="diagram" data-in aria-hidden="true">
+        <span class="diagram-cat">{bingung.empty.diagram.category}</span>
+        <span class="diagram-sub">↳ {bingung.empty.diagram.subtype}</span>
+      </p>
+      <div>
+        <h3>{bingung.empty.heading}</h3>
+        {bingung.empty.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+        <h3>{bingung.changed.heading}</h3>
+        {bingung.changed.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+        <p class="refs">
+          {bingung.changed.links.map((link, i) => (
+            <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={link.href} target="_blank" rel="noopener">{link.label}</a></>
+          ))}
         </p>
-        <a class="n-link" data-in href="https://github.com/FlaBBB">
-          github.com/FlaBBB <span class="n-arrow" aria-hidden="true">↗</span>
-        </a>
       </div>
     </div>
-    <span class="folio" aria-hidden="true">03</span>
-  </section>
-</Night>
+  </article>
+
+  <!-- 02 · WordyChain -->
+  <article class="chapter chapter--acid" id={chapters[1].id} aria-labelledby="wc-h" data-section>
+    <div class="wc-copy">
+      <div class="chapter-head">
+        <small>{chapters[1].num}</small>
+        <h2 id="wc-h" class="x2-line"><span class="x2-line" data-line>{chapters[1].name}</span></h2>
+      </div>
+      {wordychain.intro.map((p) => (
+        <p>{p}</p>
+      ))}
+
+      <h3>{wordychain.example.heading}</h3>
+      <!--
+        The chain, generated from examples.ts. Each join is marked on both sides:
+        `data-join="n"` appears on the word that hands the letters over and on
+        the word that receives them, so the styles key on the join, not on a
+        position that changes when a mark is missing. A mark only exists when it
+        holds letters, and the visible word is the whole word once (head, mark,
+        middle, mark); screen readers get the words as running text from the
+        list's label, so no copy of the words is printed twice.
+      -->
+      <ol class="chain" data-mode={wc.mode} aria-label={`${wc.words.join(" → ")}`}>
+        {cells.map((cell, i) => (
+          <li>
+            <span class="chain-word" aria-hidden="true">
+              {cell.joinIn !== null && <mark class="chain-in" data-join={String(cell.joinIn)}>{cell.inLetters}</mark>}
+              <span class="chain-head">{cell.middle}</span>
+              {cell.joinOut !== null && <mark class="chain-out" data-join={String(cell.joinOut)}>{cell.outLetters}</mark>}
+            </span>
+            {i < cells.length - 1 && <span class="chain-arrow" aria-hidden="true">→</span>}
+          </li>
+        ))}
+      </ol>
+      <!--
+        ONE caption, at body size. The words the game worked from are emphasis;
+        the letters are plain text. Glued parts, so no space is added around an
+        emphasised word: the paragraph reads exactly as the template says.
+      -->
+      <p class="chain-caption">
+        {caption.parts.map((part) => (part.em ? <em>{part.text}</em> : part.text))}
+      </p>
+
+      {wordychain.rest.map((p) => (
+        <p>{p}</p>
+      ))}
+      <p class="refs">
+        {wordychain.links.map((link, i) => (
+          <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={link.href} target="_blank" rel="noopener">{link.label}</a></>
+        ))}
+      </p>
+    </div>
+  </article>
+
+  <!-- 03 · harness-agentic-sdlc -->
+  <article class="chapter chapter--short" id={chapters[2].id} aria-labelledby="harness-h" data-section>
+    <div class="chapter-head">
+      <small>{chapters[2].num}</small>
+      <h2 id="harness-h" class="x2-line"><span class="x2-line" data-line>{chapters[2].name}</span></h2>
+    </div>
+    <div>
+      {harness.paragraphs.map((p) => (
+        <p>{p}</p>
+      ))}
+      <p class="refs"><a href={harness.link.href} target="_blank" rel="noopener">{harness.link.label}</a></p>
+    </div>
+  </article>
+</Shell>
 
 <style>
-  /* ---- cover ------------------------------------------------------------- */
-  .work-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    min-height: calc(100svh - var(--bar));
-  }
-
-  .work-art {
-    position: relative;
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
-    border-right: 1px solid var(--ink);
-    background: var(--paper);
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .work-art :global(.plate-slot) {
-    position: absolute;
-    inset: 0;
+  /* ---- page title and index ---- */
+  .title {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5vw;
+    align-items: center;
+    padding: var(--x2-space) var(--x2-pad);
   }
 
-  .work-art :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 42% 50%;
-    mix-blend-mode: normal;
+  .index {
+    display: grid;
+    gap: 0;
+    font-family: var(--x2-mono);
+    font-size: clamp(0.85rem, 1.1vw, 1.15rem);
+    font-weight: 500;
   }
 
-  .work-caption {
-    position: absolute;
-    z-index: 3;
-    left: 44px;
-    top: 12px;
-    max-width: calc(100% - 88px);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    padding: 0.5rem 0.75rem;
-    background: var(--paper);
-    border: 1px solid var(--ink);
-    font: 500 0.55rem/1.4 var(--font-mono);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
+  .index a {
+    padding: 0.55em 0;
+    border-bottom: var(--x2-line);
+    text-decoration: none;
   }
 
-  .work-caption span + span {
-    color: var(--cobalt);
+  .index a:first-child {
+    border-top: var(--x2-line);
   }
 
-  .work-copy {
-    display: flex;
-    flex-direction: column;
-    padding: clamp(1.2rem, 2.6vh, 2rem) var(--pad) clamp(5.4rem, 9vh, 7.2rem);
+  /* ---- a chapter ---- */
+  .chapter {
+    padding: var(--x2-space) var(--x2-pad);
+    border-top: var(--x2-line);
   }
 
-  .work-kicker {
+  .chapter-open,
+  .chapter-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.08fr);
+    gap: 5vw;
+    align-items: start;
+  }
+
+  .chapter-body {
+    margin-top: 3rem;
+  }
+
+  .chapter-head small {
+    color: var(--x2-blue);
+  }
+
+  .chapter h2 {
+    font-size: clamp(3.4rem, 7vw, 9rem);
+    line-height: 0.86;
+    letter-spacing: -0.06em;
+  }
+
+  .chapter h3 {
+    margin-bottom: 1rem;
+  }
+
+  .chapter p + h3 {
+    margin-top: 2em;
+  }
+
+  /* the opening panel of the first chapter carries the cobalt field */
+  .chapter-open {
+    padding: 0;
+  }
+
+  /* the opening of the first chapter is the cobalt field itself */
+  #bingung {
+    padding-top: 0;
+  }
+
+  #bingung .chapter-open {
+    padding: var(--x2-space) var(--x2-pad);
+    margin: 0 calc(var(--x2-pad) * -1) 0;
+    background: var(--x2-blue);
+    color: white;
+  }
+
+  #bingung .chapter-open small {
+    color: var(--x2-acid);
+  }
+
+  /* the JOIN / INNER JOIN drawing */
+  .diagram {
+    font-size: clamp(2rem, 4vw, 6rem);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.055em;
+    max-width: none;
+  }
+
+  .diagram-sub {
+    display: block;
+    margin-left: 0.45em;
+    color: var(--x2-blue);
+  }
+
+  .refs {
+    margin-top: 2rem;
+    font-family: var(--x2-mono);
+    font-size: 0.94rem;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  /* ---- WordyChain, on the acid field ---- */
+  #wordychain {
+    background: var(--x2-acid);
+  }
+
+  /* WordyChain opens like a chapter, not a column: name in the left column,
+     the story in the reading column, the two turns full width under them */
+  .wc-copy {
+    display: grid;
+    gap: 0 clamp(1.6rem, 4vw, 4rem);
+  }
+
+  .wc-copy > * {
+    max-width: 54ch;
+  }
+
+  .wc-copy > .chapter-head,
+  .wc-copy > h3,
+  .wc-copy > .chain,
+  .wc-copy > .chain-caption,
+  .wc-copy > .refs {
+    max-width: none;
+  }
+
+  @media (min-width: 701px) {
+    .wc-copy {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.08fr);
+    }
+
+    .wc-copy > .chapter-head {
+      grid-row: 1 / span 2;
+    }
+
+    .wc-copy > h3,
+    .wc-copy > .chain,
+    .wc-copy > p,
+    .wc-copy > .refs {
+      grid-column: 2;
+    }
+  }
+
+  .chain {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 0.4rem 1.4rem;
-    padding-bottom: 0.9rem;
-    border-bottom: 1px solid var(--ink);
-  }
-
-  .work-kicker .n-eyebrow {
-    font-size: 0.58rem;
-  }
-
-  .work-role {
-    font: 500 0.56rem/1.5 var(--font-mono);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    text-align: right;
-  }
-
-  .work-lede {
-    max-width: 36ch;
-    margin-top: clamp(1.6rem, 4vh, 2.8rem);
-    font-size: clamp(0.95rem, 0.35vw + 0.88rem, 1.08rem);
-    line-height: 1.55;
-    color: var(--ink-soft);
-  }
-
-  .work-title {
-    margin-top: auto;
-    padding-top: clamp(2rem, 5vh, 3.6rem);
-    font-family: var(--font-display);
+    gap: 0.2em 0.45em;
+    margin: 0.65em 0;
+    font-size: clamp(1.5rem, 3.25vw, 4.5rem);
     font-weight: 600;
-    font-size: clamp(2.6rem, 5.8vw, 7rem);
-    line-height: 0.83;
+    line-height: 1.3;
     letter-spacing: -0.055em;
   }
 
-  .work-title .n-spot {
-    color: var(--cobalt);
+  .chain li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45em;
   }
 
-  .work-foot {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    margin-top: clamp(1.4rem, 3.6vh, 2.6rem);
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--ink);
-  }
-
-  .work-note {
-    font: 500 0.56rem/1.5 var(--font-mono);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    text-align: right;
-  }
-
-  /* ---- colophon ---------------------------------------------------------- */
-  .work-close {
+  .chain-word {
+    display: inline-flex;
+    align-items: baseline;
     position: relative;
-    display: block;
-    min-height: calc(100svh - var(--bar));
-    padding: 0;
-    overflow: hidden;
-    background: var(--cobalt);
-    color: var(--paper);
-    --ink: #f5f4ef;
-    --ink-soft: #dfe2ff;
-    --ink-faint: #b9c2ff;
-    --rule: rgba(245, 244, 239, 0.26);
-    --wine: var(--acid);
-    --gold: var(--acid);
+    /* the two marks of one word must not split across lines mid-join */
+    white-space: nowrap;
   }
 
-  .work-close :global(.scene) {
-    background: var(--cobalt);
+  /*
+    The letters the server asked for, marked on both sides of each join.
+    - One piece of a join always looks the same, wherever it appears: "u" is
+      cobalt in biru and cobalt in uang, "ang" is ink in uang and ink in angpau.
+    - The two pieces of one word are the two different styles, so the eye can
+      see where one word stops handing letters over and the other starts.
+    The caption names both colours, so colour is never the only clue. Keyed on
+    `data-join`, never on the position of a mark inside its word.
+  */
+  .chain .chain-out[data-join="0"],
+  .chain .chain-in[data-join="0"] {
+    background: var(--x2-blue);
+    color: white;
   }
 
-  .work-close :global(.ws-base) {
-    mix-blend-mode: screen;
+  .chain .chain-out[data-join="1"],
+  .chain .chain-in[data-join="1"] {
+    background: var(--x2-ink);
+    color: var(--x2-acid);
   }
 
-  .work-close .n-eyebrow {
-    color: var(--acid);
+  .chain-arrow {
+    font-weight: 500;
   }
 
-  .work-close .n-eyebrow i {
-    background: var(--acid);
+  /*
+    The caption is a reading line, not a label: body size and the page's own
+    body colour. The emphasised words are set in the display face's heavier
+    weight, which is emphasis inside the same sentence, not a new style.
+  */
+  .chain-caption {
+    font-size: inherit;
+    line-height: 1.46;
+    letter-spacing: inherit;
+    color: var(--x2-ink);
   }
 
-  .work-close :global(.ws-base img) {
-    object-position: 0% 50%;
+  .chain-caption em {
+    font-style: normal;
+    font-weight: 580;
   }
 
-  .work-close-copy {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: min(26rem, 30vw);
-    min-height: calc(100svh - var(--bar));
-    padding: clamp(2.4rem, 5vh, 3.6rem) 0 clamp(2.6rem, 5vh, 3.6rem) var(--pad);
-    background: transparent;
-    border-right: 0;
+  /*
+    Room to land on the last chapter.
+
+    A hash can only scroll as far as the document allows. The harness chapter is
+    the last one on the page, so without ground beneath it the browser stops at
+    the bottom and the chapter's head stays a quarter-screen down — which is
+    what "jump to #harness" then looks like. This is not decoration: it is the
+    space the last chapter needs in order to arrive at the top like the others.
+  */
+  .chapter--short {
+    /* one screen of ground beneath the last chapter, so its head can reach the
+       top of the viewport when a link jumps straight to it */
+    padding-bottom: max(calc(var(--x2-space) * 2.2), 62vh);
   }
 
-  .work-close-title {
-    margin-top: auto;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(2.2rem, 3.6vw, 4.6rem);
-    line-height: 0.84;
-    letter-spacing: -0.055em;
+  /* ---- harness ---- */
+  .chapter--short {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.08fr);
+    gap: 5vw;
+    align-items: start;
   }
 
-  .work-close-title .n-spot {
-    color: var(--acid);
+  .chapter--short h2 {
+    font-size: clamp(1.9rem, 3.65vw, 5rem);
+    overflow-wrap: anywhere;
   }
 
-  .work-close-foot {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.1rem;
-    margin-top: clamp(1.4rem, 3.4vh, 2.4rem);
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--rule);
+  /* ---- tablet ---- */
+  @media (max-width: 930px) {
+    .chapter-open,
+    .chapter-body,
+    .chapter--short,
+    .title {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
   }
 
-  .work-close .cover-lede {
-    color: var(--ink-soft);
-    font-size: 0.94rem;
-    line-height: 1.55;
-  }
-
-  .work-close .folio {
-    z-index: 2;
-    -webkit-text-stroke-color: rgba(245, 244, 239, 0.22);
-  }
-
-  @media (max-width: 980px) {
-    .work-grid {
-      grid-template-columns: minmax(0, 1fr);
-      min-height: 0;
+  /* ---- phone ---- */
+  @media (max-width: 700px) {
+    .title,
+    .chapter-open,
+    .chapter-body,
+    .chapter--short {
+      grid-template-columns: 100%;
+      gap: 1.5rem;
     }
 
-    .work-art {
-      min-height: 56svh;
-      order: -1;
-      border-right: 0;
-      border-bottom: 1px solid var(--ink);
-    }
-
-    .work-copy {
-      padding-top: clamp(1.4rem, 4vh, 2.2rem);
-      padding-bottom: 2.4rem;
-    }
-
-    .work-title {
+    .chapter-body {
       margin-top: 2rem;
-      padding-top: 0;
-      font-size: min(clamp(2.4rem, 11vw, 4.4rem), 12.2vw);
-      overflow-wrap: anywhere;
     }
 
-    .work-foot {
-      flex-direction: column;
-      align-items: flex-start;
+    .chapter h2 {
+      font-size: clamp(2.8rem, 14vw, 4.6rem);
     }
 
-    .work-note {
-      text-align: left;
+    /* the drawing is decoration in a margin; on a phone it only takes space */
+    .diagram {
+      display: none;
     }
 
-    .work-cover .spread-band {
-      position: static;
+    /*
+      On a phone the WordyChain chapter is one column, so every block would sit
+      0 px from the next. Measured: the name, the opening paragraph, the chain
+      heading and its first paragraph each get 20 px, and the two text blocks
+      around the chain get 24 px.
+    */
+    .wc-copy {
+      row-gap: 20px;
     }
 
-    .work-close {
-      display: flex;
-      flex-direction: column;
+    /* the name hands over to the opening paragraph at 20px */
+    .wc-copy > .chapter-head + p,
+    .wc-copy > .chapter-head + p + p,
+    .chain-caption + p {
+      margin-top: 0;
     }
 
-    .work-close :global(.scene) {
-      position: relative;
-      inset: auto;
-      height: 46svh;
-      min-height: 280px;
-      border-bottom: 1px solid var(--ink);
+    /*
+      The chain and its caption sit in the grid's own rows (20px apart), and the
+      chain keeps 16px between its glyphs and the rows around it. `.chain` is a
+      flex container whose single line is taller than the frame the font asks
+      for, so the measured gap is 20px + 16px + 0.25em of line box: 52px above
+      and 36px below at 390, which is the spacing the eye reads.
+    */
+    .wc-copy > .chapter-head + p + p + h3 {
+      margin-top: 40px;
     }
 
-    .work-close-copy {
-      width: auto;
-      min-height: 0;
-      padding: 1.4rem var(--pad) 2.4rem;
-      border-right: 0;
-      background: var(--cobalt);
+    .chain {
+      margin: 16px 0 0;
+      font-size: 7vw;
     }
 
-    .work-close :global(.ws-base img) {
-      object-position: 64% 50%;
+    .chain-caption {
+      margin: 0;
     }
 
-    .work-close-title {
-      margin-top: 1.2rem;
-      font-size: min(clamp(2.1rem, 10.6vw, 3.6rem), 12vw);
-      overflow-wrap: anywhere;
+    .chapter--short h2 {
+      font-size: clamp(1.6rem, 7.4vw, 2.4rem);
+    }
+
+    .chapter--short > div > p:first-child {
+      margin-top: 0;
+    }
+  }
+
+  /* the harness chapter keeps its name and story apart when they stack */
+  @media (max-width: 700px) {
+    .chapter--short {
+      row-gap: 20px;
     }
   }
 </style>

@@ -1,4 +1,6 @@
 node_modules/
+# a local worktree may link the parent install; a link is not a dependency
+node_modules
 dist/
 .astro/
 test-results/
@@ -6,3 +8,5 @@ playwright-report/
 art-incoming/
 
 .design-shots/
+
+dist-preview/

@@ -1,0 +1,746 @@
+/*
+  Phase 2C · candidate styles.
+
+  The visual system comes from `preview/` in the Phase 2C package, which the
+  owner reviewed. It is reproduced here as code — same measured relationships,
+  same palette, same type roles — rather than as a copy of the package's HTML.
+
+  Kept from the reference because they carry the composition:
+  - one electric field per room: cobalt, acid, ink, paper;
+  - the garden cropped off the frame with a hard, irregular left edge;
+  - the name set as two lines, the second in cobalt and stepped in;
+  - 1px rules as the only "chrome"; no shadows, radii, gradients or glass;
+  - display type tracked in, mono for labels, Caveat for the single alias.
+
+  Scoped to `body.x2`, so nothing here reaches the release pages or /x/.
+
+  Type roles: the reference set the body in a grotesque and every small label in
+  a heavy slap-style mono. That mono is a commercial face without an open
+  licence. The candidate uses JetBrains Mono (SIL OFL, self-hosted) for the same
+  role, which keeps the metered, slab-ish rhythm without borrowing a commercial
+  typeface's identity.
+*/
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-semibold.woff2") format("woff2");
+}
+
+:root {
+  --x2-paper: #f4f3ed;
+  --x2-ink: #121110;
+  --x2-blue: #153aff;
+  --x2-acid: #e3ff13;
+  --x2-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --x2-pad: clamp(18px, 3.6vw, 90px);
+  --x2-space: clamp(44px, 5.7vw, 108px);
+  --x2-line: 1px solid var(--x2-ink);
+}
+
+html {
+  scroll-padding-top: 12px;
+  background: var(--x2-paper);
+  color: var(--x2-ink);
+}
+
+.x2 {
+  margin: 0;
+  background: var(--x2-paper);
+  color: var(--x2-ink);
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(1.075rem, 1.38vw, 1.48rem);
+  font-weight: 440;
+  line-height: 1.46;
+  letter-spacing: -0.012em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.x2 *,
+.x2 *::before,
+.x2 *::after {
+  box-sizing: border-box;
+}
+
+.x2 :where(h1, h2, h3, p, ol, ul) {
+  margin: 0;
+}
+
+.x2 :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+.x2 > main > *,
+.x2 > footer {
+  max-width: 2100px;
+  margin-inline: auto;
+}
+
+.x2 img {
+  display: block;
+  max-width: 100%;
+}
+
+.x2 a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.x2 a:hover {
+  color: var(--x2-blue);
+}
+
+.x2 a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* external links carry the arrow the site already uses */
+.x2 :where(p, .refs, .repo, .jmat) a[href^="https:"]::after {
+  content: " ↗";
+  font-size: 0.8em;
+}
+
+.x2 p {
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+
+.x2 p + p,
+.x2 p + h3 {
+  margin-top: 1em;
+}
+
+.x2 :where(h1, h2, h3) {
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  font-weight: 590;
+  overflow-wrap: anywhere;
+}
+
+.x2 h1 {
+  font-size: clamp(3.15rem, 8vw, 10rem);
+}
+
+.x2 h2 {
+  font-size: clamp(2.2rem, 4.9vw, 6.5rem);
+}
+
+.x2 h3 {
+  font-size: clamp(1.6rem, 2.7vw, 3.3rem);
+  letter-spacing: -0.035em;
+}
+
+.x2 h3 strong,
+.x2 h2 strong {
+  font-weight: inherit;
+}
+
+.x2 h1 + p,
+.x2 h2 + p,
+.x2 h3 + p {
+  margin-top: 1.2rem;
+}
+
+/* ---- the mono voice: labels, captions, folios, the tracklist ---- */
+.x2 :where(small, .x2-label, .x2-nav, .x2-folio, .x2-tracks, .x2-refs, .x2-hero-sub) {
+  font-family: var(--x2-mono);
+  font-size: clamp(0.73rem, 0.82vw, 0.92rem);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.035em;
+}
+
+.x2 :where(small, .x2-label, .x2-folio) {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.x2 small {
+  display: block;
+  margin-bottom: 12px;
+}
+
+/* ---- skip link ---- */
+.x2-skip {
+  position: absolute;
+  top: -200px;
+  left: 1rem;
+  z-index: 5;
+  padding: 0.8rem;
+  background: var(--x2-acid);
+}
+
+.x2-skip:focus {
+  top: 6px;
+}
+
+/* ---- bar ---- */
+.x2-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0 var(--x2-pad);
+  border-bottom: var(--x2-line);
+}
+
+.x2-bar a {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.x2-mark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  /* the ring must not hang past the bar's own rule */
+  outline-offset: -3px;
+  gap: 12px;
+  font-family: var(--x2-mono);
+  font-size: clamp(0.73rem, 0.82vw, 0.92rem);
+  font-weight: 500;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.x2-mark svg {
+  width: 42px;
+  height: auto;
+  fill: var(--x2-blue);
+}
+
+.x2-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(14px, 2vw, 48px);
+  min-width: 0;
+}
+
+.x2-nav a {
+  padding: 19px 0;
+}
+
+/* the active mark: colour plus an underline, so it never relies on colour alone */
+.x2-nav a[aria-current="page"],
+.x2-mark[aria-current="page"] {
+  color: var(--x2-blue);
+}
+
+.x2-nav a[aria-current="page"] {
+  box-shadow: inset 0 -3px var(--x2-blue);
+}
+
+.x2-mark[aria-current="page"] {
+  box-shadow: inset 0 -3px var(--x2-blue);
+}
+
+/*
+  Contact is separated by a rule that needs its own room. `.x2-nav a` sets
+  `padding: 19px 0`, i.e. 0 on the left, and the rule had been drawing on the C
+  because it measured from the glyph, not from the link box. The padding is now
+  in `em`, so it grows with the text and the rule cannot touch the C, at any
+  size, including a doubled one.
+*/
+.x2-nav a.x2-nav-contact {
+  padding-inline-start: 0.8em;
+  border-left: var(--x2-line);
+}
+
+/* ---- shared page furniture ---- */
+.x2 :where(.x2-pad) {
+  padding-inline: var(--x2-pad);
+}
+
+.x2 :where(.x2-spread) {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.08fr);
+  gap: 5vw;
+  align-items: start;
+  padding: var(--x2-space) var(--x2-pad);
+  border-top: var(--x2-line);
+}
+
+.x2 :where(main > :first-child) {
+  border-top: 0;
+}
+
+.x2 .x2-spread h2 {
+  max-width: 16ch;
+}
+
+.x2 .x2-spread h3 {
+  margin-bottom: 1rem;
+}
+
+/* a link row: the reference's one CTA shape */
+.x2 :where(.x2-cta) {
+  display: block;
+  position: relative;
+  padding: 0.35em 2em 0.45em 0;
+  border-bottom: var(--x2-line);
+  font-weight: 580;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.x2 :where(.x2-cta)::after {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  right: 0.12em;
+  transform: translateY(-50%);
+  color: var(--x2-blue);
+  font-size: 1.35em;
+}
+
+.x2 :where(.x2-cta-note) {
+  display: block;
+  margin-top: 0.25em;
+  font-family: var(--x2-mono);
+  font-size: clamp(0.73rem, 0.82vw, 0.92rem);
+  font-weight: 500;
+  letter-spacing: 0.035em;
+  color: var(--x2-ink);
+}
+
+/* ---- contact ---- */
+.x2 .x2-contact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5vw;
+  align-items: end;
+  padding: var(--x2-space) var(--x2-pad);
+  border-top: var(--x2-line);
+}
+
+.x2 .x2-contact h2 {
+  font-family: var(--font-hand);
+  font-size: clamp(4rem, 7.5vw, 10rem);
+  font-weight: 550;
+  line-height: 0.9;
+  letter-spacing: 0;
+  color: var(--x2-blue);
+}
+
+.x2 .x2-contact-address {
+  align-self: end;
+  text-align: right;
+}
+
+.x2 .x2-contact-mail {
+  font-size: clamp(1.25rem, 2.5vw, 3.5rem);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.x2 .x2-contact-links {
+  margin-top: 0.7rem;
+  margin-left: auto;
+  max-width: 54ch;
+}
+
+/* ---- type for the reading column ---- */
+.x2 .x2-lead {
+  font-size: clamp(1.25rem, 1.87vw, 2.65rem);
+  line-height: 1.25;
+  letter-spacing: -0.027em;
+}
+
+/* ==========================================================================
+   The page-change cover
+   ==========================================================================
+
+   A register mark on a sheet of ink. Covered is a state a document can *arrive
+   in*, so it carries no transition of its own; `data-animate` is the permission
+   to move between the two, and only the side that is actually moving turns it
+   on. The geometry is a circle clipped from the press point, so the sheet grows
+   out of the visitor's own click instead of appearing around it. */
+
+.pc-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: var(--x2-blue);
+  clip-path: circle(0% at var(--ox, 50%) var(--oy, 50%));
+}
+
+.pc-cover[data-state="covered"] {
+  clip-path: circle(150% at var(--ox, 50%) var(--oy, 50%));
+  pointer-events: auto;
+}
+
+/* Covering takes 460ms — the press is the moment to feel. Uncovering takes 420:
+   the wait already happened behind the sheet. */
+.pc-cover[data-animate] {
+  transition: clip-path 0.46s cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+.pc-cover[data-animate][data-state="idle"] {
+  transition-duration: 0.42s;
+}
+
+.pc-cover-sheet {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.pc-cover[data-state="covered"] .pc-cover-sheet {
+  opacity: 1;
+  transition: opacity 0.2s ease 0.08s;
+}
+
+.pc-cover-mark {
+  width: 3.25rem;
+  height: 3.25rem;
+  fill: none;
+  stroke-width: 1;
+}
+
+.pc-cover-ghosts {
+  transform-box: view-box;
+  transform-origin: 14px 14px;
+}
+
+/* only the covered sheet turns the mark: an idle page must not repaint it */
+.pc-cover[data-state="covered"] .pc-cover-ghosts {
+  animation: pc-cover-feed 9s linear infinite;
+  animation-delay: var(--cover-delay, 0s);
+}
+
+.pc-cover-ghost--red {
+  stroke: #ff5a3c;
+}
+
+.pc-cover-ghost--cyan {
+  stroke: #00d4ff;
+}
+
+.pc-cover-ink {
+  stroke: var(--x2-acid);
+}
+
+.pc-cover-label {
+  margin: 0;
+  font: 500 0.625rem/1 var(--x2-mono);
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--x2-acid) 82%, transparent);
+}
+
+@keyframes pc-cover-feed {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- the reading line, under the bar ---- */
+.x2-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 2px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.x2-progress span {
+  display: block;
+  height: 100%;
+  background: var(--x2-blue);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   Entrances
+   ==========================================================================
+
+   The entrance poses are declared only when the module is running
+   (`html[data-motion]`), so the no-JS page and the reduced-motion page are the
+   finished page: every rule below settles to the printed state and no element
+   ever depends on a script arriving to become visible. The animations
+   themselves are `fill: backwards`, so the pose is taken from this stylesheet
+   during the delay and then handed to the compositor. */
+
+/* A headed line rises out of its own mask. The mask is the line's box; the
+   padding and the negative margin give the glyphs room for descenders and
+   overshoot without changing the block's height. */
+.x2-line {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.06em 0.12em;
+  margin-block: -0.06em -0.12em;
+}
+
+html[data-motion] [data-line] {
+  will-change: transform;
+}
+
+/* Artwork comes into register: off its centre, a touch large, then printed true. */
+html[data-motion] [data-plate] {
+  will-change: transform;
+}
+
+/* ==========================================================================
+   The scroll-linked layer
+   ==========================================================================
+
+   Sections mark themselves `data-inview` once, on first approach. Only then do
+   the rules they own get drawn and the folios settle — never the other way
+   round, so scrolling back up finds a page that is already set. */
+
+/*
+  A drawn rule. It is only collapsed while its section is still waiting to be
+  reached, and "waiting" is a state the module has to be running to create —
+  the page without script, and the page under reduced motion, hand back the
+  finished rule. When the section does come into view the rule is drawn once and
+  keeps its printed state, so scrolling back up never erases a page.
+*/
+.x2-draw {
+  transform-origin: 0 50%;
+}
+
+[data-section][data-inview] .x2-draw {
+  animation: x2-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes x2-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---- a link that knows where it goes ----
+   The arrow is not decoration parked at the end of the line: it is the
+   direction, so it is the thing that moves. Under a fine pointer the whole row
+   lifts its hairline; with the keyboard the same lift runs on focus, so the two
+   inputs see the same response. */
+.x2-cta::after {
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), color 0.32s ease;
+}
+
+.x2-cta::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 1px;
+  background: var(--x2-blue);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.x2-cta:hover::after,
+.x2-cta:focus-visible::after {
+  transform: translate(0.22em, -50%);
+}
+
+.x2-cta:hover::before,
+.x2-cta:focus-visible::before {
+  transform: scaleX(1);
+}
+
+/* the nav's current room keeps its mark and gains a hairline of its own */
+.x2-nav a:not([aria-current]) {
+  position: relative;
+}
+
+.x2-nav a:not([aria-current])::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.x2-nav a:not([aria-current]):hover::after,
+.x2-nav a:not([aria-current]):focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ---- reduced motion ----
+   The visitor asked for no motion. The sheet, the entrances and the drawn
+   rules all go; every element is left in its printed state. */
+@media (prefers-reduced-motion: reduce) {
+  .pc-cover {
+    display: none;
+  }
+
+  .x2-cta::after,
+  .x2-cta::before,
+  .x2-nav a::after {
+    transition: none;
+  }
+
+  [data-section][data-inview] .x2-draw {
+    animation: none;
+  }
+}
+
+html.motion-off .pc-cover {
+  display: none;
+}
+
+/* ---- responsive: one breakpoint set, shared by every page ---- */
+@media (max-width: 930px) {
+  .x2 .x2-mark-name {
+    display: none;
+  }
+
+  .x2 .x2-spread {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
+@media (max-width: 700px) {
+  /*
+    The page's own media queries live in each page's style block and come later
+    in the cascade. Those blocks are written as `.alias, .tamu { … }`, i.e. 0-1-0
+    — the same weight as `.x2 :where(.x2-spread, .x2-contact)` here for the
+    elements they share — so this rule says what it means explicitly with
+    `!important`, and it is the ONLY place in this stylesheet that does.
+  */
+  .x2 :where(.x2-spread, .x2-contact) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /*
+    The phone bar is ONE row at normal text size: the wordmark, then About,
+    Work, Challenges, Writing and Contact. The one Home link is the wordmark
+    (mark only, name for screen readers), so `aria-current` always sits on a
+    visible link. At a doubled text size the nav takes its own row under the
+    wordmark — it is ONE element, so a single flex-wrap breaks the bar exactly
+    where the review asks it to, and the page never widens.
+  */
+  #x2-bar {
+    flex-wrap: wrap;
+    gap: 0 clamp(4px, 1.6vw, 8px);
+    height: auto;
+    padding-inline: clamp(4px, 1.6vw, 14px);
+  }
+
+  /*
+    The wordmark is the one Home link, so its target is a full 44px square on a
+    phone even though the mark itself is drawn smaller (and the name is hidden
+    below 930px: the accessible name still says Home).
+  */
+  .x2-mark {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  .x2 .x2-mark svg {
+    width: 8vw;
+    max-width: 40px;
+  }
+
+  /*
+    At doubled text the longest label is about 47% of the phone's width, so the
+    bar has to give the links one more line: it wraps INSIDE the nav, and the
+    nav may not shrink below its longest word (`min-width` removed, `0 1 auto`).
+  */
+  #x2-nav {
+    flex-wrap: wrap;
+    row-gap: 0;
+    min-width: 0;
+    flex: 0 1 auto;
+    /*
+      Smaller than the 3vw used before, so the bar stays ONE row: the rule left
+      of Contact and its 6px gap come out of this budget, and a phone can spend
+      them without pushing the links onto a second line at normal text size.
+      The doubled-text case wraps the bare text, never a link.
+    */
+    gap: 0 clamp(6px, 1.8vw, 20px);
+    /*
+      The links are set in the body face on a phone, not in the mono: at 320 the
+      mono label was 9.2px and the letters crowded. Inter Tight at 12px reads the
+      same words with less width (preview.css, adopted here in the breakpoint
+      that owns the phone bar). Only the nav changes; the wordmark, the labels,
+      the alias and every caption keep their own faces.
+    */
+    font: 540 0.75rem/1.45 "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: 0;
+  }
+
+  #x2-nav a {
+    padding: 16px 0;
+    white-space: nowrap;
+  }
+
+  /*
+    The rule keeps a fixed gap from the C at every text size. It is a bare
+    border on this element, so its distance from the glyph is the padding, and
+    the padding is in px on a phone: no text size can pull the rule onto the C.
+  */
+  #x2-nav .x2-nav-contact {
+    padding-inline-start: 6px;
+  }
+
+  .x2 :where(.x2-spread, .x2-contact) {
+    gap: 1.5rem;
+  }
+
+  .x2 .x2-contact-address {
+    text-align: left;
+  }
+
+  .x2 .x2-contact-links {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 354px) {
+  #x2-bar {
+    padding-inline: 5px;
+  }
+
+  /* the narrowest phones: one row, 6px between links, 6px between the rule and the C */
+  #x2-nav {
+    gap: 0 6px;
+    /* the 12px of the phone block above; only the tracking tightens a little */
+    letter-spacing: -0.005em;
+  }
+
+  #x2-nav .x2-nav-contact {
+    padding-inline-start: 6px;
+  }
+
+  .x2 .x2-mark svg {
+    width: 24px;
+  }
+}

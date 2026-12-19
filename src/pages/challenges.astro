@@ -1,526 +1,239 @@
 ---
 /**
- * Challenges: the set as a printed chart and a contact sheet.
+ * Challenges.
  *
- * The cover is the chart itself, with the statement printed over it and the
- * counts on a wine band at the foot. Below, the twenty-two challenges are a
- * contact sheet — one cell per challenge, grouped by event, filtered by hand.
+ * Three selected challenges first, then the archive the site already records.
+ * Every name links to its own directory in the repository; those links were
+ * resolved during Phase 2A and are checked again in the Phase 2C QA.
  */
-import Night from "../layouts/Night.astro";
-import ChallengeMap from "../components/art/ChallengeMap.astro";
-import Glyph from "../components/art/Glyph.astro";
-import PrintMarks from "../components/art/PrintMarks.astro";
-import Scene from "../components/art/Scene.astro";
-import { ART } from "../lib/art";
-import { ownerName } from "../lib/portfolio";
+import Shell from "../components-prod/Shell.astro";
+import { archive, events, selected } from "../content-prod/challenges";
+import { challenges as copy } from "../content-prod/copy";
 
-const REPO = "https://github.com/FlaBBB/ctf-challenges";
+const BASE = "https://github.com/FlaBBB/ctf-challenges/tree/HEAD/";
+const groups = events.map((event) => ({ event, rows: archive.filter((c) => c.event === event) }));
+const byName = new Map(archive.map((c) => [c.name, c]));
+const year = (event: string) => event.match(/\d{4}/)?.[0] ?? "";
+const years = [...new Set(events.map(year))].sort();
+const span = copy.spanPhrase(years[0] ?? "", years[years.length - 1] ?? "");
+const total = archive.length;
 
-type Challenge = {
-  name: string;
-  event: string;
-  category: string;
-  difficulty: "Beginner" | "Easy" | "Medium" | "Hard";
-};
+/** The number words the sentence needs, kept in one place with the data. */
+const numberWord = (n: number) =>
+  ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"][n] ?? String(n);
 
-const CHALLENGES: Challenge[] = [
-  { name: "OhNoo", event: "SNI CTF 2024", category: "Reverse", difficulty: "Medium" },
-  { name: "wleee", event: "SNI CTF 2024", category: "Reverse", difficulty: "Medium" },
-  { name: "Baby game", event: "Seleksi Internal LKS 2024", category: "Binary Exploitation", difficulty: "Easy" },
-  { name: "Ez game", event: "Seleksi Internal LKS 2024", category: "Binary Exploitation", difficulty: "Easy" },
-  { name: "The game", event: "Seleksi Internal LKS 2024", category: "Binary Exploitation", difficulty: "Medium" },
-  { name: "bibit", event: "Seleksi Internal LKS 2024", category: "Reverse", difficulty: "Easy" },
-  { name: "rrec", event: "Seleksi Internal LKS 2024", category: "Web", difficulty: "Medium" },
-  { name: "titik-akhir", event: "Seleksi Internal LKS 2024", category: "Web", difficulty: "Easy" },
-  { name: "your-passcode-sir", event: "Seleksi Internal LKS 2024", category: "Reverse", difficulty: "Beginner" },
-  { name: "Need Architect for This", event: "Cyber Sentrix 2024", category: "Reverse", difficulty: "Medium" },
-  { name: "SBasc", event: "Perisai Aegis CTF 2025", category: "Blockchain", difficulty: "Medium" },
-  { name: "SMed", event: "Perisai Aegis CTF 2025", category: "Blockchain", difficulty: "Hard" },
-  { name: "Denasm", event: "META4SEC 2025", category: "Reverse", difficulty: "Hard" },
-  { name: "SeeSharpKnife", event: "META4SEC 2025", category: "Reverse", difficulty: "Hard" },
-  { name: "Intorvert", event: "Wreck-It 6.0 2025", category: "Reverse", difficulty: "Hard" },
-  { name: "Jajajaja", event: "SNI CTF 2025", category: "Reverse", difficulty: "Medium" },
-  { name: "S_mall_oC", event: "SNI CTF 2025", category: "Reverse / pwn", difficulty: "Hard" },
-  { name: "againN2", event: "SNI CTF 2025", category: "Reverse", difficulty: "Easy" },
-  { name: "oh pinst", event: "SNI CTF 2025", category: "Reverse", difficulty: "Medium" },
-  { name: "LCM", event: "PLAYIT CTF 2026", category: "Reverse", difficulty: "Medium" },
-  { name: "PSVM", event: "PLAYIT CTF 2026", category: "Reverse", difficulty: "Medium" },
-  { name: "SharpDF", event: "PLAYIT CTF 2026", category: "Reverse", difficulty: "Hard" },
-];
-
-const FAMILIES: Record<string, string> = {
-  "Binary Exploitation": "pwn",
-  Web: "web",
-  Blockchain: "blockchain",
-};
-const familyOf = (category: string) =>
-  category.startsWith("Reverse") ? "reverse" : (FAMILIES[category] ?? "other");
-
-const LEVELS: Record<Challenge["difficulty"], number> = {
-  Beginner: 1,
-  Easy: 2,
-  Medium: 3,
-  Hard: 4,
-};
-
-const ORDER = [
-  "SNI CTF 2024",
-  "Seleksi Internal LKS 2024",
-  "Cyber Sentrix 2024",
-  "Perisai Aegis CTF 2025",
-  "META4SEC 2025",
-  "Wreck-It 6.0 2025",
-  "SNI CTF 2025",
-  "PLAYIT CTF 2026",
-];
-
-const groups = ORDER.map((event) => ({
-  event,
-  challenges: CHALLENGES.filter((challenge) => challenge.event === event),
-}));
-
-const counts = {
-  total: CHALLENGES.length,
-  events: groups.length,
-  reverse: CHALLENGES.filter((challenge) => challenge.category.startsWith("Reverse")).length,
-  hard: CHALLENGES.filter((challenge) => challenge.difficulty === "Hard").length,
-};
-
-const filters = [
-  { value: "all", label: "All", count: counts.total },
-  { value: "reverse", label: "Reverse", count: counts.reverse },
-  {
-    value: "pwn",
-    label: "Binary exploitation",
-    count: CHALLENGES.filter((challenge) => familyOf(challenge.category) === "pwn").length,
-  },
-  {
-    value: "web",
-    label: "Web",
-    count: CHALLENGES.filter((challenge) => familyOf(challenge.category) === "web").length,
-  },
-  {
-    value: "blockchain",
-    label: "Blockchain",
-    count: CHALLENGES.filter((challenge) => familyOf(challenge.category) === "blockchain").length,
-  },
-];
+/**
+ * The master content's own sentence, with only its counts taken from the data.
+ * `{events}` is a word from the event count, `{span}` the years the events
+ * cover, `{most}` the qualifier the archive itself supports. Page, meta
+ * description and archive therefore always agree.
+ */
+const reverseCount = archive.filter((c) => /reverse/i.test(c.category ?? "")).length;
+const intro = copy.body
+  .replace("{events}", numberWord(events.length))
+  .replace("{span}", span)
+  .replace("{most}", reverseCount > total / 2 ? "Most" : "Some");
 ---
 
-<Night
-  title={`Challenges — ${ownerName}`}
-  metaDescription="22 CTF challenges I wrote for 8 events, with source and the file players received."
-  path="/challenges/"
->
-  <section class="spread chal-cover" aria-labelledby="challenges-title">
-    <div class="chal-map" data-in aria-hidden="true">
-      <ChallengeMap labels={false} cover />
-    </div>
-    <PrintMarks chips={false} />
-
-    <div class="chal-panel" data-in>
-      <div class="chal-kicker">
-        <p class="n-eyebrow"><i></i>03 — Challenges</p>
-        <p class="chal-count">{counts.total} / {counts.events}</p>
-      </div>
-      <h1 id="challenges-title" class="chal-title">
-        <span class="n-line"><span data-line>Challenges I</span></span>{" "}
-        <span class="n-line"><span data-line>wrote for <span class="n-spot">other people</span></span></span>{" "}
-        <span class="n-line"><span data-line>to break.</span></span>
-      </h1>
-      <p class="chal-lede">
-        {counts.total} challenges across {counts.events} events, from a school
-        selection to public CTFs. Most are reverse engineering; the rest are binary
-        exploitation, web, and blockchain. Every one ships its source, the file
-        players received, and a solver or a written route.
-      </p>
-      <a class="n-link" href={REPO}>
-        ctf-challenges on GitHub <span class="n-arrow" aria-hidden="true">↗</span>
-      </a>
-    </div>
-
-    <div class="spread-band spread-band--cobalt">
-      <ul>
-        <li>{counts.total} authored</li>
-        <li>{counts.events} events</li>
-        <li>{counts.reverse} reverse</li>
-        <li>{counts.hard} rated hard</li>
-      </ul>
-      <a href="#set">See all {counts.total} ↓</a>
+<Shell doc="challenges" title="CTF challenges — Fikri Muhammad Abdillah" description={intro}>
+  <section class="hero" aria-labelledby="ch-h" data-section>
+    <div>
+      <h1 id="ch-h"><span class="x2-line" data-line>{copy.heading}</span></h1>
+      <!--
+        One source for the counts: the archive and events data. "Eight events"
+        is worded from the same number, so the sentence cannot say "1 events";
+        the year span comes from the event years. Everything else is the copy.
+      -->
+      <p class="x2-lead">{intro}</p>
+      <p class="repo"><a href={copy.repo.href} target="_blank" rel="noopener">{copy.repo.label}</a></p>
     </div>
   </section>
 
-  <section class="n-band" id="set" aria-labelledby="matrix-title">
-    <div class="n-wrap">
-      <div class="sheet-head">
+  <section class="selected" aria-labelledby="sel-h" data-section>
+    <h2 id="sel-h">{copy.selectedHeading}</h2>
+    <div>
+      {selected.map((s) => {
+        const row = byName.get(s.name);
+        return (
+          <section>
+            <h3><a href={BASE + s.dir}>{s.name}</a></h3>
+            <small>{s.event} · {row?.category} · {row?.difficulty}</small>
+            <p>{s.line}</p>
+          </section>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="archive" aria-labelledby="arch-h" data-section>
+    <h2 id="arch-h">{copy.archiveHeading.replace("22", String(total))}</h2>
+    {groups.map((g) => (
+      <section>
+        <h3>{g.event}</h3>
         <div>
-          <p class="n-eyebrow" data-in><i></i>The set, by event</p>
-          <h2 id="matrix-title" class="n-h2" data-in style="margin-top: 1rem">
-            All {counts.total}, grouped by event.
-          </h2>
-          <p class="sheet-lede" data-in>
-            Some are small: <em>your-passcode-sir</em> is eighteen sequential
-            comparisons. Some are not: <em>SharpDF</em> encodes its cipher as a
-            338-node graph, and <em>Intorvert</em> has three anti-disassembly layers,
-            ptrace, and a timing guard.
-          </p>
+          {g.rows.map((row) => (
+            <a href={BASE + row.dir}>
+              <span>{row.name}</span>
+              <span>{row.category}</span>
+              <small>{row.difficulty}</small>
+            </a>
+          ))}
         </div>
-        <div class="sheet-tools" data-in>
-          <div class="n-filters" role="group" aria-label="Filter challenges by category">
-            {filters.map((filter) => (
-              <button
-                class="n-filter"
-                type="button"
-                data-filter={filter.value}
-                aria-pressed={filter.value === "all" ? "true" : "false"}
-              >
-                {filter.label} <span class="n-num">{filter.count}</span>
-              </button>
-            ))}
-          </div>
-          <p class="n-mono" data-matrix-count aria-live="polite">{counts.total} shown</p>
-        </div>
-      </div>
-
-      <div data-matrix>
-        {groups.map((group) => (
-          <div class="sheet-group" data-event data-total={group.challenges.length}>
-            <p class="sheet-event">
-              <span>{group.event}</span>
-              <span class="n-event-meta">
-                {group.challenges.length} challenge{group.challenges.length === 1 ? "" : "s"}
-              </span>
-            </p>
-            <ul class="sheet">
-              {group.challenges.map((challenge) => (
-                <li class="sheet-cell" data-challenge data-family={familyOf(challenge.category)}>
-                  <span class="sheet-mark" aria-hidden="true">
-                    <Glyph name={familyOf(challenge.category)} size={22} />
-                  </span>
-                  <span class="sheet-name">{challenge.name}</span>
-                  <span class="sheet-meta">
-                    <span>{challenge.category}</span>
-                    <span class="n-diff" data-level={LEVELS[challenge.difficulty]}>
-                      <span class="n-diff-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                      <span class="n-diff-label">{challenge.difficulty}</span>
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </div>
+      </section>
+    ))}
   </section>
-
-  <section class="spread chal-close" aria-labelledby="challenges-close">
-    <Scene
-      layers={[
-        { src: ART.chalField!, class: "cs-base", fit: "cover" },
-      ]}
-    />
-    <div class="chal-close-copy">
-      <p class="n-eyebrow" data-in><i></i>The repository</p>
-      <h2 id="challenges-close" class="chal-close-title" data-in>
-        Every challenge<br />ships <span class="n-spot">its source.</span>
-      </h2>
-      <p class="cover-lede" data-in>
-        Each folder has the source, the file players received, and a solver or
-        writeup. The README lists the events.
-      </p>
-      <a class="n-link" data-in href={REPO}>
-        github.com/FlaBBB/ctf-challenges <span class="n-arrow" aria-hidden="true">↗</span>
-      </a>
-    </div>
-    <span class="folio" aria-hidden="true">04</span>
-  </section>
-</Night>
+</Shell>
 
 <style>
-  .chal-cover {
-    min-height: calc(100svh - var(--bar));
+  .hero {
+    background: var(--x2-ink);
+    color: white;
+    padding: clamp(2rem, 4.2vw, 4.2rem) var(--x2-pad);
   }
 
-  .chal-cover::before {
-    content: "";
-    position: absolute;
-    z-index: 0;
-    top: -24%;
-    right: -12%;
-    width: 46vw;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--acid);
-  }
-
-  .chal-map {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    opacity: 1;
-    mix-blend-mode: multiply;
-  }
-
-  .chal-map :global(.challenge-map) {
-    width: 100%;
-    height: 100%;
-  }
-
-  .chal-panel {
-    position: absolute;
-    z-index: 3;
-    left: var(--pad);
-    bottom: 6.6rem;
-    width: min(44rem, 54vw);
-    padding: clamp(1.1rem, 2vw, 1.6rem);
-    background: var(--paper);
-    border: 1px solid var(--ink);
-    border-left: 6px solid var(--cobalt);
-  }
-
-  .chal-kicker {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.4rem 1rem;
-    padding-bottom: 0.7rem;
-    border-bottom: 1px solid var(--ink);
-  }
-
-  .chal-count {
-    font: 500 0.56rem/1.4 var(--font-mono);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-
-  .chal-title {
-    margin-top: 0.9rem;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(2.4rem, 4.2vw, 5rem);
-    line-height: 0.84;
-    letter-spacing: -0.055em;
-  }
-
-  .chal-title .n-spot {
-    color: var(--cobalt);
-  }
-
-  .chal-lede {
-    max-width: 46ch;
-    margin-top: 0.9rem;
-    font-size: 0.94rem;
-    line-height: 1.55;
-    color: var(--ink-soft);
-  }
-
-  .chal-panel .n-link {
-    margin-top: 0.8rem;
-  }
-
-  .chal-cover .folio {
-    -webkit-text-stroke-color: color-mix(in srgb, var(--ink) 20%, transparent);
-  }
-
-  .sheet-head {
+  .hero > div {
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: var(--gap);
+    grid-template-columns: 1.15fr 1fr;
+    column-gap: clamp(2rem, 6vw, 7rem);
     align-items: end;
-    margin-bottom: clamp(1.6rem, 4vh, 2.6rem);
   }
 
-  .sheet-tools {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.7rem;
+  .hero h1 {
+    font-size: clamp(3rem, 6.4vw, 9rem);
+    line-height: 0.88;
+    margin-bottom: 1.2rem;
   }
 
-  .sheet-lede {
-    max-width: 58ch;
-    margin-top: 0.9rem;
-    font-size: 0.94rem;
-    line-height: 1.6;
-    color: var(--ink-soft);
+  .hero .x2-lead {
+    grid-column: 2;
+    max-width: 34ch;
   }
 
-  .sheet-group + .sheet-group {
-    margin-top: 2.2rem;
+  .hero a:hover {
+    color: var(--x2-acid);
   }
 
-  .sheet-group[hidden],
-  [data-challenge][hidden] {
-    display: none;
-  }
-
-  .sheet-cell .n-diff {
-    justify-self: start;
-  }
-
-  .sheet-cell .n-diff-label {
-    display: none;
-  }
-
-  .sheet-cell .n-diff-bars i {
-    width: 0.55rem;
-  }
-
-  /* ---- citation ---------------------------------------------------------- */
-  .chal-close {
-    position: relative;
-    display: block;
-    min-height: calc(100svh - var(--bar));
-    padding: 0;
-    overflow: hidden;
-    background: #4b0b0d;
-    color: #f2e6d2;
-    --ink: #f2e6d2;
-    --ink-soft: #d9b39c;
-    --ink-faint: #b58a72;
-    --rule: rgba(242, 230, 210, 0.26);
-    --wine: var(--acid);
-    --gold: var(--acid);
-  }
-
-  .chal-close :global(.scene) {
-    background: #4b0b0d;
-  }
-
-  .chal-close :global(.cs-base) {
-    mix-blend-mode: screen;
-  }
-
-  .chal-close :global(.cs-base) {
-    inset: 0 -8% 0 20%;
-  }
-
-  .chal-close :global(.cs-base img) {
-    object-position: 65% 50%;
-  }
-
-  .chal-close-copy {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: min(26rem, 30vw);
-    min-height: calc(100svh - var(--bar));
-    padding: clamp(2.4rem, 5vh, 3.6rem) 0 clamp(2.6rem, 5vh, 3.6rem) var(--pad);
-  }
-
-  .chal-close-title {
-    margin-top: auto;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(2.1rem, 3.5vw, 4.4rem);
-    line-height: 0.84;
-    letter-spacing: -0.055em;
-  }
-
-  .chal-close-title .n-spot {
-    color: var(--acid);
-  }
-
-  .chal-close-copy .cover-lede {
-    margin-top: 1.2rem;
-    color: var(--ink-soft);
-    font-size: 0.94rem;
-    line-height: 1.55;
-  }
-
-  .chal-close-copy .n-link {
+  .repo {
+    grid-column: 2;
     margin-top: 1rem;
   }
 
-  .chal-close .folio {
-    z-index: 2;
-    -webkit-text-stroke-color: rgba(245, 244, 239, 0.22);
+  .selected,
+  .archive {
+    padding: var(--x2-space) var(--x2-pad);
+    border-top: var(--x2-line);
   }
 
-  @media (max-width: 980px) {
-    .chal-cover {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
+  .selected h2,
+  .archive h2 {
+    font-size: clamp(2rem, 3.6vw, 4rem);
+  }
 
-    .chal-cover::before {
-      display: none;
-    }
+  .selected > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.5vw;
+    margin-top: 3rem;
+  }
 
-    .chal-map {
-      position: relative;
-      inset: auto;
-      height: 48svh;
-      min-height: 300px;
-      border-bottom: 1px solid var(--ink);
-      overflow: hidden;
-      mix-blend-mode: normal;
-    }
+  .selected h3 a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.14em;
+  }
 
-    .chal-panel {
-      position: static;
-      width: auto;
-      margin: 0;
-      padding: 1.3rem var(--pad) 2rem;
-      border: 0;
-      border-left: 0;
-    }
+  .selected small {
+    margin: 1rem 0;
+    color: var(--x2-ink);
+  }
 
-    .chal-title {
-      font-size: min(clamp(2.2rem, 10.6vw, 3.8rem), 12vw);
-      overflow-wrap: anywhere;
-    }
+  .archive section {
+    display: grid;
+    grid-template-columns: 1fr 2.4fr;
+    margin-top: 2rem;
+    border-top: var(--x2-line);
+  }
 
-    .chal-cover .spread-band {
-      position: static;
-    }
+  .archive h3 {
+    padding: 1.2rem 1rem 0 0;
+    font-family: var(--x2-mono);
+    font-size: clamp(0.73rem, 0.82vw, 0.92rem);
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
 
-    .chal-close {
-      display: flex;
-      flex-direction: column;
-    }
+  .archive a {
+    display: grid;
+    align-self: start;
+    grid-template-columns: 1.5fr 1.15fr 0.65fr;
+    gap: 8px;
+    align-items: center;
+    padding: 0.7rem 0;
+    text-decoration: none;
+    min-height: 44px;
+  }
 
-    .chal-close :global(.scene) {
-      position: relative;
-      inset: auto;
-      height: 46svh;
-      min-height: 280px;
-      border-bottom: 1px solid var(--ink);
-    }
+  .archive a + a {
+    border-top: 1px solid #909090;
+  }
 
-    .chal-close-copy {
-      width: auto;
-      min-height: 0;
-      padding: 1.4rem var(--pad) 2.4rem;
-      background: #4b0b0d;
-    }
+  .archive span:nth-child(2) {
+    font-size: 0.87em;
+  }
 
-    .chal-close-title {
-      margin-top: 1rem;
-      font-size: min(clamp(1.9rem, 9.4vw, 3.2rem), 11vw);
-      overflow-wrap: anywhere;
-    }
+  .archive small {
+    margin: 0;
+    text-align: right;
+  }
 
-    .chal-close :global(.cs-base) {
-      inset: 0;
-    }
+  .archive a::after {
+    content: none;
+  }
 
-    .chal-close :global(.cs-base img) {
-      object-position: 68% 50%;
-    }
-
-    .sheet-head {
+  @media (max-width: 930px) {
+    .selected > div {
       grid-template-columns: 1fr;
+      gap: 2.5rem;
     }
 
-    .sheet-tools {
-      align-items: flex-start;
+    .archive section {
+      display: block;
+    }
+
+    .archive h3 {
+      padding: 1.2rem 0 1rem;
+      color: var(--x2-blue);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .hero {
+      padding: var(--x2-space) var(--x2-pad);
+    }
+
+    .hero > div {
+      display: block;
+    }
+
+    .hero h1 {
+      margin-bottom: 1rem;
+    }
+
+    .archive a {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.15rem;
+    }
+
+    .archive span:nth-child(2) {
+      grid-row: 2;
+    }
+
+    .archive small {
+      grid-column: 2;
+      grid-row: 1 / 3;
     }
   }
 </style>

@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// One origin for all browser and request fixtures. A supplied origin disables the local server.
 const previewBaseUrl = process.env.PLAYWRIGHT_BASE_URL;
 
 export default defineConfig({

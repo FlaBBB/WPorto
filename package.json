@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/write-build-metadata.mjs",
+    "build:preview": "PREVIEW=1 astro build --outDir dist-preview && node scripts/write-build-metadata.mjs dist-preview",
     "preview": "astro preview --host 127.0.0.1",
+    "preview:local": "PREVIEW=1 astro build --outDir dist-preview && node scripts/write-build-metadata.mjs dist-preview && astro preview --outDir dist-preview --host 127.0.0.1 --port 4399",
     "check": "astro check",
-    "test": "playwright test --grep-invert @webgl && playwright test --workers=1 --grep @webgl",
-    "test:chromium": "playwright test --project=chromium --reporter=line --grep-invert @webgl && playwright test --project=chromium --reporter=line --workers=1 --grep @webgl",
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium --reporter=line",
     "webkit:deps": "node scripts/ensure-webkit-deps.mjs"
   },
   "dependencies": {

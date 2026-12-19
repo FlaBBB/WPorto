@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 26" aria-hidden="true">
+  <!--
+    The cover's colour order, drawn to answer two real constraints of the plate:
+    the acid mass sits in the left half, and the magenta only exists in the last
+    fifth. This band carries the composition from the plate's edges out to the
+    page edges, acid on the left and magenta on the right, so the askew plate
+    never has to show colours it does not contain.
+  -->
+  <g fill="none" stroke-linecap="square">
+    <path d="M2 20 Q 14 20 20 13 T 34 5" stroke="#1b3ee8" stroke-width="1.2"/>
+    <path d="M2 22.5 Q 15 22.5 21.5 15.5 T 35 7.2" stroke="#131211" stroke-width="0.5"/>
+    <path d="M4 24 Q 17 24 23.5 17 T 37 8.8" stroke="#d93a22" stroke-width="0.4" opacity="0.9"/>
+    <path d="M30 18 v-9 a4.5 4.5 0 0 1 9 0 v9 z" fill="#1b3ee8" stroke="#131211" stroke-width="0.7"/>
+    <path d="M31 18 v-2 M33 18 v-2.6 M35 18 v-2.2 M37 18 v-2.6 M38 18 v-2" stroke="#f5f4ef" stroke-width="0.35"/>
+    <path d="M44 20 q 6 -1 9 -7 q 2 -4 7 -4 q 4 0 5 3 q -3 -1 -5 0 q -3 1 -5 4 q -3 5 -11 4z" fill="#d9f542" stroke="#131211" stroke-width="0.7"/>
+    <path d="M46 19.2 q 6 -1.2 9 -6.6" stroke="#131211" stroke-width="0.35" stroke-dasharray="0.8 0.9"/>
+    <path d="M58 22 h 10 M59 24 h 8" stroke="#131211" stroke-width="0.5"/>
+    <path d="M63.6 8.4 l 2.2 1.5 l -0.9 2.3 l -2.4 0.5 l -1.6 -1.9 l 0.8 -2.1 z" fill="#ef5ce0" stroke="#131211" stroke-width="0.6"/>
+    <circle cx="64" cy="10.4" r="0.7" fill="#131211"/>
+  </g>
+</svg>

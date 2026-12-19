@@ -1,482 +1,107 @@
 ---
 /**
- * Writing: a cover, one story, five cards, and a second publication.
+ * Phase 2C · Writing.
  *
- * The cover puts the event's own image on the right and the statement across it;
- * the gold band prints the edition. The story is one column with the facts in
- * the margin, and the chapters are a filmstrip of five cards, each one a way in.
- * A closing block points at the other writeup, which stays on HackMD.
+ * Two published writeups, kept to what is verifiable: the event, the team and
+ * result, what was written, the language, and the post itself. The first entry
+ * carries the acid field; the page stays otherwise typographic.
  */
-import Night from "../../layouts/Night.astro";
-import Glyph from "../../components/art/Glyph.astro";
-import PlateSlot from "../../components/art/PlateSlot.astro";
-import PrintMarks from "../../components/art/PrintMarks.astro";
-import { ART, ART_ALT } from "../../lib/art";
-import {
-  CYBER_JAWARA,
-  WRITING,
-  padIndex,
-  writingProfile,
-} from "../../lib/writing";
-
-const latest = WRITING[0];
-const writeupPath = `/writing/${latest.slug}/`;
-
-const GLYPHS: Record<string, string> = {
-  serial: "serial",
-  "ida-ghidra-me": "chunks",
-  nyann: "vm",
-  "average-flag-checker": "assembly",
-  wannaflag: "seh",
-};
+import Shell from "../../components-prod/Shell.astro";
+import { writing } from "../../content-prod/copy";
 ---
 
-<Night
-  title="Writing — Fikri Muhammad Abdillah"
-  metaDescription="CTF writeups I’ve published: TCP1P International 2024 on Medium and Cyber Jawara Internationals 2024 on HackMD."
-  path="/writing/"
->
-  <section class="spread writing-cover" aria-labelledby="writing-title">
-    <PrintMarks chips={false} />
-    <div class="writing-grid">
-      <div class="writing-copy">
-        <div class="writing-kicker">
-          <p class="n-eyebrow"><i></i>04 — Writing</p>
-          <p class="writing-role">CTF writeups · Medium &amp; HackMD</p>
-        </div>
-
-        <p class="writing-lede" data-in>
-          I write up CTFs I play in, mostly the reverse-engineering ones. The full
-          posts have the screenshots and tool output; this page is the short version.
-        </p>
-
-        <p class="writing-index-label">TCP1P International 2024</p>
-        <ol class="writing-index" data-in aria-label="The five challenges">
-          {latest.challenges.map((challenge, index) => (
-            <li>
-              <a href={`${writeupPath}#${challenge.slug}`}>
-                <span class="writing-index-num">{String(index + 1).padStart(2, "0")}</span>
-                <span>{challenge.label}</span>
-                <span class="writing-index-pts">{challenge.points}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-
-        <h1 id="writing-title" class="writing-title">
-          <span class="n-line"><span data-line>Solving</span></span>{" "}
-          <span class="n-line"><span data-line>other people’s</span></span>{" "}
-          <span class="n-line"><span data-line class="writing-spot">challenges.</span></span>
-        </h1>
-
-        <div class="writing-foot">
-          <p class="writing-meta">Two published writeups · 2024</p>
-          <p class="writing-meta writing-meta--right">
-            Full posts on Medium<br />and HackMD
-          </p>
-        </div>
-      </div>
-
-      <figure class="writing-art" data-in data-delay="0.15">
-        <PlateSlot src={ART.writingPlate} alt={ART_ALT.writingPlate}>
-          <img src={ART.coverField} alt={ART_ALT.coverField} />
-        </PlateSlot>
-        <figcaption class="writing-caption">
-          <span>Plate 04</span>
-          <span>The field, kept</span>
-        </figcaption>
-      </figure>
-    </div>
-
-    <div class="spread-band spread-band--gold">
-      <ul>
-        <li>{latest.event}</li>
-        <li>{latest.dateLabel}</li>
-        <li>{latest.result}</li>
-        <li>{latest.contribution}</li>
-      </ul>
-      <a href={writeupPath}>Read the short version ↗</a>
-    </div>
+<Shell doc="writing" title="CTF writeups — Fikri Muhammad Abdillah" description="Two published CTF writeups, one in Indonesian and one in English.">
+  <section class="title" aria-labelledby="w-h" data-section>
+    <h1 id="w-h"><span class="x2-line" data-line>{writing.heading}</span></h1>
   </section>
 
-  <section class="n-band" aria-labelledby="story-title">
-    <div class="n-wrap">
-      <div class="story">
-        <p class="n-eyebrow" data-in><i></i>The story</p>
-        <h2 id="story-title" class="n-h2" data-in>
-          TCP1P 2024: five reverse-engineering solves.
-        </h2>
-        <p class="n-prose" data-in>
-          I wrote this one in Indonesian because the event had an award for Indonesian
-          writeups — a useful nudge, since I probably wouldn’t have written it
-          otherwise. The five challenges are below in the order I solved them,
-          cheapest first. They’re all reverse engineering, but the interesting part
-          changes: a licence check, a decompiler that stops early, two VMs, an
-          exception handler.
-        </p>
-        <a class="n-link" data-in href={writeupPath}>
-          Open the chapter guide <span class="n-arrow" aria-hidden="true">↗</span>
-        </a>
-        <p class="n-mono story-note" data-in>
-          Medium · {latest.dateLabel}
+  {writing.entries.map((entry, i) => (
+    <article class:list={["entry", i === 0 && "entry--acid"]} data-section>
+      <h2><span class="x2-line" data-line>{entry.name}</span></h2>
+      <div data-in>
+        <p class="with">{entry.with}</p>
+        <p>{entry.body}</p>
+        <p class="open">
+          {/*
+            The main link is the full writeup, elsewhere. When the entry also has
+            a local article, it is offered below as a secondary line in the same
+            house style, without the external arrow: the arrow marks leaving the
+            site, so an internal link must not carry it.
+          */}
+          <a class="x2-cta" href={entry.link.href} target="_blank" rel="noopener">{entry.link.label}</a>
+          {"local" in entry && entry.local && (
+            <a class="open-local" href={entry.local.href}>{entry.local.label}</a>
+          )}
         </p>
       </div>
-
-      <div class="cards" data-in aria-label="Chapters in the writeup">
-        {latest.challenges.map((challenge, index) => (
-          <a class="card" href={`${writeupPath}#${challenge.slug}`}>
-            <span class="card-num" aria-hidden="true">{padIndex(index)}</span>
-            <span class="card-mark" aria-hidden="true">
-              <Glyph name={GLYPHS[challenge.slug] ?? "serial"} size={26} />
-            </span>
-            <span class="card-name">{challenge.name}</span>
-            <span class="card-meta">{challenge.points}</span>
-          </a>
-        ))}
-      </div>
-
-      <div class="also" data-in>
-        <p class="n-eyebrow"><i></i>Also published</p>
-        <h2 class="also-title">{CYBER_JAWARA.event}</h2>
-        <p class="n-prose">{CYBER_JAWARA.note}</p>
-        <a class="n-link" href={CYBER_JAWARA.href}>
-          Read it on HackMD <span class="n-arrow" aria-hidden="true">↗</span>
-        </a>
-      </div>
-
-      <p class="n-mono" style="margin-top: 1.6rem" data-in>
-        <a class="n-link" href={writingProfile} style="font-weight: 500">
-          More on Medium <span class="n-arrow" aria-hidden="true">↗</span>
-        </a>
-      </p>
-    </div>
-  </section>
-</Night>
+    </article>
+  ))}
+</Shell>
 
 <style>
-  .writing-cover {
-    background: var(--cobalt);
-    color: var(--paper);
-    --ink: #f5f4ef;
-    --ink-soft: #dfe2ff;
-    --ink-faint: #dfe2ff;
-    --rule: rgba(245, 244, 239, 0.3);
-    --wine: var(--acid);
-    --gold: var(--acid);
+  .title {
+    padding: var(--x2-space) var(--x2-pad);
   }
 
-  .writing-cover :global(.pm--tr),
-  .writing-cover :global(.pm--bl),
-  .writing-cover :global(.pm--br) {
-    color: rgba(19, 18, 17, 0.55);
+  .title h1 {
+    font-size: clamp(3.15rem, 8vw, 10rem);
   }
 
-  .writing-grid {
+  .entry {
     display: grid;
-    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-    min-height: calc(100svh - var(--bar));
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.08fr);
+    gap: 5vw;
+    align-items: start;
+    padding: var(--x2-space) var(--x2-pad);
+    border-top: var(--x2-line);
   }
 
-  .writing-copy {
-    display: flex;
-    flex-direction: column;
-    padding: clamp(1rem, 2.2vh, 1.6rem) var(--pad) clamp(4.2rem, 7vh, 5.4rem);
+  .entry--acid {
+    background: var(--x2-acid);
   }
 
-  .writing-kicker {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.4rem 1.4rem;
-    padding-bottom: 0.9rem;
-    border-bottom: 1px solid var(--rule);
+  .entry h2 {
+    font-size: clamp(2.5rem, 4vw, 6rem);
+    line-height: 0.92;
   }
 
-  .writing-kicker .n-eyebrow {
-    color: var(--acid);
-    font-size: 0.58rem;
+  .with {
+    font-size: clamp(1.25rem, 1.87vw, 2.65rem);
+    line-height: 1.25;
+    letter-spacing: -0.027em;
+    max-width: 30ch;
   }
 
-  .writing-kicker .n-eyebrow i {
-    background: var(--acid);
-  }
-
-  .writing-role {
-    font: 500 0.56rem/1.5 var(--font-mono);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    text-align: right;
-  }
-
-  .writing-lede {
-    max-width: 38ch;
-    margin-top: clamp(1.6rem, 4vh, 2.8rem);
-    font-size: clamp(0.95rem, 0.35vw + 0.88rem, 1.08rem);
-    line-height: 1.55;
-    color: var(--ink-soft);
-  }
-
-  .writing-index-label {
-    margin-top: clamp(1.2rem, 3vh, 2rem);
-    font: 500 0.5625rem/1.5 var(--font-mono);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-
-  .writing-index {
-    margin-top: clamp(1.4rem, 4vh, 2.6rem);
-    border-top: 1px solid var(--rule);
-  }
-
-  .writing-index-label + .writing-index {
-    margin-top: 0.45rem;
-  }
-
-  .writing-index li {
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .writing-index a {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.8rem;
-    min-height: 44px;
-    padding: 0.35rem 0;
-    font: 500 0.6875rem/1.4 var(--font-mono);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    overflow-wrap: anywhere;
-    transition: color 0.18s var(--night-ease);
-  }
-
-  .writing-index a:hover {
-    color: var(--acid);
-  }
-
-  .writing-index a:focus-visible {
-    outline: 2px solid var(--acid);
-    outline-offset: 2px;
-  }
-
-  .writing-index-num,
-  .writing-index-pts {
-    font-size: 0.6875rem;
-    color: var(--ink-faint);
-  }
-
-  .writing-index-pts {
-    text-align: right;
-  }
-
-  .writing-title {
-    margin-top: auto;
-    padding-top: clamp(2rem, 5vh, 3.6rem);
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(2.7rem, 5.2vw, 6.4rem);
-    line-height: 0.84;
-    letter-spacing: -0.055em;
-  }
-
-  .writing-spot {
-    color: var(--acid);
-  }
-
-  .writing-foot {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    margin-top: clamp(1.4rem, 3.6vh, 2.6rem);
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--rule);
-  }
-
-  .writing-meta {
-    font: 500 0.56rem/1.55 var(--font-mono);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-
-  .writing-meta--right {
-    text-align: right;
-  }
-
-  .writing-art {
-    position: relative;
-    overflow: hidden;
-    border-left: 1px solid var(--ink);
-    background: var(--paper);
-  }
-
-  .writing-art :global(.plate-slot) {
-    position: absolute;
-    inset: 0;
-  }
-
-  .writing-art :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 48%;
-    mix-blend-mode: normal;
-  }
-
-  .writing-caption {
-    position: absolute;
-    z-index: 3;
-    left: 0;
-    top: 0;
-    display: flex;
-    gap: 1rem;
-    padding: 0.55rem 0.8rem;
-    background: var(--paper);
-    border-bottom: 1px solid var(--ink);
-    border-right: 1px solid var(--ink);
-    font: 500 0.55rem/1.4 var(--font-mono);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: #45433d;
-  }
-
-  .writing-caption span + span {
-    color: var(--cobalt);
-  }
-
-  .writing-cover .spread-band,
-  .writing-cover .spread-band ul,
-  .writing-cover .spread-band li,
-  .writing-cover .spread-band a {
-    background-color: transparent;
-    color: #131211;
-  }
-
-  .writing-cover .spread-band {
-    background: var(--acid);
-  }
-
-  .story {
-    display: grid;
-    grid-template-columns: 2fr minmax(16rem, 24rem);
-    gap: var(--gap);
-    align-items: end;
-    margin-bottom: clamp(2.4rem, 6vh, 4rem);
-  }
-
-  .story .n-eyebrow,
-  .story .n-h2,
-  .story .n-link {
-    grid-column: 1;
-  }
-
-  .story .n-h2 {
+  .entry p + p {
     margin-top: 1rem;
-    max-width: 16ch;
   }
 
-  .story .n-prose {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    align-self: end;
+  .open {
+    margin-top: 1.6rem;
+    max-width: 30rem;
   }
 
-  .story-note {
-    grid-column: 2;
-    align-self: end;
+  /*
+    The secondary, internal link: same mono weight as the refs rows elsewhere on
+    the site, on its own line under the main action, with no external arrow —
+    it stays on this site.
+  */
+  .open-local {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-family: var(--x2-mono);
+    font-size: clamp(0.73rem, 0.82vw, 0.92rem);
+    font-weight: 500;
+    letter-spacing: 0.035em;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
   }
 
-  .also {
-    display: grid;
-    gap: 0.8rem;
-    max-width: 62ch;
-    margin-top: clamp(2.4rem, 6vh, 4rem);
-    padding-top: clamp(1.6rem, 4vh, 2.4rem);
-    border-top: 1px solid var(--rule);
-  }
-
-  .also-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 2.6vw, 2.2rem);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-  }
-
-  .also .n-prose {
-    color: var(--ink-soft);
-  }
-
-  .card-name {
-    font-style: normal;
-  }
-
-  @media (max-width: 980px) {
-    .writing-cover :global(.pm--tl) {
-      color: rgba(19, 18, 17, 0.55);
-    }
-
-    .writing-caption {
-      left: 44px;
-      top: 12px;
-      max-width: calc(100% - 88px);
-      border: 1px solid var(--ink);
-    }
-
-    .writing-grid {
-      grid-template-columns: minmax(0, 1fr);
-      min-height: 0;
-    }
-
-    .writing-art {
-      order: -1;
-      min-height: 44svh;
-      border-left: 0;
-      border-bottom: 1px solid var(--ink);
-    }
-
-    .writing-copy {
-      padding-top: clamp(1.4rem, 4vh, 2.2rem);
-      padding-bottom: 2.4rem;
-    }
-
-    .writing-role {
-      text-align: left;
-    }
-
-    .writing-title {
-      margin-top: 2rem;
-      padding-top: 0;
-      font-size: min(clamp(2.4rem, 12vw, 4.4rem), 12.5vw);
-      overflow-wrap: anywhere;
-    }
-
-    .writing-foot {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .writing-meta--right {
-      text-align: left;
-    }
-
-    .writing-cover .spread-band {
-      position: static;
-    }
-
-    .story {
-      grid-template-columns: 1fr;
-    }
-
-    .story .n-prose,
-    .story-note {
-      grid-column: 1;
-      grid-row: auto;
+  @media (max-width: 700px) {
+    .entry {
+      grid-template-columns: 100%;
+      gap: 1.5rem;
     }
   }
 </style>
