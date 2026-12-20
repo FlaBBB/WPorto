@@ -1,59 +1,52 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * The long-form article and the 404 still run on the old shell.
+ * A long-form writeup.
  *
- * They are the two pages the five-page candidate did not replace, so the parts
- * of the retired suite that describe THEM are still true and are kept here,
- * rewritten against the routes that exist (this article has no index card
- * listing; it has five chapters and its own cover).
+ * The article now renders from the writing collection on the same x2 shell as
+ * the index. These assertions cover the parts that make it a readable piece
+ * rather than a list of links: its five chapters, the chapter rail, the reading
+ * line, and the one-column prose.
  */
 const WRITEUP = "/writing/tcp1p-international-2024/";
 
-test.describe("the old article, kept", () => {
+test.describe("the writing article", () => {
   test("reads as one investigation with five chapters", async ({ page }) => {
     const res = await page.goto(WRITEUP);
     expect(res?.status()).toBe(200);
-    await expect(page.locator("#article-heading")).toHaveCount(1);
-    await expect(page.locator(".n-chapters .n-chapter")).toHaveCount(5);
+    await expect(page.locator("#article-title")).toHaveCount(1);
+    await expect(page.locator(".prose h2")).toHaveCount(5);
     await expect(page.locator(".article-cover")).toHaveCount(1);
+    await expect(page.locator(".prose img").first()).toBeVisible();
   });
 
-  test("keeps the shell's four routes and the way home", async ({ page }) => {
+  test("keeps the shell routes and the way home", async ({ page }) => {
     await page.goto(WRITEUP);
-    await expect(page.locator(".n-nav a")).toHaveCount(4);
-    await expect(page.locator(".n-brand")).toHaveAttribute("href", "/");
+    await expect(page.locator(".x2-nav a[aria-current='page']")).toHaveText("Writing");
+    await expect(page.locator(".x2-mark")).toHaveAttribute("href", "/");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });
 
-  /*
-   * Restored from the retired suite (portfolio.spec.ts:277 and :290). Both
-   * behaviours still exist in this shell — `nightMotion.ts` drives the reading
-   * line from [data-night-progress] and marks the current chapter link from
-   * [data-chapter-link]/[data-chapter-id] — so the assertions describe the
-   * live page, not the retired design. Only the selectors that still exist are
-   * named: the old `.n-chapters .n-chapter` wrapper is the same one test 1 uses.
-   */
   test("advances the reading line as the article is read", async ({ page }) => {
     await page.goto(WRITEUP);
-    const bar = page.locator("[data-night-progress]");
-    const scale = () => bar.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
-    await expect.poll(scale).toBeLessThan(0.05);
+    const bar = page.locator("[data-progress]");
+    await expect
+      .poll(() => bar.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a))
+      .toBeLessThan(0.05);
     await page.evaluate(() => {
       document.documentElement.style.scrollBehavior = "auto";
       window.scrollTo(0, document.documentElement.scrollHeight);
     });
-    await expect.poll(scale).toBeGreaterThan(0.5);
-    // the line is a full-width sweep: it starts empty and ends near complete
-    await expect.poll(scale).toBeGreaterThan(0.9);
+    await expect
+      .poll(() => bar.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a))
+      .toBeGreaterThan(0.9);
   });
 
   test("marks the chapter being read in the rail", async ({ page }) => {
     await page.goto(WRITEUP);
-    await expect(page.locator(".n-chapter-nav a[data-chapter-link]")).toHaveCount(5);
-    const marked = page.locator('.n-chapter-nav a[aria-current="true"]');
-    // exactly one chapter is current once the reader is inside a chapter
+    await expect(page.locator(".chapter-rail a")).toHaveCount(5);
+    const marked = page.locator('.chapter-rail a[aria-current="true"]');
     await page.locator("#wannaflag").scrollIntoViewIfNeeded();
     await expect(marked).toHaveCount(1);
     await expect(marked).toHaveAttribute("data-chapter-link", "wannaflag");

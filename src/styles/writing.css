@@ -1,0 +1,143 @@
+/*
+  The rendered Markdown in a writing piece.
+  Scoped page layout lives in the route; this file styles the content rendered
+  by <Content />, which is outside Astro's scoped-style pass. The
+  `.article-body` prefix gives these rules a higher specificity than the shared
+  x2 type scale, independently of stylesheet order.
+*/
+
+.article-body .prose {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.02rem, 1.08vw, 1.16rem);
+  line-height: 1.72;
+}
+
+.article-body .prose > :first-child {
+  margin-top: 0;
+}
+
+.article-body .prose h2,
+.article-body .prose h3 {
+  scroll-margin-top: 1.2rem;
+  text-wrap: balance;
+}
+
+.article-body .prose h2 {
+  margin-top: clamp(2.8rem, 6vh, 4.4rem);
+  padding-top: 0.6rem;
+  border-top: var(--x2-line);
+  font-size: clamp(1.9rem, 3.2vw, 3.2rem);
+  line-height: 1;
+}
+
+.article-body .prose h3 {
+  margin-top: clamp(1.8rem, 4vh, 2.8rem);
+  font-size: clamp(1.35rem, 2vw, 2rem);
+  line-height: 1.05;
+}
+
+.article-body .prose p,
+.article-body .prose ul,
+.article-body .prose ol,
+.article-body .prose blockquote,
+.article-body .prose table {
+  max-width: 69ch;
+}
+
+.article-body .prose p + p,
+.article-body .prose p + ul,
+.article-body .prose p + ol,
+.article-body .prose p + blockquote,
+.article-body .prose p + pre,
+.article-body .prose ul + p,
+.article-body .prose ol + p,
+.article-body .prose pre + p,
+.article-body .prose blockquote + p {
+  margin-top: 1.15em;
+}
+
+.article-body .prose ul,
+.article-body .prose ol {
+  padding-left: 1.25em;
+  list-style: disc;
+}
+
+.article-body .prose ol {
+  list-style: decimal;
+}
+
+.article-body .prose li + li {
+  margin-top: 0.35em;
+}
+
+.article-body .prose a {
+  color: var(--x2-blue);
+  text-decoration: underline;
+}
+
+.article-body .prose img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin-top: 1.4rem;
+  border: var(--x2-line);
+  background: var(--x2-paper);
+}
+
+.article-body .prose p:has(> img) {
+  max-width: none;
+}
+
+.article-body .prose pre {
+  overflow-x: auto;
+  max-width: 100%;
+  margin-top: 1.4rem;
+  padding: clamp(0.8rem, 1.4vw, 1.2rem);
+  border: var(--x2-line);
+  background: var(--x2-ink);
+  color: var(--x2-paper);
+  font-family: var(--x2-mono);
+  font-size: clamp(0.7rem, 0.77vw, 0.84rem);
+  line-height: 1.55;
+  letter-spacing: 0;
+  tab-size: 2;
+}
+
+.article-body .prose code {
+  font-family: var(--x2-mono);
+  font-size: 0.88em;
+}
+
+.article-body .prose :not(pre) > code {
+  padding: 0.08em 0.28em;
+  border: 1px solid color-mix(in srgb, var(--x2-ink) 22%, transparent);
+  background: color-mix(in srgb, var(--x2-ink) 5%, transparent);
+}
+
+.article-body .prose blockquote {
+  margin-top: 1.4rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--x2-blue);
+  color: color-mix(in srgb, var(--x2-ink) 72%, transparent);
+}
+
+.article-body .prose hr {
+  max-width: 69ch;
+  margin-block: 2.4rem;
+  border: 0;
+  border-top: var(--x2-line);
+}
+
+.article-body .prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.article-body .prose th,
+.article-body .prose td {
+  padding: 0.45rem 0.6rem;
+  border: var(--x2-line);
+  text-align: left;
+}

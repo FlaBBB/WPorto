@@ -250,39 +250,46 @@ test.describe("Challenges", () => {
 });
 
 test.describe("Writing", () => {
-  test("two writeups, each opening where it says it opens", async ({ page }) => {
+  test("the complete list stays here and every row opens a local page", async ({ page }) => {
     await page.goto("/writing/");
-    await expect(page.locator("article.entry")).toHaveCount(2);
-    await expect(page.locator('a[href^="https://medium.com/"]')).toHaveCount(1);
-    await expect(page.locator('a[href^="https://hackmd.io/"]')).toHaveCount(1);
-    // the secondary link to the five summaries stays on this site…
-    const local = page.locator('a[href="/writing/tcp1p-international-2024/"]');
-    await expect(local).toHaveCount(1);
-    await expect(local).toHaveText("Read the five summaries");
-    // …and the main action still leaves the site for the full writeup
-    // the main action of the TCP1P entry is the Medium link, and it leaves the site
-    const tcpEntry = page.locator("article.entry").filter({ has: local });
-    await expect(tcpEntry.locator("a.x2-cta")).toHaveAttribute("target", "_blank");
-    await expect(tcpEntry.locator("a.x2-cta")).toHaveAttribute("rel", "noopener");
-    // the secondary one stays on this site: no target, no external arrow
-    expect(await local.getAttribute("target")).toBeNull();
-    expect(await local.evaluate((el) => getComputedStyle(el, "::after").content)).not.toContain("↗");
+    await expect(page.locator(".index-row")).toHaveCount(2);
+    await expect(page.locator(".feature-link")).toHaveAttribute(
+      "href",
+      "/writing/tcp1p-international-2024/",
+    );
+
+    const hrefs = await page
+      .locator(".index-row")
+      .evaluateAll((rows) => rows.map((row) => row.getAttribute("href") ?? ""));
+    expect(hrefs).toEqual([
+      "/writing/tcp1p-international-2024/",
+      "/writing/cyber-jawara-internationals-2024/",
+    ]);
+    for (const href of hrefs) expect(href.startsWith("/writing/")).toBe(true);
+
+    // no reading CTA leaves the site for a writing platform
+    await expect(page.locator('a[href^="https://medium.com/"]')).toHaveCount(0);
+    await expect(page.locator('a[href^="https://hackmd.io/"]')).toHaveCount(0);
   });
 
-  test("the five summaries open from Writing and return to it", async ({ page }) => {
+  test("a writeup opens from the featured link and returns to the list", async ({ page }) => {
     await page.goto("/writing/");
-    await page.getByRole("link", { name: "Read the five summaries" }).click();
+    await page.locator(".feature-link").click();
     await page.waitForURL(/\/writing\/tcp1p-international-2024\/$/, { timeout: 10_000 });
-    await expect(page.locator("h1")).toHaveCount(1);
-    await page.goBack();
+    await expect(page.locator("h1")).toHaveText("Writeup RE TCP1P International 2024");
+    await expect(page.locator(".prose h2")).toHaveCount(5);
+    await page.locator('.article-foot a[href="/writing/"]').click();
     await page.waitForURL(/\/writing\/$/, { timeout: 10_000 });
     await expect(page.locator("h1")).toHaveText("CTF writeups");
   });
 
-  test("the old article still stands on its own route", async ({ page }) => {
-    const res = await page.goto(WRITEUP);
+  test("the second writeup is a full local article too", async ({ page }) => {
+    const res = await page.goto("/writing/cyber-jawara-internationals-2024/");
     expect(res?.status()).toBe(200);
-    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText("Writeup Cyber Jawara Internationals'24");
+    await expect(page.locator(".prose h2")).toHaveCount(6);
+    await expect(page.locator(".chapter-rail a")).toHaveCount(6);
+    await expect(page.locator('a[href^="https://hackmd.io/"]')).toHaveCount(0);
   });
 });
 
@@ -319,11 +326,11 @@ test.describe("small screens", () => {
         expect(overflow, `${path} overflow at ${w}`).toBeLessThanOrEqual(1);
         await expect(page.locator("#x2-nav a").last(), `${path} contact reachable at ${w}`).toBeVisible();
       }
-      // the long-form article keeps the old shell: its own bar, its own nav
+      // the long-form article uses the same shell as the list
       await page.goto(WRITEUP);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(overflow, `${WRITEUP} overflow at ${w}`).toBeLessThanOrEqual(1);
-      await expect(page.locator(".n-nav a").first(), `article nav reachable at ${w}`).toBeVisible();
+      await expect(page.locator(".x2-nav a").first(), `article nav reachable at ${w}`).toBeVisible();
     });
   }
 

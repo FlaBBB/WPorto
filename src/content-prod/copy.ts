@@ -48,7 +48,7 @@ export const home = {
   },
   writing: {
     title: "Writing",
-    body: "Two CTF writeups, one in Indonesian and one in English.",
+    body: "CTF writeups, hosted here in full.",
     link: { label: "Read the writeups", to: "writing" },
   },
   /** The short story that replaced the Phase 2A quote panel. */
@@ -186,30 +186,4 @@ export const challenges = {
   repo: { label: "Browse the repository", href: "https://github.com/FlaBBB/ctf-challenges" },
   selectedHeading: "Selected challenges",
   archiveHeading: "All 22 challenges",
-};
-
-export const writing = {
-  heading: "CTF writeups",
-  entries: [
-    {
-      id: "tcp1p",
-      name: "TCP1P International 2024",
-      with: "With SNI · 10th overall, 4th among Indonesian teams",
-      body: "I wrote up five reverse engineering challenges in Indonesian.",
-      link: { label: "Read on Medium", href: "https://medium.com/@f12345ff67/writeup-re-tcp1p-international-2024-b1d925a2dd4c" },
-      /*
-       * A second way in, kept as a secondary link: the full writeup lives on
-       * Medium, while the five English summaries already on this site are their
-       * own article. The label says which is which; the href stays local.
-       */
-      local: { label: "Read the five summaries", href: "/writing/tcp1p-international-2024/" },
-    },
-    {
-      id: "cyber-jawara",
-      name: "Cyber Jawara Internationals 2024",
-      with: "With TCP1P × SNI × MAGER · 1st place",
-      body: "I wrote about six solves in English.",
-      link: { label: "Read on HackMD", href: "https://hackmd.io/@FlaBBB/WU-CJ-International-24" },
-    },
-  ],
 };

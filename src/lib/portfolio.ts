@@ -69,14 +69,8 @@ export const elsewhere = [
   },
   {
     label: "Writing",
-    note: "TCP1P International 2024 on Medium, in Indonesian; Cyber Jawara Internationals 2024 on HackMD, in English.",
-    links: [
-      { name: "Medium", href: "https://medium.com/@f12345ff67" },
-      {
-        name: "HackMD",
-        href: "https://hackmd.io/@FlaBBB/WU-CJ-International-24",
-      },
-    ],
+    note: "Writeups, hosted here in full, in the language they were written in.",
+    links: [{ name: "Writing", href: "/writing/" }],
   },
   {
     label: "Profiles",
