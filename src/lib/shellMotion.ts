@@ -167,7 +167,10 @@ function cover(): Promise<void> {
     void overlay.offsetWidth;
     overlay.setAttribute("data-state", "covered");
     void overlay.offsetWidth;
-    once(open)();
+    // Paint the full sheet before the transition starts. A restored document
+    // activates under a busy main thread; opening in the same task can skip the
+    // visible frames the reveal is supposed to show.
+    requestAnimationFrame(() => requestAnimationFrame(() => once(open)()));
   });
 
   document.addEventListener("click", (event) => {
