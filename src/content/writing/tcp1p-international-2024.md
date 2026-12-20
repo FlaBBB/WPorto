@@ -49,13 +49,13 @@ A serial checker rebuilds the expected serial from two hash outputs, then decryp
 Flag: TCP1P{C3rt1fied_S3r14l_Cr4ck3r!}
 :::
 
-<img src="/images/writing/tcp1p/serial-01.png" alt="Screenshot from the Rev / Serial challenge." width="538" height="232" loading="lazy" decoding="async" style="width:538px;height:auto">
+<img src="/images/writing/tcp1p/serial-01.webp" alt="Screenshot from the Rev / Serial challenge." width="538" height="232" loading="lazy" decoding="async" style="width:538px;height:auto">
 
 Pada challenge ini diberikan sebuah file PE (executable windows), ketika kita run program tersebut, akan muncul window yang berisi input name dan serial.
 
 Pertama-tama mari kita di check file PE menggunakan command file di linux, hasil dari command tersebut terdapat informasi berikut x86–64 Mono/.Net assembly, yang artinya program ini berasal dari dotnet (C#). Jika menemukan dotnet program, kita bisa menggunakan tools disassambler yang spesific, seperti dnSpy ([https://github.com/dnSpy/dnSpy](https://github.com/dnSpy/dnSpy)) atau ILSpy ([https://github.com/icsharpcode/ILSpy](https://github.com/icsharpcode/ILSpy)), namun kita disini akan menggunakan dnSpy.
 
-<img src="/images/writing/tcp1p/serial-02.png" alt="Result command file" width="625" height="61" loading="lazy" decoding="async" style="width:625px;height:auto">
+<img src="/images/writing/tcp1p/serial-02.webp" alt="Result command file" width="625" height="61" loading="lazy" decoding="async" style="width:625px;height:auto">
 *Result command file*
 
 Ketika kita coba disassambly menggunakan dnSpy, terdapat banyak sekali function, untungnya di dnSpy terdapat shortcut untuk jump ke entry point program. Namun setelah jump, ternyata mengarah ke function WinMainCRTStartup() itu memang benar entry point, tapi bukan itu yang ktia cari.
@@ -68,11 +68,11 @@ Metode lainnya yaitu, dengan cara debugging lalu, untungnya di dnSPY terdapat fi
 
 dengan begitu kita telah mendapatkan main function nya.
 
-<img src="/images/writing/tcp1p/serial-03.png" alt="Screenshot from the Rev / Serial challenge." width="1024" height="552" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/serial-03.webp" alt="Screenshot from the Rev / Serial challenge." width="1024" height="552" loading="lazy" decoding="async" style="width:1024px;height:auto">
 
 Selanjutnya function tersebut akan memanggil class MainForm, dalam class itu terdapat function CheckLicenseButton_Click yang dimasukkan ke dalam event click callback pada checkLicenseButton. pada function CheckLicenseButton_Click akan check serial yang dimasukkan dan check user apakah sama dengan Administrator, jika sama program akan decrypt flag menggunakan serial yang telah diinputkan.
 
-<img src="/images/writing/tcp1p/serial-04.png" alt="Screenshot from the Rev / Serial challenge." width="1024" height="552" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/serial-04.webp" alt="Screenshot from the Rev / Serial challenge." width="1024" height="552" loading="lazy" decoding="async" style="width:1024px;height:auto">
 
 Pada function checkSerial terdapat block code yang sangat besar, namun saya akan menyingkatnya dan membagi algoritma code menjadi 3 bagian,
 
@@ -144,7 +144,7 @@ Flag: TCP1P{C3rt1fied_S3r14l_Cr4ck3r!}
 Flag: TCP1P{i_made_this_chall_at_the_middle_of_competition}
 :::
 
-<img src="/images/writing/tcp1p/ida-ghidra-me-01.png" alt="Screenshot from the IDA Ghidra Me challenge." width="541" height="233" loading="lazy" decoding="async" style="width:541px;height:auto">
+<img src="/images/writing/tcp1p/ida-ghidra-me-01.webp" alt="Screenshot from the IDA Ghidra Me challenge." width="541" height="233" loading="lazy" decoding="async" style="width:541px;height:auto">
 
 Pada challenge ini diberikan sebuah binary file, jika kita run tidak akan muncul apa-apa, kalau begitu mari kita disassamlby dan analisis binary tersebut menggunakan ida.
 
@@ -152,7 +152,7 @@ Setelah analisis file, dapat disipulkan function pada binary telah sedikit di ob
 
 Jika kita debugging, pada function main setelah return yang pertama, dia akan melanjutkan eksekusi ke instruction selanjutnya dan seterusnya sampai selesai. Hal ini seperti function main telah di potong menjadi beberapa chunk.
 
-<img src="/images/writing/tcp1p/ida-ghidra-me-02.png" alt="Screenshot from the IDA Ghidra Me challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/ida-ghidra-me-02.webp" alt="Screenshot from the IDA Ghidra Me challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 
 Untuk memperbaiki hal tersebut, kita bisa melakukan patch dengan mengganti pemisah dengan 0x90 (nop / no operation).
 
@@ -301,7 +301,7 @@ The NekoVM bytecode is extracted from the binary and its substitution tables rev
 Flag: TCP1P{miamaow_c4t_1s_lyf3_n3k0_chan_is_4ever}
 :::
 
-<img src="/images/writing/tcp1p/nyann-01.png" alt="Screenshot from the Nyann challenge." width="542" height="257" loading="lazy" decoding="async" style="width:542px;height:auto">
+<img src="/images/writing/tcp1p/nyann-01.webp" alt="Screenshot from the Nyann challenge." width="542" height="257" loading="lazy" decoding="async" style="width:542px;height:auto">
 
 Pada challenge ini kita diberikan file binary, jika kita lihat pada description, kita membutuhkan nekovm untuk mengerjakan challenge ini. [NekoVM](https://nekovm.org/) adalah compiler dan virtual machine dari neko language, dan nekovm akan menjalankan program dari file dengan extension .n yang merupakan bytecode dari neko language.
 
@@ -309,24 +309,24 @@ Pada challenge ini kita diberikan file binary, jika kita lihat pada description,
 
 Namun masalahnya sekarang, chall attachment tidak ada mencantumkan file extension .n, hanya ada binary file. Hmm… kalau begitu mari kita run program tersebut terlebih dahulu. Saat running, program meminta argumen berupa filename, yang kemungkinan akan diisi oleh flag. Untuk selanjutnya kita akan disassambly dan analisis file binary tersebut.
 
-<img src="/images/writing/tcp1p/nyann-02.png" alt="Screenshot from the Nyann challenge." width="335" height="62" loading="lazy" decoding="async" style="width:335px;height:auto">
+<img src="/images/writing/tcp1p/nyann-02.webp" alt="Screenshot from the Nyann challenge." width="335" height="62" loading="lazy" decoding="async" style="width:335px;height:auto">
 
 Setelah disassambly dan menganalisis file tersebut, saya menemukan bahwa main function mirip dengan binary neko (dari nekovm) yang merupakan vm, namun memiliki pesan bantuan penggunaan yang berbeda.
 
-<img src="/images/writing/tcp1p/nyann-03.png" alt="Main function" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/nyann-03.webp" alt="Main function" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 *Main function*
 
 Jika kita cari lebih lanjut, kita akan menemukan function neko_has_embedded_module() yang didalamnya juga terdapat function elf_find_embedded_bytecode(), yang artinya function ini akan mencari neko bytecode yang telah disisipkan pada binary. Selanjutnya dalam function tersebut terdapat pengecekan header, 4 bytes awal akan di check dengan string NEKO, yang berarti neko bytecode akan selalu diawali dengan string NEKO. Selanjutnya kita akan extract bytecode yang telah disisipkan ke dalam file menggunakan [ImHex](https://github.com/WerWolv/ImHex).
 
-<img src="/images/writing/tcp1p/nyann-04.png" alt="Code for neko_has_embedded_module() function" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/nyann-04.webp" alt="Code for neko_has_embedded_module() function" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 *Code for neko_has_embedded_module() function*
 
-<img src="/images/writing/tcp1p/nyann-05.png" alt="Extract bytecode using ImHex" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/nyann-05.webp" alt="Extract bytecode using ImHex" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 *Extract bytecode using ImHex*
 
 Untuk disassambly bytecode nya sendiri, kita bisa menggunakan binary nekoc yang merupakan compiler dari neko language itu sendiri, pada tools tersebut telah tersedia flag untuk dump bytecode.
 
-<img src="/images/writing/tcp1p/nyann-06.png" alt="Help info of nekoc" width="370" height="259" loading="lazy" decoding="async" style="width:370px;height:auto">
+<img src="/images/writing/tcp1p/nyann-06.webp" alt="Help info of nekoc" width="370" height="259" loading="lazy" decoding="async" style="width:370px;height:auto">
 *Help info of nekoc*
 
 Setelah kita dump bytecode tersebut, kita akan diberi file .dump yang berisi 11k+ instruction lines. Itu adalah jumlah yang sangat besar, namun saya akan menyimpulkan bagimana flow dari bytecode tesebut.
@@ -366,7 +366,7 @@ A VM interpreter hides the checker; its bytecode is dumped and disassembled afte
 Flag: TCP1P{h0w_d1d_y0u_50lv3_th1s_ch4ll?_9b14fa}
 :::
 
-<img src="/images/writing/tcp1p/average-flag-checker-01.png" alt="Screenshot from the Average Flag Checker challenge." width="538" height="234" loading="lazy" decoding="async" style="width:538px;height:auto">
+<img src="/images/writing/tcp1p/average-flag-checker-01.webp" alt="Screenshot from the Average Flag Checker challenge." width="538" height="234" loading="lazy" decoding="async" style="width:538px;height:auto">
 
 Pada chall ini diberikan sebuah file binary, ketika kita run, program akan meminta sebuah inputan, dan kemungkinan besar flag lah yang harus diinputkan, berarti ini adalah chall flag checker. Seperti biasa, awal mula kita akan disassambly dan analisis code tersebut.
 
@@ -382,7 +382,7 @@ Code function main dapat dibagi menjadi beberapa part:
 
 Untuk selanjutnya, kita check function yang di consume array yang sangat besar tadi. Setelah menganalisisnya, ternyata function tersebut adalah vm executor, yang artinya array yang sangat besar tadi sebenarnya adalah bytecode dari function tersebut.
 
-<img src="/images/writing/tcp1p/average-flag-checker-02.png" alt="Screenshot from the Average Flag Checker challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/average-flag-checker-02.webp" alt="Screenshot from the Average Flag Checker challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 
 ```c
 __int64 __fastcall get_register(int *base_stack, int idx)
@@ -657,12 +657,12 @@ Dengan begitu kita bisa langsung mengambil bytecode dari memory setelah array by
 
 Namun sebelum itu terdapat sebuah anti-debugger yang membuat bytecode yang di dump tidak sesuai dengan yang asli, jika kita check function ptrace, terdapat 2 kali pengguanan ptrace, dan untuk bypassnya kita harus patch terlebih dahulu.
 
-<img src="/images/writing/tcp1p/average-flag-checker-03.png" alt="Screenshot from the Average Flag Checker challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/average-flag-checker-03.webp" alt="Screenshot from the Average Flag Checker challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 
-<img src="/images/writing/tcp1p/average-flag-checker-04.png" alt="ptrace that affected $rbp+valid_count" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/average-flag-checker-04.webp" alt="ptrace that affected $rbp+valid_count" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 *ptrace that affected $rbp+valid_count*
 
-<img src="/images/writing/tcp1p/average-flag-checker-05.png" alt="usage of $rbp+valid_count" width="688" height="245" loading="lazy" decoding="async" style="width:688px;height:auto">
+<img src="/images/writing/tcp1p/average-flag-checker-05.webp" alt="usage of $rbp+valid_count" width="688" height="245" loading="lazy" decoding="async" style="width:688px;height:auto">
 *usage of $rbp+valid_count*
 
 berikut code extractor dan dumpernya (mff sedikit berantakan).
@@ -951,17 +951,17 @@ Setelah dump dan analisis bytecode tersebut, diambil kesimpulan yaitu, program e
 4. Mengacak hasil encryption, dan menguranginya dengan suatu constant value;
 5. Yang terakhir, hasil value akan di check.
 
-<img src="/images/writing/tcp1p/average-flag-checker-06.png" alt="Screenshot from the Average Flag Checker challenge." width="398" height="457" loading="lazy" decoding="async" style="width:398px;height:auto">
+<img src="/images/writing/tcp1p/average-flag-checker-06.webp" alt="Screenshot from the Average Flag Checker challenge." width="398" height="457" loading="lazy" decoding="async" style="width:398px;height:auto">
 
-<img src="/images/writing/tcp1p/average-flag-checker-07.png" alt="Bagian 1 & 2" width="398" height="548" loading="lazy" decoding="async" style="width:398px;height:auto">
+<img src="/images/writing/tcp1p/average-flag-checker-07.webp" alt="Bagian 1 & 2" width="398" height="548" loading="lazy" decoding="async" style="width:398px;height:auto">
 *Bagian 1 & 2*
 
-<img src="/images/writing/tcp1p/average-flag-checker-08.png" alt="Screenshot from the Average Flag Checker challenge." width="398" height="507" loading="lazy" decoding="async" style="width:398px;height:auto">
+<img src="/images/writing/tcp1p/average-flag-checker-08.webp" alt="Screenshot from the Average Flag Checker challenge." width="398" height="507" loading="lazy" decoding="async" style="width:398px;height:auto">
 
-<img src="/images/writing/tcp1p/average-flag-checker-09.png" alt="Bagian 3 & 4" width="398" height="451" loading="lazy" decoding="async" style="width:398px;height:auto">
+<img src="/images/writing/tcp1p/average-flag-checker-09.webp" alt="Bagian 3 & 4" width="398" height="451" loading="lazy" decoding="async" style="width:398px;height:auto">
 *Bagian 3 & 4*
 
-<img src="/images/writing/tcp1p/average-flag-checker-10.png" alt="Bagian 5" width="463" height="510" loading="lazy" decoding="async" style="width:463px;height:auto">
+<img src="/images/writing/tcp1p/average-flag-checker-10.webp" alt="Bagian 5" width="463" height="510" loading="lazy" decoding="async" style="width:463px;height:auto">
 *Bagian 5*
 
 berikut solvernya.
@@ -1031,36 +1031,36 @@ SEH handlers wrap the encryption; the solver inverts each handler in the order i
 Flag: TCP1P{wh4t_4_r3v3rs3_3ng1neEr!_76ad1fea}
 :::
 
-<img src="/images/writing/tcp1p/wannaflag-01.png" alt="Screenshot from the WannaFlag challenge." width="540" height="233" loading="lazy" decoding="async" style="width:540px;height:auto">
+<img src="/images/writing/tcp1p/wannaflag-01.webp" alt="Screenshot from the WannaFlag challenge." width="540" height="233" loading="lazy" decoding="async" style="width:540px;height:auto">
 
-<img src="/images/writing/tcp1p/wannaflag-02.png" alt="got 3rd blood" width="461" height="131" loading="lazy" decoding="async" style="width:461px;height:auto">
+<img src="/images/writing/tcp1p/wannaflag-02.webp" alt="got 3rd blood" width="461" height="131" loading="lazy" decoding="async" style="width:461px;height:auto">
 *got 3rd blood*
 
 Pada challenge ini diberikan file WannaFlag.exe dan flag.tcp1p, dalam file flag.tcp1p kemungkinan adalah hasil encrypted flag. Seperti biasa, saya akan disassambly dan anlisis file exe tersebut.
 
 Dapat dilihat, bahwa program tersebut pertama-tama akan read content dari file yang bernama fl4g_f0r_y0u.txt, selanjutnya content tersebut akan di encrypt 2 kali dengan cara yang berbeda, yang pertama dia akan melakukan encrypt menggunakan Padded AES-ECB dengan key-1, lalu akan di encrypt lagi dengan cara xor menggunakan key-2.
 
-<img src="/images/writing/tcp1p/wannaflag-03.png" alt="Inisialisasi key dan expand key" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/wannaflag-03.webp" alt="Inisialisasi key dan expand key" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 *Inisialisasi key dan expand key*
 
-<img src="/images/writing/tcp1p/wannaflag-04.png" alt="2 kali encryption" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/wannaflag-04.webp" alt="2 kali encryption" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 *2 kali encryption*
 
 Selanjutnya seharusnya kita hanya perlu membuat code solvernya, namun ternyata tidak semudah itu fergusso. Jika kita mencoba langsung decrypt, maka hasilnya tidak sesuai, dikarenakan ternyata ada operasi tersembunyi yang dilakukan oleh code tapi tidak terlihat oleh disassambler. Maka dari itu kita harus mencarinya lebih lanjut.
 
 Setelah mencari lebih lanjut, saya pun menemukan sesuatu yang janggal pada assembly code, jika kita lihat instruction yang ada setelah encryption terakhir, ada banyak sekali set instruction yang terpisah oleh instruction retn, hal ini mirip sekali dengan chall Rev/IDAGhidraMe dimana bagin code di bagi menjadi beberapa chunk, namun case yang kali ini berbeda, karena tidak adanya moving instruction eax, dan juga jika kita lihat lagi, seperti ada sebuah pattern pada setiap sebelum eksekusi instruction retn. Untuk selanjutnya, kita bisa melakuka debugging untuk analisis lebih lanjut.
 
-<img src="/images/writing/tcp1p/wannaflag-05.png" alt="Screenshot from the WannaFlag challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/wannaflag-05.webp" alt="Screenshot from the WannaFlag challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 
 Sebelum debugging, karena adanya anti-debugger, kita harus patch program terlebih dahulu dengan nop.
 
-<img src="/images/writing/tcp1p/wannaflag-06.png" alt="Screenshot from the WannaFlag challenge." width="1024" height="576" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/wannaflag-06.webp" alt="Screenshot from the WannaFlag challenge." width="1024" height="576" loading="lazy" decoding="async" style="width:1024px;height:auto">
 
-<img src="/images/writing/tcp1p/wannaflag-07.png" alt="Screenshot from the WannaFlag challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+<img src="/images/writing/tcp1p/wannaflag-07.webp" alt="Screenshot from the WannaFlag challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 
 Ketika mencoba untuk debugging, terdapat exception errors, karena program mencoba writing null pointer yang berada pada register $ecx yang menyebabakan nullPointerException. dan ketika saya bertanya kepada Chat-GPT, dia merespon dengan jawaban yang menyinggung tentag SEH (Structured Exception Handling), itu pun menjadi pemicu suatu ide (like clicking in my head), dan saya langsung mencari import yang berkaitan dengan exception. Tidak lama kemudian saya menemukan function bernama Handler(), di dalam function tersebut load register $eax, $ebx, dan $edx, register yang sama dengan register yang di write pada instruction sebelum errors terjadi, dan juga disini $eax telah diisi oleh pointer buffer.
 
-<img src="/images/writing/tcp1p/wannaflag-08.png" alt="Screenshot from the WannaFlag challenge." width="736" height="210" loading="lazy" decoding="async" style="width:736px;height:auto">
+<img src="/images/writing/tcp1p/wannaflag-08.webp" alt="Screenshot from the WannaFlag challenge." width="736" height="210" loading="lazy" decoding="async" style="width:736px;height:auto">
 
 ```c
 LONG __stdcall Handler(struct _EXCEPTION_POINTERS *ExceptionInfo)

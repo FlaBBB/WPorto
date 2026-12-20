@@ -9,7 +9,7 @@ order: 2
 event: "Cyber Jawara Internationals 2024"
 result: "1st place with TCP1P × SNI × MAGER"
 contribution: "6 solves · 4 first bloods"
-cover: "/images/writing/cyber-jawara/Byt9Ls3gJg.png"
+cover: "/images/writing/cyber-jawara/Byt9Ls3gJg.webp"
 coverAlt: "The Cyber Jawara Internationals 2024 result graphic published with the writeup."
 coverCaption: "The event result, as published with the writeup."
 coverWidth: 1325
@@ -1102,7 +1102,7 @@ Flag: CJ{m0mMy_I_s0lv3d_bL0cKch41n_ch4ll3ng3zZ}
 
 In this challenge, we only get single solidity file attachment: `Setup.sol`. As said in the chall name, it just simple challenge to introducing Blockchain challenge. We just call 1 function and pass some password in transaction to solve the challenge.
 
-<img src="/images/writing/cyber-jawara/r1u3paheJe.png" alt="The Intro to ETH transaction screenshot from the challenge." width="1366" height="728" loading="lazy" decoding="async" style="width:1366px;height:auto">
+<img src="/images/writing/cyber-jawara/r1u3paheJe.webp" alt="The Intro to ETH transaction screenshot from the challenge." width="1366" height="728" loading="lazy" decoding="async" style="width:1366px;height:auto">
 
 ### Flag: CJ{m0mMy_I_s0lv3d_bL0cKch41n_ch4ll3ng3zZ}
 
@@ -1245,7 +1245,7 @@ When we check on `claimPoolReward` function, it doesn't have limit to claim, so 
 
 If we check on `contributeToPool` and `claimPoolReward` function, it has similar implementation of validation, but on `claimPoolReward`, it compare on `0` value, and if we check on`_fortunePools`, it used mapping as structure, and it's possibly vulnerable with [Uninitialized Storage Pointers](https://swcregistry.io/docs/SWC-109/).
 
-<img src="/images/writing/cyber-jawara/SyvHrR2ekx.png" alt="The Nusantara Fortune Pool storage layout screenshot." width="612" height="536" loading="lazy" decoding="async" style="width:612px;height:auto">
+<img src="/images/writing/cyber-jawara/SyvHrR2ekx.webp" alt="The Nusantara Fortune Pool storage layout screenshot." width="612" height="536" loading="lazy" decoding="async" style="width:612px;height:auto">
 
 As said in the [article](https://metana.io/blog/common-solidity-security-vulnerabilities-how-to-avoid-them), the mapping is not automatically set to a zero (0), the value can be not 0 even random, we can used this to bypass the check of custom Pool.
 
@@ -1706,7 +1706,7 @@ A long listing is not evidence by itself. The mark on line 75 is the claim; the 
 
 :::
 
-:::figure{src="/images/writing/cyber-jawara/Byt9Ls3gJg.png" alt="The Cyber Jawara Internationals 2024 result graphic." caption="The event result, as published with the writeup." credit="Source: event scoreboard · 1325×664" width=1325 height=664 pins="24,91:1st · with team;78,43:TCP1P × SNI × MAGER"}
+:::figure{src="/images/writing/cyber-jawara/Byt9Ls3gJg.webp" alt="The Cyber Jawara Internationals 2024 result graphic." caption="The event result, as published with the writeup." credit="Source: event scoreboard · 1325×664" width=1325 height=664 pins="24,91:1st · with team;78,43:TCP1P × SNI × MAGER"}
 :::
 
 The sealed value at the top of this page is :flag[CJ{a78bed0c9adf}] — the same flag the sealed block carries, repeated here only to show the inline form. Search is on :kbd[Ctrl K]; an inline spoiler looks like :spoiler[invert the last round first].

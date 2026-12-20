@@ -15,10 +15,15 @@ FLUX VAE, 1024 px tiles with 25% overlap):
 - **backdrops** — the four 1536x1920 collage plates behind the door figure and
   panels. The public files are full-size WebP re-encodes of the PNGs in
   `art-incoming/backdrops/`, so the PNG is the source.
+- **writing** — every screenshot under `public/images/writing/`. These have no
+  master beyond the public file, so results stage in
+  `art-incoming/upscaled/writing/` and `--apply` replaces the public asset as a
+  2x WebP. Article references must use `.webp` after apply.
 
     /home/FlaB/tmp/qwen-fusal-modal/.venv/bin/modal run scripts/upscale_kandinsky.py
     ... --only fig-hero-cut
     ... --set all --force
+    ... --set writing --creativity 1 --apply
 
 Scenes are written lossless as PNG so a cut can be keyed at full resolution;
 prints keep the WebP q95 that the first run produced. Each result gets a
@@ -72,6 +77,10 @@ SOURCES: dict[str, tuple[str, str]] = {
     "backdrop-top-v2": ("art-incoming/backdrops/backdrop-top-v2.png", "backdrop"),
 }
 
+WRITING_ROOT = Path("public/images/writing")
+WRITING_STAGE = Path("art-incoming/upscaled/writing")
+WRITING_SUFFIXES = {".png", ".webp"}
+
 SETS = {
     "scenes": [n for n, (_, k) in SOURCES.items() if k == "scene"],
     "prints": [n for n, (_, k) in SOURCES.items() if k == "print"],
@@ -109,7 +118,7 @@ def upscale(
         # The generators saved RGBA with sparse alpha noise; the RGB under it is
         # the real ink, so dropping the channel is lossless here.
         image = image.convert("RGB")
-        source = f"/tmp/{name}-in.png"
+        source = f"/tmp/{name.replace('/', '__')}-in.png"
         image.save(source)
         print(f"[sr] {name} {image.width}x{image.height} x{factor} creativity={creativity}", flush=True)
         result = pipe(source, upscale_factor=factor, creativity=creativity).images[0]
@@ -131,9 +140,15 @@ def main(
     set: str = "scenes",
     only: str = "",
     force: bool = False,
+    apply: bool = False,
 ):
+    if set == "writing":
+        run_writing(factor, creativity, only, force, apply)
+        return
+    if apply:
+        raise SystemExit("--apply is only valid with --set writing")
     if set not in SETS:
-        raise SystemExit(f"--set must be one of {', '.join(SETS)}")
+        raise SystemExit(f"--set must be one of {', '.join([*SETS, 'writing'])}")
     names = SETS[set]
     if only:
         names = [name for name in names if name == only]
@@ -177,3 +192,74 @@ def main(
         }
         path.with_suffix(".json").write_text(json.dumps(sidecar, indent=2) + "\n")
         print(f"wrote {path} ({out_size[0]}x{out_size[1]}, {len(data) / 1024 / 1024:.1f} MB)")
+
+
+def run_writing(factor: int, creativity: int, only: str, force: bool, apply: bool):
+    sources = sorted(
+        path
+        for path in WRITING_ROOT.rglob("*")
+        if path.is_file() and path.suffix.lower() in WRITING_SUFFIXES
+    )
+    if only:
+        needle = only.removesuffix(".png").removesuffix(".webp")
+        sources = [
+            path
+            for path in sources
+            if needle in path.relative_to(WRITING_ROOT).with_suffix("").as_posix()
+        ]
+    if not sources:
+        raise SystemExit(f"no writing image matches {only!r}" if only else "no writing images found")
+
+    jobs = []
+    for source in sources:
+        relative = source.relative_to(WRITING_ROOT)
+        out = (WRITING_STAGE / relative).with_suffix(".webp")
+        if out.exists() and not force:
+            print(f"skip {relative}: {out} exists (--force to redo)")
+            continue
+        jobs.append((relative.as_posix(), source.read_bytes()))
+
+    if jobs:
+        results = upscale.remote(jobs, factor, creativity, "WEBP")
+        applied = []
+        for name, data, src_size, out_size in results:
+            relative = Path(name)
+            staged = (WRITING_STAGE / relative).with_suffix(".webp")
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            staged.write_bytes(data)
+            applied.append(
+                {
+                    "source": f"{WRITING_ROOT}/{relative}",
+                    "output": f"{WRITING_ROOT}/{relative.with_suffix('.webp')}",
+                    "source_size": list(src_size),
+                    "output_size": list(out_size),
+                }
+            )
+            print(f"wrote {staged} ({out_size[0]}x{out_size[1]}, {len(data) / 1024 / 1024:.1f} MB)")
+
+        manifest = {
+            "model": MODEL,
+            "revision": REVISION,
+            "upscale_factor": factor,
+            "creativity": creativity,
+            "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "images": applied,
+        }
+        (WRITING_STAGE / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+    if not apply:
+        print("staged only; rerun with --apply to replace the public assets")
+        return
+    applied_count = 0
+    for source in sources:
+        relative = source.relative_to(WRITING_ROOT)
+        staged = (WRITING_STAGE / relative).with_suffix(".webp")
+        if not staged.exists():
+            print(f"missing stage for {relative}; run without --apply first")
+            continue
+        dest = (WRITING_ROOT / relative).with_suffix(".webp")
+        dest.write_bytes(staged.read_bytes())
+        if source.suffix.lower() != ".webp":
+            source.unlink()
+        applied_count += 1
+    print(f"applied {applied_count} images; references must use .webp")
