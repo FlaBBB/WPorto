@@ -115,29 +115,20 @@ const ogImage = new URL(image ?? OG_IMAGE, site).href;
 
     <script is:inline>
       /*
-        Runs before the first paint, and before any module.
-
-        Two jobs. First, the motion switch: the reduced-motion preference is read
-        once here, so the pre-paint state and the deferred module can never
-        disagree, and `data-motion` lets the stylesheet hold the entrance poses
-        only when something will actually take them down.
-
-        Second, the page-change cover. This script has to sit at the top of the
-        BODY rather than in the HEAD: it needs the `.pc-cover` element, which is
-        markup, and a script in the head runs before that markup is parsed. A
-        page that arrives behind another page's cover must put the sheet up
-        before its first paint, or the visitor sees the document flash before it
-        is revealed.
+        The cover exists here, but the content hasn't been parsed yet. Give
+        direct visits their CSS entrance now. An iris arrival starts the same
+        sequence only when the cover opens.
       */
       (() => {
         const KEY = "n-iris-pending";
         const root = document.documentElement;
-        const store = { reduced: false, iris: null, ready: false };
+        const store = { reduced: false, iris: null, ready: false, firstFrame: false };
         window.__motion = store;
         try {
           store.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         } catch {}
-        root.toggleAttribute("data-motion", !store.reduced);
+        // A deferred module can miss the first frame. Never rewind exposed text.
+        requestAnimationFrame(() => { store.firstFrame = true; });
         if (store.reduced) root.classList.add("motion-off");
 
         const cover = document.querySelector(".pc-cover");
@@ -147,7 +138,12 @@ const ogImage = new URL(image ?? OG_IMAGE, site).href;
         try {
           pending = JSON.parse(sessionStorage.getItem(KEY) || "null");
         } catch {}
+        // A history traversal can load a fresh document without a click hand-off.
+        if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") {
+          pending = { x: 50, y: 50, at: Date.now() };
+        }
         if (!pending || store.reduced) {
+          if (!store.reduced) root.dataset.entrance = "direct";
           idle();
           return;
         }
@@ -157,14 +153,18 @@ const ogImage = new URL(image ?? OG_IMAGE, site).href;
         /* the registration mark keeps the clock it was pressed on */
         cover.style.setProperty("--cover-delay", (-(Date.now() - pending.at) / 1000).toFixed(2) + "s");
         cover.setAttribute("data-state", "covered");
-        window.setTimeout(() => {
+        const releaseIfUnwired = () => {
           if (store.ready || cover.getAttribute("data-state") !== "covered") return;
           try {
             sessionStorage.removeItem(KEY);
           } catch {}
           cover.setAttribute("data-animate", "");
           idle();
-        }, 10000);
+        };
+        // A failed module still lets DOMContentLoaded fire. Keep a backstop
+        // for a stalled request that prevents that event altogether.
+        document.addEventListener("DOMContentLoaded", releaseIfUnwired, { once: true });
+        window.setTimeout(releaseIfUnwired, 10000);
       })();
     </script>
 

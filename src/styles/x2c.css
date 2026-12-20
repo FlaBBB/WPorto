@@ -237,12 +237,12 @@ html {
 }
 
 /* the active mark: colour plus an underline, so it never relies on colour alone */
-.x2-nav a[aria-current="page"],
+.x2-nav a:is([aria-current="page"], [aria-current="location"]),
 .x2-mark[aria-current="page"] {
   color: var(--x2-blue);
 }
 
-.x2-nav a[aria-current="page"] {
+.x2-nav a:is([aria-current="page"], [aria-current="location"]) {
   box-shadow: inset 0 -3px var(--x2-blue);
 }
 
@@ -379,7 +379,6 @@ html {
   display: grid;
   place-items: center;
   pointer-events: none;
-  background: var(--x2-blue);
   clip-path: circle(0% at var(--ox, 50%) var(--oy, 50%));
 }
 
@@ -388,14 +387,34 @@ html {
   pointer-events: auto;
 }
 
-/* Covering takes 460ms — the press is the moment to feel. Uncovering takes 420:
-   the wait already happened behind the sheet. */
-.pc-cover[data-animate] {
-  transition: clip-path 0.46s cubic-bezier(0.7, 0, 0.3, 1);
+/* The narrow lime edge follows the same centre on both sides of a swap. */
+.pc-cover {
+  background: var(--x2-acid);
+  isolation: isolate;
 }
-
-.pc-cover[data-animate][data-state="idle"] {
-  transition-duration: 0.42s;
+.pc-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--x2-blue);
+  clip-path: circle(0% at var(--ox, 50%) var(--oy, 50%));
+}
+.pc-cover[data-state="covered"]::before {
+  clip-path: circle(150% at var(--ox, 50%) var(--oy, 50%));
+}
+.pc-cover[data-animate], .pc-cover[data-animate]::before {
+  transition: clip-path 340ms cubic-bezier(.48,.06,.32,1);
+}
+.pc-cover[data-animate][data-state="covered"]::before {
+  transition-delay: 9ms;
+}
+.pc-cover[data-animate][data-state="idle"],
+.pc-cover[data-animate][data-state="idle"]::before {
+  transition: clip-path 460ms cubic-bezier(.26,.58,.24,1);
+}
+.pc-cover[data-animate][data-state="idle"]::before {
+  transition-duration: 436ms;
 }
 
 .pc-cover-sheet {
@@ -481,12 +500,8 @@ html {
    Entrances
    ==========================================================================
 
-   The entrance poses are declared only when the module is running
-   (`html[data-motion]`), so the no-JS page and the reduced-motion page are the
-   finished page: every rule below settles to the printed state and no element
-   ever depends on a script arriving to become visible. The animations
-   themselves are `fill: backwards`, so the pose is taken from this stylesheet
-   during the delay and then handed to the compositor. */
+   The Home hero starts in its own stylesheet. Other sections animate only
+   before their first frame, under the iris, or as they scroll into view. */
 
 /* A headed line rises out of its own mask. The mask is the line's box; the
    padding and the negative margin give the glyphs room for descenders and
@@ -496,15 +511,6 @@ html {
   overflow: hidden;
   padding-block: 0.06em 0.12em;
   margin-block: -0.06em -0.12em;
-}
-
-html[data-motion] [data-line] {
-  will-change: transform;
-}
-
-/* Artwork comes into register: off its centre, a touch large, then printed true. */
-html[data-motion] [data-plate] {
-  will-change: transform;
 }
 
 /* ==========================================================================
@@ -744,3 +750,118 @@ html.motion-off .pc-cover {
     width: 24px;
   }
 }
+
+/* Keep the final geometry, copy and palette of the resting page. */
+.x2 .join-flight, .x2 .row-ink { pointer-events: none; }
+.x2 .join-flight {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  user-select: none;
+  background: inherit;
+  color: inherit;
+}
+.join-flight::before { content: attr(data-letters); }
+.x2 .row-ink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1px;
+  transform-origin: 0 0;
+  z-index: -1;
+  background: var(--x2-acid);
+  opacity: 0;
+}
+.x2 :is(.index,.archive) { position: relative; isolation: isolate; }
+@media (prefers-reduced-motion: no-preference) {
+  html.local-jump { scroll-behavior: smooth; }
+  .x2 .row-ink {
+    transition: opacity 145ms ease, transform 260ms cubic-bezier(.18,.8,.24,1);
+  }
+  .x2 :is(.index, .archive) a:is(:hover,:focus-visible) { color: var(--x2-ink); }
+  .x2 .index a { transition: color .2s ease; }
+  .x2 .hero-sub em { display: inline-block; }
+  .x2 .glyph b, .x2 .glyph-arrow { display: inline-block; }
+  .x2 .chain-out { position: relative; }
+  .x2 .entry, .x2 .chapter-open { position: relative; isolation: isolate; }
+  .x2 .entry--acid.ink-arrival::before,
+  .x2 .chapter.ink-arrival .chapter-open::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--x2-paper);
+    transform-origin: right;
+    animation: fold-out 620ms cubic-bezier(.24,.78,.17,1) both;
+  }
+  .x2 .chapter.ink-arrival .chapter-open::before {
+    background: #101010;
+    transform-origin: left;
+  }
+  @keyframes fold-out { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  .x2 .entry.ink-arrival::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--x2-blue);
+    transform-origin: right;
+    transform: scaleX(0);
+    transition: transform 520ms cubic-bezier(.16,1,.3,1);
+  }
+  .x2 .entry.entry--acid::after { transform-origin: left; }
+  .x2 .entry:is(:hover,:focus-within)::after { transform: scaleX(1); }
+  .x2 .entry h2 { transition: transform 490ms cubic-bezier(.16,1,.3,1); }
+  .x2 .entry:is(:hover,:focus-within) h2 { transform: translateX(.16em); }
+  .x2 .entry--acid:is(:hover,:focus-within) h2 { transform: translateX(-.16em); }
+  .x2 .selected h3 { position: relative; }
+  .x2 .selected .read-head::after {
+    content: "";
+    position: absolute; pointer-events: none;
+    inset: 0 auto 0 0; width: .28em;
+    background: var(--x2-blue);
+    animation: track-head 510ms cubic-bezier(.22,.72,.2,1) var(--beat) both;
+    mix-blend-mode: multiply;
+  }
+  @keyframes track-head {
+    0% { left: 0; opacity: 0; }
+    12%, 68% { opacity: 1; }
+    100% { left: calc(100% - .28em); opacity: 0; }
+  }
+  .x2 .selected h3 a { transition: text-underline-offset 220ms ease; }
+  .x2 .selected h3 a:is(:focus-visible,:hover) { text-underline-offset: .24em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .x2 .row-ink, .x2 .join-flight { display: none; }
+}
+
+.x2 .loop-toggle:not([hidden]) {
+  display: inline-grid;
+  place-items: center;
+  margin-inline-start: 9px;
+  vertical-align: middle;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.x2 .loop-toggle::before {
+  content: "";
+  box-sizing: content-box;
+  width: 4px;
+  height: 10px;
+  border-inline: 2px solid currentColor;
+}
+.x2 .loop-toggle[data-paused]::before {
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border: 5px solid transparent;
+  border-left: 8px solid currentColor;
+  border-right: 0;
+}
+.x2 .loop-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

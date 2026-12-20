@@ -29,6 +29,8 @@ export type MotionStore = {
   iris: IrisPending | null;
   /** True once the module is wired — the host's safety net stops waiting. */
   ready?: boolean;
+  /** The first opportunity to render the uncovered document has passed. */
+  firstFrame?: boolean;
 };
 
 const KEY = "__motion";
@@ -57,9 +59,9 @@ export function motionAllowed(): boolean {
 export const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 /** Milliseconds the sheet takes to close from the pointer. */
-export const COVER_MS = 460;
-/** Milliseconds the arriving sheet takes to open. Shorter: the wait already happened. */
-export const REVEAL_MS = 420;
+export const COVER_MS = 340;
+/** The last stretch slows down as the new page settles. */
+export const REVEAL_MS = 460;
 
 export function readIrisPending(): IrisPending | null {
   try {

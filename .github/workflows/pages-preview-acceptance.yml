@@ -45,7 +45,7 @@ jobs:
         run: |
           for attempt in $(seq 1 36); do
             if curl --fail --silent --show-error --connect-timeout 10 --max-time 20 "$PREVIEW_URL/.build-metadata.json" | grep --fixed-strings --quiet "\"commit\":\"${EXPECTED_COMMIT}\""; then
-              if curl --fail --silent --show-error --connect-timeout 10 --max-time 20 "$PREVIEW_URL" | grep --fixed-strings --quiet '<title>flab — Fikri Muhammad Abdillah</title>'; then
+              if curl --fail --silent --show-error --connect-timeout 10 --max-time 20 "$PREVIEW_URL" | grep --fixed-strings --quiet '<title>Fikri Muhammad Abdillah — TypeScript, CTF challenges</title>'; then
                 exit 0
               fi
             fi
@@ -68,6 +68,7 @@ jobs:
 
       - name: Run browser acceptance suite against preview
         env:
+          PREVIEW_BUILD: "1"
           PLAYWRIGHT_BASE_URL: ${{ steps.preview.outputs.url }}
         run: npm test
 

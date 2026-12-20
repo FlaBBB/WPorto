@@ -17,6 +17,7 @@ if (!first) throw new Error("Outside work needs a first song for the record slee
 
   <section id="music" aria-labelledby="songs-title">
     <a class="record" href={first.href} target="_blank" rel="noopener" aria-label={`Open ${first.title} on Apple Music`}>
+      <span class="vinyl" aria-hidden="true"><span class="grooves"></span></span>
       <img src={first.cover} width="680" height="680" alt={first.title} />
     </a>
     <div class="list">
@@ -84,8 +85,12 @@ if (!first) throw new Error("Outside work needs a first song for the record slee
   function mountOutside(root: HTMLElement) {
     const record = root.querySelector<HTMLAnchorElement>(".record")!;
     const sleeve = record.querySelector("img")!;
+    const disc = record.querySelector<HTMLElement>(".vinyl")!;
+    const grooves = disc.querySelector<HTMLElement>(".grooves")!;
     const picks = root.querySelectorAll<HTMLButtonElement>(".pick");
     const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+    let previous = 0, revision = 0;
+    let changeSpin: Animation | undefined;
     for (const pick of picks) {
       pick.disabled = false;
       pick.addEventListener("click", () => {
@@ -95,12 +100,31 @@ if (!first) throw new Error("Outside work needs a first song for the record slee
         picks.forEach((other) => other.setAttribute("aria-pressed", String(other === pick)));
         record.href = link.href;
         record.setAttribute("aria-label", link.getAttribute("aria-label")!);
+        const index = Array.from(picks).indexOf(pick);
+        const direction = index < previous ? -1 : 1;
+        previous = index;
+        const change = ++revision;
+        sleeve.getAnimations?.().forEach(motion => motion.cancel());
         sleeve.alt = pick.dataset.title ?? "";
         sleeve.src = thumb.src;
-        if (!quiet.matches) {
-          sleeve.getAnimations().forEach((motion) => motion.cancel());
-          sleeve.animate([{ transform: "translateX(-6%)", opacity: 0.8 }, { transform: "none", opacity: 1 }],
-            { duration: 230, easing: "ease-out" });
+        if (!quiet.matches && typeof sleeve.animate === "function") {
+          const spin = { duration: 650, easing: "cubic-bezier(.37,0,.21,1)" };
+          disc.getAnimations().forEach(m => m.cancel());
+          changeSpin?.cancel();
+          disc.animate([
+            { transform: "translateX(34%) scale(.97)" },
+            { transform: "translateX(7%) scale(.97)", offset: .42 },
+            { transform: "translateX(34%) scale(.97)" },
+          ], spin);
+          changeSpin = grooves.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], spin);
+          const settle = () => {
+            if (change !== revision || quiet.matches) return;
+            sleeve.animate([
+              { transform: `translateX(${direction * -10}%) rotate(${direction * -6}deg)`, opacity: .35 },
+              { transform: "none", opacity: 1 },
+            ], { duration: 445, easing: "cubic-bezier(.18,.8,.23,1)" });
+          };
+          sleeve.decode().then(settle, settle);
         }
       });
     }
@@ -247,12 +271,19 @@ if (!first) throw new Error("Outside work needs a first song for the record slee
     transform: rotate(-5deg);
     isolation: isolate;
   }
-  .record:before {
-    content: "";
+  /* The circular sleeve exit stays fixed while the ink inside it rotates. */
+  .vinyl {
     position: absolute;
     inset: 0;
-    transform: translateX(34%) scale(0.97);
-    border-radius: 100%;
+    transform: translateX(34%) scale(.97);
+    border-radius: 50%;
+    overflow: clip;
+    z-index: -1;
+  }
+  .grooves {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
     background:
       radial-gradient(
         circle,
@@ -275,11 +306,11 @@ if (!first) throw new Error("Outside work needs a first song for the record slee
       ),
       repeating-radial-gradient(circle, #080808 0 2px, #202020 2.5px, #090909 3px);
     border: 3px solid #191919;
-    z-index: -1;
-    transition: transform 0.4s;
   }
-  .record:hover:before {
-    transform: translateX(39%) scale(0.97) rotate(30deg);
+  @media (prefers-reduced-motion: no-preference) {
+    .vinyl, .grooves { transition: transform .46s cubic-bezier(.2,.75,.22,1); }
+    .record:is(:hover,:focus-visible) .vinyl { transform: translateX(39%) scale(.97); }
+    .record:is(:hover,:focus-visible) .grooves { transform: rotate(32deg); }
   }
   .record img {
     display: block;

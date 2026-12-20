@@ -12,14 +12,8 @@ const differs = name.pair.differs;
   <section class="alias" id={name.id} aria-labelledby="name-h" data-section>
     <div class="alias-type">
       <h1 id="name-h" class="x2-line"><span class="x2-line" data-line>{name.heading}</span></h1>
-      <p class="elevator" data-in>
-        I build web apps in TypeScript and write CTF challenges, mostly in reverse
-        engineering. What I care about is systems that explain themselves: a map
-        that says why it failed, a game whose rules you can test without players,
-        a security writeup you can follow from the first line. I’m job-hunting
-        for teams working on systems and security.
-      </p>
       <p class="alias-body" data-in>{name.body}</p>
+      <p class="elevator" data-in>{name.intro}</p>
     </div>
     <!--
       FIaB → FlaB, set in the mono so the two glyphs stand on one width. The
@@ -66,35 +60,6 @@ const differs = name.pair.differs;
   <section class="outside" id={outside.id} aria-labelledby="outside-h" data-section>
     <h2 id="outside-h" class="x2-line"><span class="x2-line" data-line>Outside work</span></h2>
 
-    <!--
-      The approved figure (Phase 8E, candidate A): a profile in the black hair
-      and the vermilion coat, pinned by one yellow clasp. It is decorative —
-      alt is empty on purpose — because every word it illustrates is in the
-      copy beside it. The slot is the one the visual direction fixed: right of
-      the reading column, bleeding off the right edge to paper.
-    -->
-    <figure class="outside-art" data-plate>
-      <img
-        src="/art/x/figure/portrait-800.webp"
-        srcset="/art/x/figure/portrait-384.webp 384w,
-                /art/x/figure/portrait-640.webp 640w,
-                /art/x/figure/portrait-800.webp 800w,
-                /art/x/figure/portrait-1152.webp 1152w"
-        sizes="(min-width: 701px) min(40.832vw, 858px), (min-width: 500px) 92.8vw, calc(100vw - 36px)"
-        width="1152"
-        height="1440"
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-    </figure>
-
-    <!--
-      A teaser, not a second archive. The songs, the shelf and the warnet story
-      are on /outside/ where the lists live; this says enough to be worth the
-      click and hands over with one link. #outside stays a real target, so every
-      older link that pointed at the hobbies still lands on them.
-    -->
     <div class="outside-teaser">
       <p class="outside-lede" data-in>{outside.teaser.lede}</p>
       <p class="outside-body" data-in>{outside.teaser.body}</p>
@@ -246,7 +211,9 @@ const differs = name.pair.differs;
   /* ---- 04 outside work ---- */
   .outside {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+    gap: 2.4rem 5vw;
+    align-items: start;
     padding: var(--x2-space) var(--x2-pad);
     border-top: var(--x2-line);
   }
@@ -257,25 +224,10 @@ const differs = name.pair.differs;
     overflow-wrap: anywhere;
   }
 
-  .outside-art {
-    margin: 2.6rem 0 0;
-  }
-
-  .outside-art img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 6 / 5;
-    max-height: 360px;
-    object-fit: cover;
-    object-position: 50% 20%;
-  }
-
   .outside-teaser {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    padding-top: 2.4rem;
     align-content: start;
     overflow-wrap: anywhere;
   }
@@ -298,44 +250,6 @@ const differs = name.pair.differs;
 
   .outside-more .x2-cta {
     max-width: 26rem;
-  }
-
-  /* Only the outer layout gains a column. The teaser stays one reading column. */
-  @media (min-width: 701px) {
-    .outside {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
-      column-gap: clamp(2rem, 8vw, 14rem);
-      align-items: start;
-    }
-
-    .outside h2 {
-      grid-column: 1 / -1;
-    }
-
-    .outside-art {
-      grid-column: 2;
-      grid-row: 2;
-      margin: 0;
-    }
-
-    .outside-art img {
-      /* the approved 4:5 plate; the teaser beside it decides the row's height,
-         so the figure keeps its own ratio rather than being squashed to fit */
-      aspect-ratio: 4 / 5;
-      height: auto;
-      max-height: none;
-      object-position: 46% 22%;
-    }
-
-    .outside-teaser {
-      grid-column: 1;
-      grid-row: 2;
-    }
-
-    .outside-lede,
-    .outside-body {
-      max-width: 40ch;
-    }
   }
 
   /* ---- tablet ---- */
