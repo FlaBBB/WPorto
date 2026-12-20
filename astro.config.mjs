@@ -1,12 +1,10 @@
 import { defineConfig } from "astro/config";
-import svelte from "@astrojs/svelte";
 import { satteri } from "@astrojs/markdown-satteri";
 import { writingMdast } from "./src/lib/writing/mdast.mjs";
 import { writingCode } from "./src/lib/writing/code.mjs";
 import { writingComponents } from "./src/lib/writing/components.mjs";
 
 export default defineConfig({
-  integrations: [svelte()],
   site: "https://flab.my.id",
   markdown: {
     syntaxHighlight: false,

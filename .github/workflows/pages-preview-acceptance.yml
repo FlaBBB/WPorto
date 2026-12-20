@@ -27,7 +27,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Check Astro and Svelte types
+      - name: Check Astro types
         run: npm run check
 
       - name: Resolve Pages preview URL

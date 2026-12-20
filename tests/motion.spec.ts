@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { books, games, songs } from "../src/content-prod/outside";
+import { books, games, songs } from "../src/data/outside";
 
 /**
  * Phase 9 · the motion contract.
@@ -123,10 +123,10 @@ test.describe("the page-change cover", () => {
   test("a same-page link does not raise the cover", async ({ page }) => {
     await page.goto("/work/");
     await settle(page);
-    await page.locator('#jmc a[href="#harness"]').click();
+    await page.locator('#jmc a[href="#translator"]').click();
     await page.waitForTimeout(400);
     await expect(page.locator(".pc-cover")).toHaveAttribute("data-state", "idle");
-    await expect(page).toHaveURL(/#harness$/);
+    await expect(page).toHaveURL(/#translator$/);
   });
 
   test("a modified click is left to the browser", async ({ page, context }) => {
@@ -159,7 +159,7 @@ test.describe("Work, the reading flow", () => {
     const order = await page
       .locator("#jmc a")
       .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-    expect(order).toEqual(["#bingung", "#wordychain", "#harness"]);
+    expect(order).toEqual(["#bingung", "#wordychain", "#translator"]);
 
     /* the chapters are document order, stacked, each with its own heading */
     const tops = await page
@@ -195,7 +195,7 @@ test.describe("Work, the reading flow", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/work/");
     await settle(page);
-    for (const id of ["wordychain", "harness", "bingung"]) {
+    for (const id of ["wordychain", "translator", "bingung"]) {
       await page.locator(`#jmc a[href="#${id}"]`).click();
       await expect(page).toHaveURL(new RegExp(`#${id}$`));
       // At the end of the document the browser clamps to the remaining scroll.
@@ -207,21 +207,16 @@ test.describe("Work, the reading flow", () => {
         return Math.abs(scrollY - target);
       })).toBeLessThanOrEqual(2);
       await expect(chapter.locator("h2").first()).toBeInViewport();
-      if (id === "harness") {
-        await expect(chapter.locator(".refs a")).toBeInViewport();
-        const padding = await chapter.evaluate(el => parseFloat(getComputedStyle(el).paddingBottom));
-        expect(padding).toBeLessThan(180);
-      }
     }
   });
 
   test("keeps scroll history honest across the index", async ({ page }) => {
     await page.goto("/work/");
     await settle(page);
-    await page.locator('#jmc a[href="#harness"]').click();
-    await expect(page).toHaveURL(/#harness$/);
+    await page.locator('#jmc a[href="#translator"]').click();
+    await expect(page).toHaveURL(/#translator$/);
     await page.goBack();
-    await expect(page).not.toHaveURL(/#harness$/);
+    await expect(page).not.toHaveURL(/#translator$/);
     await expect(page.locator("#bingung")).toBeInViewport();
   });
 });
@@ -255,16 +250,17 @@ test.describe("Outside work", () => {
     await expect(cs.locator(".hand")).toContainText("I'm broke :(");
   });
 
-  test("swaps the record sleeve without capturing the page scroll", async ({ page }) => {
+  test("plays the selected song and moves the record sleeve", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/outside/");
     await settle(page);
-    const sleeve = page.locator(".record img");
+    const sleeve = page.locator(".platter img");
     const before = await sleeve.getAttribute("src");
-    await page.locator('.pick[data-title="Matasaburo"]').click();
+    await page.locator('[data-track][data-title="Matasaburo"] .pick').click();
     await expect(sleeve).toHaveAttribute("src", /mata\.webp$/);
     expect(before).not.toBe(await sleeve.getAttribute("src"));
-    await expect(page.locator('.pick[data-title="Matasaburo"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-track][data-current]')).toHaveAttribute("data-title", "Matasaburo");
+    await expect(page.locator("[data-dock-title]")).toHaveText("Matasaburo");
     /* the page's own scroll was not hijacked */
     expect(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(true);
   });
@@ -313,7 +309,7 @@ test.describe("Outside work", () => {
     await expect(page.locator(".rail a")).toHaveCount(books.length);
     const links = await page.locator(".game .links a").evaluateAll(nodes => nodes.map(a => a.getAttribute("href")));
     expect(links).toEqual(games.flatMap(game => (game.links ?? []).map(link => link.href)));
-    await expect(page.locator(".record")).toHaveAttribute("href", /https:\/\//);
+    await expect(page.locator(".platter")).toHaveAttribute("href", /https:\/\//);
   });
 });
 
@@ -350,9 +346,9 @@ test.describe("motion without JavaScript", () => {
 
   test("keeps every round's text reachable", async ({ page }) => {
     await page.goto("/work/");
-    for (const id of ["bingung", "wordychain", "harness"]) {
+    for (const id of ["bingung", "wordychain", "translator"]) {
       const heading = page.locator(`#${id} h2`);
-      await expect(heading).toHaveText(new RegExp(id === "bingung" ? "bingung" : id === "wordychain" ? "WordyChain" : "harness"));
+      await expect(heading).toHaveText(new RegExp(id === "bingung" ? "bingung" : id === "wordychain" ? "WordyChain" : "Caption Translator"));
       await heading.scrollIntoViewIfNeeded();
       await expect(heading).toBeVisible();
     }

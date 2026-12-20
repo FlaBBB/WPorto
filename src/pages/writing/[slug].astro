@@ -8,8 +8,8 @@
  * row and this page together.
  */
 import { getCollection, render } from "astro:content";
-import Shell from "../../components-prod/Shell.astro";
-import WritingSearch from "../../components-prod/WritingSearch.astro";
+import Shell from "../../layouts/Shell.astro";
+import WritingSearch from "../../components/WritingSearch.astro";
 import "../../styles/writing.css";
 import "katex/dist/katex.min.css";
 
@@ -122,7 +122,11 @@ const next = position >= 0 && position < all.length - 1 ? all[position + 1] : nu
 
     <footer class="article-foot">
       <p class="source">
-        First published {entry.data.language === "Indonesian" ? "on Medium" : "on HackMD"},
+        First published {entry.data.platform
+          ? `on ${entry.data.platform}`
+          : entry.data.language === "Indonesian"
+            ? "on Medium"
+            : "on HackMD"},
         {entry.data.dateLabel}. Hosted here in full.
       </p>
       <a class="x2-cta" href="/writing/">All writing</a>
@@ -137,192 +141,6 @@ const next = position >= 0 && position < all.length - 1 ? all[position + 1] : nu
     </dialog>
   </article>
 </Shell>
-
-<script>
-  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-chapter-link]")];
-  const linksById = new Map(links.map((link) => [link.dataset.chapterLink, link]));
-  const headings = links
-    .map((link) => ({ id: link.dataset.chapterLink ?? "", heading: document.getElementById(link.dataset.chapterLink ?? "") }))
-    .filter((item): item is { id: string; heading: HTMLElement } => Boolean(item.heading));
-
-  if (headings.length) {
-    let frame = 0;
-
-    const mark = (id: string) => {
-      for (const [key, link] of linksById) {
-        const active = key === id;
-        link.classList.toggle("is-current", active);
-        if (active) link.setAttribute("aria-current", "true");
-        else link.removeAttribute("aria-current");
-      }
-    };
-
-    const update = () => {
-      frame = 0;
-      const cutoff = window.innerHeight * 0.6;
-      let active = "";
-      for (const item of headings) {
-        if (item.heading.getBoundingClientRect().top <= cutoff) active = item.id;
-      }
-      mark(active);
-    };
-
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    update();
-  }
-
-  const copyText = async (text: string, button: HTMLElement) => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const area = document.createElement("textarea");
-      area.value = text;
-      area.setAttribute("readonly", "");
-      area.style.position = "fixed";
-      area.style.opacity = "0";
-      document.body.append(area);
-      area.select();
-      document.execCommand("copy");
-      area.remove();
-    }
-    const previous = button.textContent || "";
-    button.textContent = "Copied";
-    button.classList.add("is-copied");
-    window.setTimeout(() => {
-      button.textContent = previous;
-      button.classList.remove("is-copied");
-    }, 1400);
-  };
-
-  const copyListing = (button: HTMLElement) => {
-    const id = button.dataset.copyFrom;
-    const source = id ? document.getElementById(id) : null;
-    if (!source) return;
-    const clone = source.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll(".cb-note").forEach((note) => note.remove());
-    const text = clone.textContent?.replace(/\n$/, "") ?? "";
-    void copyText(text, button);
-  };
-
-  const figureDialog = document.querySelector<HTMLDialogElement>("#figure-dialog");
-  const figureImage = figureDialog?.querySelector<HTMLImageElement>("img");
-  const figureCaption = figureDialog?.querySelector<HTMLParagraphElement>("p");
-
-  const openFigure = (source: HTMLElement) => {
-    if (!figureDialog || !figureImage || !figureCaption) return false;
-    const src = source.dataset.zoom || source.getAttribute("href") || "";
-    if (!src) return false;
-    figureImage.src = src;
-    figureImage.alt = source.dataset.zoomCaption || "";
-    figureCaption.textContent = source.dataset.zoomCaption || "";
-    if (!figureDialog.open) figureDialog.showModal();
-    return true;
-  };
-
-  document.addEventListener("click", (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    if (!target) return;
-
-    const copy = target.closest<HTMLElement>("[data-copy]");
-    if (copy) {
-      const value = copy.dataset.copy;
-      if (value) void copyText(value, copy);
-      return;
-    }
-
-    const listing = target.closest<HTMLElement>("[data-copy-from]");
-    if (listing) {
-      copyListing(listing);
-      return;
-    }
-
-    const anchor = target.closest<HTMLAnchorElement>("[data-copy-anchor]");
-    if (anchor) {
-      const url = new URL(anchor.dataset.copyAnchor || "", window.location.href).href;
-      void copyText(url, anchor);
-      return;
-    }
-
-    const collapse = target.closest<HTMLButtonElement>("[data-collapse]");
-    if (collapse) {
-      const id = collapse.dataset.collapse;
-      const source = id ? document.getElementById(id) : null;
-      if (!source) return;
-      const hidden = [...source.querySelectorAll<HTMLElement>(".line[data-collapsed], .cb-note[data-collapsed]")];
-      const closing = hidden.some((node) => !node.hidden);
-      for (const node of hidden) {
-        node.hidden = closing;
-      }
-      const count = Number(collapse.dataset.count || hidden.length);
-      collapse.setAttribute("aria-expanded", closing ? "false" : "true");
-      collapse.textContent = closing
-        ? `Show ${count} hidden ${count === 1 ? "line" : "lines"}`
-        : `Hide ${count} ${count === 1 ? "line" : "lines"}`;
-      return;
-    }
-
-    const tab = target.closest<HTMLButtonElement>("[data-tab]");
-    if (tab) {
-      const group = tab.closest<HTMLElement>(".tabs");
-      if (!group) return;
-      const buttons = [...group.querySelectorAll<HTMLButtonElement>("[role=tab]")];
-      const panels = [...group.querySelectorAll<HTMLElement>("[role=tabpanel]")];
-      for (const button of buttons) {
-        const selected = button === tab;
-        button.setAttribute("aria-selected", selected ? "true" : "false");
-        button.tabIndex = selected ? 0 : -1;
-        const panel = document.getElementById(button.getAttribute("aria-controls") || "");
-        if (panel) panel.hidden = !selected;
-      }
-      return;
-    }
-
-    const pin = target.closest<HTMLButtonElement>("[data-pin]");
-    if (pin) {
-      const id = pin.dataset.pin;
-      const label = id ? document.querySelector<HTMLElement>(`[data-pin-for="${CSS.escape(id)}"]`) : null;
-      if (label) label.hidden = !label.hidden;
-      return;
-    }
-
-    const zoom = target.closest<HTMLElement>("[data-zoom]");
-    if (zoom && openFigure(zoom)) {
-      event.preventDefault();
-      return;
-    }
-
-    if (target.closest("[data-close-dialog]")) {
-      figureDialog?.close();
-    }
-  });
-
-  figureDialog?.addEventListener("click", (event) => {
-    if (event.target === figureDialog) figureDialog.close();
-  });
-
-  for (const group of document.querySelectorAll<HTMLElement>(".tabs")) {
-    group.setAttribute("data-ready", "true");
-  }
-
-  document.addEventListener("keydown", (event) => {
-    const tab = event.target instanceof HTMLElement ? event.target.closest<HTMLButtonElement>("[role=tab]") : null;
-    if (!tab || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
-    const group = tab.closest<HTMLElement>(".tabs");
-    if (!group) return;
-    const tabs = [...group.querySelectorAll<HTMLButtonElement>("[role=tab]")];
-    const index = tabs.indexOf(tab);
-    if (index < 0) return;
-    event.preventDefault();
-    const next = tabs[(index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
-    next?.focus();
-    next?.click();
-  });
-</script>
 
 <style>
   .article-head {

@@ -5,14 +5,15 @@
  * bingung.id leads: the opening, the empty map, the two changes with their two
  * links. WordyChain follows with the two turns the game really produces; the
  * chain, the letters and the sentence around them all come from the one
- * certified example file. harness-agentic-sdlc closes as a short experiment.
+ * certified example file. Caption Translator closes with its runtime path,
+ * derived from docs/ARCHITECTURE.md in its repository.
  */
-import Shell from "../components-prod/Shell.astro";
-import { work } from "../content-prod/copy";
-import { EXAMPLES } from "../content-prod/wordychain-example";
-import { chainCells, chainSentences } from "../content-prod/chain";
+import Shell from "../layouts/Shell.astro";
+import { work } from "../data/copy";
+import { EXAMPLES } from "../data/wordychain-example";
+import { chainCells, chainSentences } from "../data/chain";
 
-const { bingung, wordychain, harness, chapters } = work;
+const { bingung, wordychain, translator, chapters } = work;
 
 /** The one chain the Work page shows: the server-started example, labelled. */
 const wc = EXAMPLES.find((e) => e.kind === "server");
@@ -141,17 +142,59 @@ const caption = chainSentences(wc, wordychain.example);
     </div>
   </article>
 
-  <!-- 03 · harness-agentic-sdlc -->
-  <article class="chapter chapter--short" id={chapters[2].id} aria-labelledby="harness-h" data-section>
-    <div class="chapter-head">
-      <small>{chapters[2].num}</small>
-      <h2 id="harness-h" class="x2-line"><span class="x2-line" data-line>{chapters[2].name}</span></h2>
+  <!-- 03 · Caption Translator -->
+  <article class="chapter" id={chapters[2].id} aria-labelledby="tr-h" data-section>
+    <div class="chapter-open">
+      <div class="chapter-head">
+        <small>{chapters[2].num}</small>
+        <h2 id="tr-h" class="x2-line"><span class="x2-line" data-line>Caption</span> <span class="x2-line" data-line>Translator</span></h2>
+      </div>
+      <div>
+        {translator.intro.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
     </div>
-    <div>
-      {harness.paragraphs.map((p) => (
-        <p>{p}</p>
-      ))}
-      <p class="refs"><a href={harness.link.href} target="_blank" rel="noopener">{harness.link.label}</a></p>
+
+    <div class="chapter-body">
+      <!--
+        The runtime path, from docs/ARCHITECTURE.md: the content script observes
+        and gates, the service worker routes, the offscreen document owns both
+        engines, and the caption returns as text. The struck `server` is the
+        claim the architecture exists to keep: no request carries chat text.
+      -->
+      <figure class="route" data-in>
+        <figcaption class="route-label">{translator.path.label}</figcaption>
+        <ol class="route-steps">
+          {translator.path.steps.map((step) => (
+            <li class={`route-step route-step--${step.kind}`}>
+              <span class="route-name">{step.name}</span>
+              <span class="route-note">{step.note}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="route-end">
+          <s>server</s>
+          <span>{translator.path.end}</span>
+        </p>
+      </figure>
+
+      <div>
+        <h3>{translator.local.heading}</h3>
+        {translator.local.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+        <h3>{translator.intact.heading}</h3>
+        {translator.intact.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+        <p>{translator.limit}</p>
+        <p class="refs">
+          {translator.links.map((link, i) => (
+            <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={link.href} target="_blank" rel="noopener">{link.label}</a></>
+          ))}
+        </p>
+      </div>
     </div>
   </article>
 </Shell>
@@ -382,24 +425,92 @@ const caption = chainSentences(wc, wordychain.example);
     font-weight: 580;
   }
 
-  /* ---- harness ---- */
-  .chapter--short {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.08fr);
-    gap: 5vw;
-    align-items: start;
+  /* ---- Caption Translator ---- */
+  .route {
+    margin: 0;
+    font-size: 0.95rem;
   }
 
-  .chapter--short h2 {
-    font-size: clamp(1.9rem, 3.65vw, 5rem);
-    overflow-wrap: anywhere;
+  .route-label {
+    margin-bottom: 0.9rem;
+    font-family: var(--x2-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .route-steps {
+    border-top: var(--x2-line);
+  }
+
+  .route-step {
+    display: grid;
+    grid-template-columns: minmax(6.6rem, 0.38fr) 1fr;
+    gap: 0.3rem 1rem;
+    padding: 0.58rem 0;
+    border-bottom: var(--x2-line);
+  }
+
+  .route-name {
+    justify-self: start;
+    font-family: var(--x2-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .route-note {
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  /*
+    Two steps are filled because they are the ones that handle the message: the
+    engine in cobalt, the caption in acid. The rest stay as rules, so the figure
+    reads as a ledger rather than a row of buttons.
+  */
+  .route-step--engine .route-name {
+    padding: 0 0.35em;
+    background: var(--x2-blue);
+    color: white;
+  }
+
+  .route-step--caption .route-name {
+    padding: 0 0.35em;
+    background: var(--x2-acid);
+  }
+
+  /*
+    The claim is set as display type, not fine print: it is the invariant the
+    whole architecture is arranged around. The struck `server` is its label.
+  */
+  .route-end {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1.3rem;
+  }
+
+  .route-end s {
+    justify-self: start;
+    font-family: var(--x2-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .route-end span {
+    max-width: 12ch;
+    font-size: clamp(1.7rem, 2.4vw, 2.7rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
   }
 
   /* ---- tablet ---- */
   @media (max-width: 930px) {
     .chapter-open,
     .chapter-body,
-    .chapter--short,
     .title {
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     }
@@ -409,8 +520,7 @@ const caption = chainSentences(wc, wordychain.example);
   @media (max-width: 700px) {
     .title,
     .chapter-open,
-    .chapter-body,
-    .chapter--short {
+    .chapter-body {
       grid-template-columns: 100%;
       gap: 1.5rem;
     }
@@ -465,19 +575,9 @@ const caption = chainSentences(wc, wordychain.example);
       margin: 0;
     }
 
-    .chapter--short h2 {
-      font-size: clamp(1.6rem, 7.4vw, 2.4rem);
-    }
-
-    .chapter--short > div > p:first-child {
-      margin-top: 0;
-    }
-  }
-
-  /* the harness chapter keeps its name and story apart when they stack */
-  @media (max-width: 700px) {
-    .chapter--short {
-      row-gap: 20px;
+    .route-step {
+      grid-template-columns: 100%;
+      gap: 0.15rem;
     }
   }
 </style>

@@ -9,6 +9,7 @@
  *   :::note{title=...}  a callout (also gotcha, warning, tip)
  *   :::spoiler{title=..} a folded panel; :::hint is the same shape
  *   :::figure{...}      a numbered plate (images without it are wrapped too)
+ *   :::figrow{cols=2}   a row of numbered plates
  *   :::flag             a sealed flag with copy
  *   :::margin{...}      a margin note (P2)
  *   :::theorem{...}     a display theorem with a QED mark
@@ -46,6 +47,15 @@ const attr = (node, key, fallback = "") => {
 
 const label = (node, fallback) => attr(node, "title") || attr(node, "label") || fallback;
 
+const noteProps = (node) => {
+  const note = attr(node, "note") || attr(node, "margin");
+  const id = attr(node, "id");
+  return {
+    ...(note ? { "data-note": note } : {}),
+    ...(id ? { id } : {}),
+  };
+};
+
 const setElement = (ctx, node, tagName, className, properties = {}) => {
   ctx.setProperty(node, "data", {
     hName: tagName,
@@ -73,6 +83,7 @@ const container = {
     if (name in TITLES) {
       setElement(ctx, node, "div", ["callout", `callout--${name}`], {
         "data-label": label(node, TITLES[name]),
+        ...noteProps(node),
       });
       return;
     }
@@ -81,52 +92,74 @@ const container = {
       case "challenge":
         setElement(ctx, node, "aside", ["challenge"], {
           "data-challenge": JSON.stringify(node.attributes ?? {}),
+          ...noteProps(node),
         });
         return;
       case "spoiler":
         ctx.prependChild(node, summary(label(node, "Spoiler")));
         setElement(ctx, node, "details", ["spoiler"], {
           "data-label": label(node, "Spoiler"),
+          ...noteProps(node),
         });
         return;
       case "hint":
         ctx.prependChild(node, summary(label(node, "Hint")));
-        setElement(ctx, node, "details", ["hint"]);
+        setElement(ctx, node, "details", ["hint"], noteProps(node));
         return;
       case "figure":
         setElement(ctx, node, "figure", ["figure"], {
           "data-figure": JSON.stringify(node.attributes ?? {}),
+          ...noteProps(node),
         });
         return;
+      case "figrow": {
+        const requested = Number(attr(node, "cols", "2"));
+        const cols = Math.min(3, Math.max(1, Number.isFinite(requested) ? requested : 2));
+        setElement(ctx, node, "div", ["figure-row"], {
+          "data-cols": String(cols),
+          style: `--figure-cols:${cols}`,
+          ...noteProps(node),
+        });
+        return;
+      }
       case "flag":
         setElement(ctx, node, "div", ["flag-block"], {
           "data-label": label(node, "Flag"),
         });
         return;
-      case "margin":
+      case "margin": {
+        const snId = attr(node, "id");
+        const snFor = attr(node, "for") || attr(node, "target");
         setElement(ctx, node, "aside", ["sidenote"], {
           "data-label": label(node, "Margin note"),
+          ...(snId ? { "data-sn-id": snId } : {}),
+          ...(snFor ? { "data-sn-for": snFor } : {}),
         });
         return;
+      }
       case "theorem":
         setElement(ctx, node, "div", ["theorem"], {
           "data-label": label(node, "Theorem"),
+          ...noteProps(node),
         });
         return;
       case "proof":
         setElement(ctx, node, "div", ["proof"], {
           "data-label": label(node, "Proof"),
+          ...noteProps(node),
         });
         return;
       case "tabs":
         setElement(ctx, node, "div", ["tabs"], {
           "data-label": label(node, "Files"),
+          ...noteProps(node),
         });
         return;
       case "data":
       case "table":
         setElement(ctx, node, "figure", ["data-table"], {
           "data-label": label(node, "Data"),
+          ...noteProps(node),
         });
         return;
       case "math":
@@ -142,6 +175,13 @@ const container = {
     if (name === "figure") {
       setElement(ctx, node, "figure", ["figure"], {
         "data-figure": JSON.stringify(node.attributes ?? {}),
+        ...noteProps(node),
+      });
+      return;
+    }
+    if (name === "ref" || name === "sn") {
+      setElement(ctx, node, "span", ["sidenote-ref"], {
+        ...(attr(node, "target") ? { "data-ref": attr(node, "target") } : {}),
       });
       return;
     }
@@ -157,6 +197,12 @@ const container = {
   },
   textDirective(node, ctx) {
     const name = node.name;
+    if (name === "ref" || name === "sn") {
+      setElement(ctx, node, "span", ["sidenote-ref"], {
+        ...(attr(node, "target") ? { "data-ref": attr(node, "target") } : {}),
+      });
+      return;
+    }
     if (name === "flag") {
       setElement(ctx, node, "span", ["flag-inline"], {
         "data-label": label(node, "Flag"),

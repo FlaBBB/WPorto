@@ -151,12 +151,11 @@ page CSS (`src/styles/edition.css`). They share the plates, the type and the
 layout; only the rooms and the paper accent change. `main` stays the base with
 the current cobalt/ink press.
 
-## Wiring a plate
+## Plate assets
 
-1. Put the file in `public/art/print/`.
-2. Set the path in `src/lib/art.ts` and update `ART_ALT`.
-3. The frame, crop and ratio are already defined by `PlateSlot`; leave the slot
-   `undefined` to keep the drawn `ChallengeMap` / `ProjectPlate` fallback.
+The edition branches used a shared plate registry. The current pages reference
+artwork directly in `src/pages/` and `src/components/`, with Outside covers
+listed in `src/data/outside.ts`.
 
 The generated set is 1.5 MB total for five plates. Keep any new plate under
 ~500 KB; the hero plates are the only large downloads on the page.

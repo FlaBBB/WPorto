@@ -1,20 +1,46 @@
-node_modules/
-# a local worktree may link the parent install; a link is not a dependency
+# Dependencies (including symlinked installs) and generated Astro output
 node_modules
-dist/
 .astro/
+dist/
+dist-preview/
+*.tsbuildinfo
+
+# Test reports and diagnostic logs
 test-results/
 playwright-report/
-art-incoming/
+blob-report/
+coverage/
+npm-debug.log*
 
-.design-shots/
-
-dist-preview/
-
-# Local coordination, credentials, and generated Python bytecode
-/.t3/state.md
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+/.wrangler/
 /.tunnel-*/
-__pycache__/
 
-# Local research and captured proof
+# Local tooling, worktrees and session data
+/.agents/worktrees/
+/.amp/in/
+/.impeccable/
+/.t3/state.md
+/.takeover/
+.DS_Store
+Thumbs.db
+
+# Python tooling
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Private editorial notes, design captures and source artwork
+/VOICE.md
+/content-inventory.md
+/.design-shots/
+/art-incoming/
 /research/

@@ -25,7 +25,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Check Astro and Svelte types
+      - name: Check Astro types
         run: npm run check
 
       # The engines are ~600MB, and downloading them on every run pushed the job

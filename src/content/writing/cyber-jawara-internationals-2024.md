@@ -41,21 +41,21 @@ chapters:
     points: "First blood"
 ---
 
-*First published on HackMD in English. Kept here as one piece, with the six solves in the order the writeup presents them.*
+*First published on HackMD in English. Kept here as one piece, with the six solves in the order the writeup presents them. Quick search is on :kbd[Ctrl K].*
 
 I played with team SNI, merged with TCP1P and MAGER (TCP1P × SNI × MAGER), and we finished in 1st place. I solved six challenges: one cryptography, two reverse engineering, and three blockchain. Four of those were first bloods.
 
 <h2 id="cry-aesaas">Cry/AESaaS🩸</h2>
 
-:::challenge{name="Cry/AESaaS" category="Cryptography" points="—" solves="—" result="First blood" solver="flab · TCP1P × SNI × MAGER" files="chall"}
-The reset frees the round counter and the plaintext buffer, but nothing nulls the pointers. The next encryption still reads the stale 16-byte block.
+:::challenge{name="Cry/AESaaS" category="Cryptography" points="—" solves="—" result="First blood" author="Wrth" solver="flab · TCP1P × SNI × MAGER" files="chall"}
+The reset frees the round counter and plaintext buffer without nulling the pointers, while the round selector leaves `num_printed` unchanged on invalid input—giving a full 16-byte 1-round AES oracle.
 
 Flag: CJ{a78bed0c9adf}
 :::
 
-In this challenge, we got binary and connection information. Firstly we will analyze the binary.
+In this challenge, we got a binary and connection information. Firstly, we will analyze the binary.
 
-```cpp title="aes.c" {75} collapse={1-8} annotations={75:"free(plaintext); the pointer survives. Case 3 trusts it on the next loop."}
+```cpp title="aes.c" note="intended-path" {52-54,74-75} collapse={1-22} annotations={53:"default breaks without updating num_printed, so 1 round still leaks all 16 bytes"} caption="Decompiled main loop from chall: both the round-setter bug and the UAF reset live here."
 void __fastcall __noreturn main(int a1, char **a2, char **a3)
 {
   __int64 v3; // rdx
@@ -144,28 +144,65 @@ void __fastcall __noreturn main(int a1, char **a2, char **a3)
 }
 ```
 
-:::gotcha{title="The bug is a lifetime"}
-`free(plaintext)` returns the chunk to tcache; the pointer is still live. Case 3 trusts it on the next loop, so the next ciphertext is an oracle over freed memory.
+:::gotcha{title="The intended bug is a lifetime"}
+`free(plaintext)` and `free(number_round)` in `case 4` return both chunks to tcache without nulling the pointers. `case 3` still trusts them on the next loop, so you can normally abuse the stale heap memory.
 :::
 
-"tl;dr The program has a menu with 5 choices:
+### Analysis & Bug
 
-1. Set the encryption round count; a small round count results in truncated output.
-2. Input/Set plaintext.
-3. Encrypt the plaintext, resulting in an ciphertext output (truncated if using a small round count).
+The program has a menu with 5 choices:
+
+1. Set the encryption round count; a small round count normally gives truncated output.
+2. Input/Set plaintext (:math[16\ \text{bytes}]).
+3. Encrypt the plaintext, printing `num_printed` bytes of ciphertext.
 4. Reset data.
 5. Exit.
 
-Flag is used as a key on encryption, meaning the objective of the chall is to recover the key.
+The flag is read straight into the `flag` buffer (16 bytes) and used as the AES key, so the objective of the chall is to recover the key.
 
-To recover the key, we can use the code by Merricx (https://github.com/Merricx/aes-attack). The problem is that the output/ciphertext is truncated.
+:::margin{id="intended-path" label="Intended path"}
+The description hinted at pwn (`i believe crypto player must be all rounder`), pointing at `free()` on lines 75–76 of `aes.c`. The `switch` shortcut skips the heap trick completely.
+:::
 
-so then, we must find the way to leak the rest of ciphertext. we can do some pwn thing, because the description say `i believe crypto player must be all rounder`. I thing that the intended way, but i just manage to found the unintended way. *\* i'm sorry*
+To recover the key on reduced-round AES, we can use [Merricx's aes-attack](https://github.com/Merricx/aes-attack). The catch is supposed to be that the ciphertext is truncated when rounds are small, so we have to find a way to leak all :math[16\ \text{bytes}]. We could do some pwn stuff because the description said `i believe crypto player must be all rounder`:ref[intended-path]. I think that was the intended way, but I managed to find an unintended way. *\* i'm sorry*
 
-Let's a look on menu 1. choice of round is around 4, 7, or 10. but, due to logic errors mistake made by the probset, we can choose other round, and luckily that action will not change value of the `num_printed`, meaning if we set round by 10, and then set round by 1, the `num_printed` value will be 16 even the round is 1.
+Look at menu 1. Valid choices are 4, 7, or 10, and each sets `num_printed`. Because of a logic mistake, passing any other integer writes to `*number_round` first, prints `"Invalid number of rounds"`, and leaves `num_printed` untouched. So if we set rounds to 10 and then set rounds to 1, `num_printed` stays 16 even though :mark[number_round is 1].
 
-### **POC**
-```python
+:::data{label="Menu option 1: round count vs. printed bytes"}
+| Input round | Stored `*number_round` | `num_printed` | Effective oracle |
+| --- | --- | --- | --- |
+| 4 | 4 | 8 bytes | 4-round truncated |
+| 7 | 7 | 12 bytes | 7-round truncated |
+| 10 | 10 | 16 bytes | Full 10-round AES |
+| 1 (after 10) | 1 | 16 bytes (stale) | Full 16-byte 1-round AES |
+
+:::
+
+:::hint{title="Hint — reducing 1-round AES to an S-Box DDT lookup"}
+Encrypt two chosen plaintexts whose bytes differ at every position (`0` is not in `P1 ^ P2`), then invert the linear layers after `SubBytes`.
+:::
+
+:::spoiler{title="The one move"}
+Call `set_round(10)` then `set_round(1)` (or skip `10` since `num_printed` starts at `16`), then encrypt two random 16-byte plaintexts with zero-free byte differences.
+:::
+
+:::theorem{title="1-Round AES Key Differential"}
+For two 16-byte plaintexts :math[P_1, P_2] encrypted under the same 1-round AES key :math[K_0] (with final round key :math[K_1]), the ciphertext XOR difference eliminates :math[K_1] and isolates the S-Box output difference byte-by-byte.
+:::
+
+:::proof{title="Why K1 cancels"}
+Because `MixColumns`, `ShiftRows`, and `AddRoundKey` are linear over :math[\mathbb{F}_2], XORing two ciphertexts cancels :math[K_1], and inverting the linear layer recovers the exact S-Box output difference:
+:::
+
+:::math
+\text{InvShiftRows}\!\left(\text{InvMixColumns}(C_1 \oplus C_2)\right) = S(P_1 \oplus K_0) \oplus S(P_2 \oplus K_0)
+:::
+
+Once each byte's input difference :math[\Delta x_i = P_{1,i} \oplus P_{2,i}] and S-Box output difference are known, the Difference Distribution Table (`sbox_ddt`) narrows every byte of :math[K_0] to just a handful of candidates, and enumerating their Cartesian product recovers the key :flag[CJ{a78bed0c9adf}] directly.
+
+### POC
+
+```python title="solve.py" {73-74,91} collapse={1-14} annotations={74:"Two calls leave num_printed = 16 while *number_round = 1"} caption="1-round differential attack using Merricx's aes-attack helpers."
 import random
 from itertools import product
 
@@ -286,19 +323,24 @@ for possible_key in all_possible_key:
 print('[+] Recovered Key:', recovered_key)
 ```
 
-### **Flag: CJ{a78bed0c9adf}**
+:::flag{label="Flag"}
+CJ{a78bed0c9adf}
+:::
 
 <h2 id="python-is-hard">Rev/Python is Hard</h2>
 
-:::challenge{name="Rev/Python is Hard" category="Reverse engineering" points="—" solves="—" result="Solved" solver="flab · TCP1P × SNI × MAGER" files="chall.py"}
-The Python file is obfuscated with `exec`, `zlib`, and `base64`; peeling those layers exposes a `js2py` flag checker.
+:::challenge{name="Rev/Python is Hard" category="Reverse engineering" points="—" solves="—" result="Solved" author="ryuk" solver="flab · TCP1P × SNI × MAGER" files="chall.py"}
+The Python file is obfuscated with `exec`, `zlib`, and `base64`; peeling those layers exposes a `js2py` bytecode tape checking packed 32-bit, 16-bit, and 8-bit chunks.
 
-Flag: CJ{javascript_is_easy_isn't_it_bc80c935}
+Flag: `CJ{javascript_is_easy_isn't_it_bc80c935}`
 :::
 
-We received a zip attachment containing a Python file. When examining the code, it appears to be simply obfuscated using `exec`, `zlib`, and `base64`. We can modify the code like this.
+We received a zip attachment containing a Python file. When examining the code, it appears to be simply obfuscated using `exec`, `zlib`, and `base64`. We can peel the layers until no `exec` remains, then inspect the inner `js2py` bytecode tape.
 
-```python
+### Unpacking the Obfuscation
+
+:::tabs{title="Obfuscated wrapper and unpacked js2py tape"}
+```python title="unpack.py" wrap {3-5}
 _ = lambda __: __import__("zlib").decompress(__import__("base64").b64decode(__[::-1]))
 e = ((_)(b"==w5qmujH8/vvP//psFjc8JXcrl4tp5JlgeODd/4zdZKRuM/NKlLA4ChKgKUEAYQn06efJOCg4lQgCoTfTcJ/to+BLQY/vXHAgX7t7DhtNlk7J+53maxB4ciyq3ZFuUmwzByV63xkAFkg+PUh5/uzD1h4mq/KEsNJi7Ba2XJ8vLg76HJ5S/U6oCI+rnFHX0TFmerFOi1NE8DjdZ8EipJrOqmdH2kh2qi6o+JfZlSaHLhVFaZpau8X48kyKn4sS2T7ex1BOChbyXyueTHzWFsXc/LbQQUt+BIXycTcvyOxnR93da1PkK3lox7n/yWx5Nx7Cppbn2NcP3p7qXgOD7ydj..."))
 while b"exec" in e:
@@ -307,9 +349,7 @@ while b"exec" in e:
 open("chall2.py", "wb").write(e)
 ```
 
-this is the result of above python code.
-
-```python
+```python title="chall2.py" wrap {21} annotations={21:"a.exe.tape packs inp with strides 4, 2, and 1, then validates 9 equations"}
 import pyjsparser
 from js2py.internals.space import Space
 from js2py.internals import fill_space
@@ -334,14 +374,29 @@ a.exe.tape = [LOAD_UNDEFINED(), LOAD_STRING(input("Input flag: "),), STORE('inp'
 a.exe.compile()
 a.exe.run(a.exe.space.GlobalObj)
 ```
+:::
 
-If we look in that, we can see bunch of bytecode, and it seems to be javascript bytecode that used in js2py module. js2py module is a javascript translator and interpreter written in python.
+If we look at that, we see a bunch of bytecode from the `js2py` module—a JavaScript translator and interpreter written in Python. Running it reads an input and prints `congrats` or `failed`, so this is a flag checker.
 
-If we run the code, it will be take input from user, and then resulting congrats or failed depends by input, that means, the objective of the chall is to input a correct flag (flag checker).
+:::data{label="Input packing arrays (36-byte input)"}
+| Array | Loop stride | Packing width | Length |
+| --- | --- | --- | --- |
+| `a` | 4 | 32-bit little-endian | 9 ints |
+| `b` | 2 | 16-bit little-endian | 18 ints |
+| `c` | 1 | 8-bit ASCII char code | 36 ints |
 
-As usual, when we find the readable bytecode, and it is small, we'll send it to ChatGPT. There is the result,
+:::
 
-```javascript
+As usual, when we find readable bytecode and it is small, we send it to ChatGPT first.
+
+:::gotcha{title="Why the AI translation failed Z3"}
+The bytecode evaluates expressions on an operand stack, so `^` and `+`/`-` group in stack-pop order. ChatGPT flattened the parentheses, dropped `==` on checks 2–9, and produced an `unsat` Z3 model, so I had to reverse the stack order manually.
+:::
+
+### Decompiling the Bytecode
+
+:::tabs{title="AI output vs. manual stack recovery"}
+```javascript title="chatgpt-broken.js" collapse={1-35} del={38-46} caption="First translation: missing equality checks and wrong operator precedence."
 function main() {
     let inp = prompt("Input flag:");
     let a = [];
@@ -401,18 +456,10 @@ function main() {
 main();
 ```
 
-When we see the logic, it seems to be z3 able. therefore, we will recreate the logic in python and then pass it to z3, and let z3 solve it.
-
-In short, it failed; maybe the code generated by ChatGPT is not perfect, so we need to be understanding the logic manually.
-
-In short, i manage to reverse the bytecode back to javscript code.
-
-```javascript
-// Input handling
+```javascript title="reversed.js" collapse={1-35} ins={38,40,50} annotations={40:"Notice a[8] and a[0] sit on the RHS via BINARY_OP('^')"} caption="Manual stack recovery from the js2py opcodes."
 let inp = undefined;
 inp = prompt("Input flag: ");
 
-// Initialize arrays and counter
 let a = [];
 let b = [];
 let c = [];
@@ -445,11 +492,11 @@ for (i = 0; i < 36; i += 1) {
     c.push(tmp);
 }
 
-    
-if (// Check 1
+if (
+    // Check 1
     (a[3] + ((((b[5] + b[15]) ^ (c[12] + c[5] - c[28])) ^ c[19]) ^ 1337)) == 1634073638 &&
     // Check 2
-    (b[16] ^ b[7]) ^ (c[2] + c[33] + c[22] + c[8] - 1337) ==  -892560024 ^ a[8] &&
+    (b[16] ^ b[7]) ^ (c[2] + c[33] + c[22] + c[8] - 1337) == -892560024 ^ a[8] &&
     // Check 3
     a[2] + (((b[10] + b[2]) ^ (c[3] + c[20])) ^ (c[7] - c[25] + 1337)) == 1767917691 &&
     // Check 4
@@ -470,9 +517,13 @@ if (// Check 1
     console.log('failed');
 }
 ```
+:::
 
-### **POC**
-```python
+### POC
+
+In short, I managed to reverse the bytecode back to clean JavaScript, then mirrored the exact bit-vector constraints in Z3. Even with the :spoiler[known prefix `javascript_is_easy_isn't_it_`], Z3 solves all 36 characters cleanly.
+
+```python title="solve.py" {9-11,38} collapse={1-8} annotations={9:"Fixing the readable prefix narrows the search to the final 8 hex bytes"}
 import z3
 import string
 
@@ -544,31 +595,36 @@ while solver.check() == z3.sat:
     print(bytes(flag).decode())
     solver.add(z3.Or([z3_flag[i] != model[z3_flag[i]] for i in range(36)]))
 ```
-### **Flag: CJ{javascript_is_easy_isn't_it_bc80c935}**
+
+:::flag{label="Flag"}
+`CJ{javascript_is_easy_isn't_it_bc80c935}`
+:::
 
 <h2 id="javascript-is-easy">Rev/Javascript is Easy🩸</h2>
 
-:::challenge{name="Rev/Javascript is Easy" category="Reverse engineering" points="—" solves="—" result="First blood" solver="flab · TCP1P × SNI × MAGER" files="chall.py"}
-The bytecode is split into three parts; the check is an arithmetic transform that z3 can solve once each step is modelled.
+:::challenge{name="Rev/Javascript is Easy" category="Reverse engineering" points="—" solves="—" result="First blood" author="ryuk" solver="flab · TCP1P × SNI × MAGER" files="chall.py"}
+Another `js2py` flag checker, this time unrolled into 40 nested `try / catch / finally` blocks that mutate a shared `counter` before checking against `check2`.
 
 Flag: CJ{36727FE6C43965E7D9F836E2ED1F4C3C0CF02AD8}
 :::
 
-In this challenge, we receive a zip file containing a Python file. This challenge is similar to the previous one, using the `js2py` library, and the type of challenge is a flag checker.
+In this challenge, we receive a zip file containing a Python file. This challenge is similar to the previous one, using the `js2py` library as a flag checker.
 
-The code inside the Python file is similar; the only differences are the bytecode and how the flag is input. In this challenge, the inputted flag is first validated to contain only uppercase alphabetic characters and numbers (likely to make z3 work easier).
+:::note{title="Uppercase hex input constraint"}
+Unlike the previous challenge, the input is validated upfront to contain only uppercase hex characters (`0-9A-F`) across :math[40] characters—likely to keep Z3 fast once the 40 blocks are modeled.
+:::
 
 Regarding the bytecode, it is divided into 3 parts:
 
-1. Initializing a large array named check2.
-2. The encryption process, which I’ll explain further.
-3. Checking the encrypted input against the check2 array.
+1. Initializing a large target array named `check2`.
+2. The encryption process, which I'll explain further.
+3. Checking the encrypted input (`check1`) against `check2`.
 
-Parts 1 and 3 are fairly easy to understand, but Part 2 is more challenging. Although Part 2 is typically a repeatable block that could use looping, this isn’t the case in this challenge, and it has a rather complex code structure.
+Parts 1 and 3 are fairly easy to understand, but Part 2 is more challenging. Although Part 2 looks like a repeatable loop, it is unrolled into 40 separate blocks with nested `TRY_CATCH_FINALLY` control flow.
 
-Here is an example of a code block from Part 2.
+### Inside One Block
 
-```python
+```python title="block_snippet.py" folded {151,177,188} collapse={10-65} annotations={188:"Nested TRY_CATCH_FINALLY chains propagate e -> e1 -> e2"} caption="One unrolled encryption block from Part 2 of the js2py tape."
 from js2py.internals.opcodes import *
 
 [
@@ -768,14 +824,14 @@ LABEL(26,)
 ]
 ```
 
-After analyze the block above, i write the javascript code based on bytecode that provided above.
+After analyzing the block above, I translated the bytecode back to JavaScript—every block keeps the exact same `try / catch / finally` skeleton and only swaps the 17 numeric constants.
 
-```javascript
+```javascript title="block.js" {35,38,45,53} collapse={1-32} annotations={35:"throw feeds the sum of three input bytes into nested handlers as e, e1, and e2"}
 let counter = tmp_inp.length;
 
 let check1 = [];
 
-// ==== change on every iteration, will be save an array ====
+// ==== change on every iteration, saved per block ====
 let x = 14;
 let y = 13;
 let z = 35;
@@ -817,10 +873,10 @@ try {
         try {
             if (counter % 2 == 0){
                 a += e1;
-                throw a + at1;
+                throw a + _at1;
             } else {
                 a *= e1;
-                throw a + af1;
+                throw a + _af1;
             }
         } catch (e2) {
             counter += ctr_add1;
@@ -851,10 +907,15 @@ try {
 check1.push(a);
 ```
 
-As usual, for this kind of flag checker, we can just pass it to z3.
+:::hint{title="Hint — extracting all 40 blocks without doing it by hand"}
+Because every block shares the exact same opcode layout, a single regular expression over the formatted `js2py` tape pulls all 17 constants per block automatically.
+:::
 
 ### POC
-```python
+
+As usual, for this kind of flag checker, we can just parse all 40 blocks with regex and pass the constraints to Z3.
+
+```python title="solve.py" folded {189,195,229} collapse={8-177} annotations={189:"counter is tracked in Python because parity branches depend only on constants"} caption="Regex template extraction across all 40 blocks, solved with Z3 over 0-9A-F."
 import regex as re
 import z3
 
@@ -1090,37 +1151,51 @@ model = solver.model()
 flag = "".join([chr(model[z3_flag[i]].as_long()) for i in range(40)])
 print(f"CJ{{{flag}}}")
 ```
-### Flag: CJ{36727FE6C43965E7D9F836E2ED1F4C3C0CF02AD8}
+
+:::flag{label="Flag"}
+CJ{36727FE6C43965E7D9F836E2ED1F4C3C0CF02AD8}
+:::
 
 <h2 id="intro-to-eth">Blockchain/Intro to ETH</h2>
 
-:::challenge{name="Blockchain/Intro to ETH" category="Blockchain" points="—" solves="—" result="Solved" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol"}
-The setup only needs one call with the right password; the transaction is the whole solve.
+:::challenge{name="Blockchain/Intro to ETH" category="Blockchain" points="—" solves="—" result="Solved" author="Chovid99" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol"}
+The setup only needs one `solve(bytes)` transaction with the expected password bytes; verifying `isSolved()` finishes it.
 
 Flag: CJ{m0mMy_I_s0lv3d_bL0cKch41n_ch4ll3ng3zZ}
 :::
 
-In this challenge, we only get single solidity file attachment: `Setup.sol`. As said in the chall name, it just simple challenge to introducing Blockchain challenge. We just call 1 function and pass some password in transaction to solve the challenge.
+In this challenge, we only get a single Solidity file attachment: `Setup.sol`. As said in the chall name, it is just a simple challenge introducing the Blockchain category. We just call `solve(bytes)` and pass the password bytes in the transaction to solve the challenge.
 
-<img src="/images/writing/cyber-jawara/r1u3paheJe.webp" alt="The Intro to ETH transaction screenshot from the challenge." width="1366" height="728" loading="lazy" decoding="async" style="width:1366px;height:auto">
+:::tip{title="Checking state with Foundry cast"}
+Send the transaction with `cast send` and confirm with `cast call` using `"isSolved()(bool)"`—passing the return type `(bool)` makes `cast` decode the 32-byte ABI word directly to `true`.
+:::
 
-### Flag: CJ{m0mMy_I_s0lv3d_bL0cKch41n_ch4ll3ng3zZ}
+```console title="cast.sh" caption="Transaction receipt and decoded isSolved()(bool) verification from Foundry cast."
+$ cast send --private-key <PRIVATE_KEY> --rpc-url <RPC_URL> <SETUP_ADDR> "solve(bytes)" "0x434a5f494e5445524e4154494f4e414c5f323032342d34384f5649443939"
+blockNumber          2
+gasUsed              44557
+status               1 (success)
+$ cast call --private-key <PRIVATE_KEY> --rpc-url <RPC_URL> <SETUP_ADDR> "isSolved()(bool)"
+true
+```
+
+:::flag{label="Flag"}
+CJ{m0mMy_I_s0lv3d_bL0cKch41n_ch4ll3ng3zZ}
+:::
 
 <h2 id="nusantara-fortune-pool">Blockchain/Nusantara Fortune Pool🩸</h2>
 
-:::challenge{name="Blockchain/Nusantara Fortune Pool" category="Blockchain" points="—" solves="—" result="First blood" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol,Nusantara.sol"}
-The pool trusts its accounting; moving the stake between the two contracts lets the operator balance be drained.
+:::challenge{name="Blockchain/Nusantara Fortune Pool" category="Blockchain" points="—" solves="—" result="First blood" author="Chovid99" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol,NusantaraFortuneOperator.sol,NusantaraFortunePool.sol,Ownable.sol"}
+`claimPoolReward` only checks `_fortunePools[poolId]` in its `else if` branch. Passing an unregistered pool hits the `if` branch instead and lets a custom contract return the operator's entire balance.
 
 Flag: CJ{lm40o0_I_C4n_f0oL_th3_nUs4nt4Ra_f0r7un33z_p00olzZz}
 :::
 
-In this challenge, we get 3 main solidity file, 1 file is just extension from foundry. 
+In this challenge, we get 3 main Solidity files, and 1 file is just an extension from Foundry (`Ownable.sol`).
 
-Firstly we look into `Setup.sol` file, objective of the chall is make the balance of operator is 0 (drained). To achieve that, we must check where the location that possible for the operator to transfer its balance.
+Firstly, we look into `Setup.sol`: the objective of the chall is to make the operator's balance `0` (drained). To achieve that, we check every place where the operator contract can transfer ETH out.
 
-**NusantaraFortuneOperator.sol**
-
-```solidity
+```solidity title="NusantaraFortuneOperator.sol" {93-96,102} collapse={1-46} annotations={95:"_lastVerified[poolId] is 0 for an unregistered pool, so execution enters the if branch and skips this check"}
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
@@ -1239,24 +1314,31 @@ contract NusantaraFortuneOperator is Ownable {
 }
 ```
 
-As we looks at the code, the possible location is only in `withdrawStaked` and `claimPoolReward` function.
+### Vulnerability Analysis
 
-When we check on `claimPoolReward` function, it doesn't have limit to claim, so we can just claim it until operator balance is 0, but the problem is, amount that we can achieve/take from operator is soo small, and the gas fee is more expensive than balance that we achieve. So the method is not feasible even not possible.
+Looking at the code, ETH only leaves the operator in `withdrawStaked` and `claimPoolReward`.
 
-If we check on `contributeToPool` and `claimPoolReward` function, it has similar implementation of validation, but on `claimPoolReward`, it compare on `0` value, and if we check on`_fortunePools`, it used mapping as structure, and it's possibly vulnerable with [Uninitialized Storage Pointers](https://swcregistry.io/docs/SWC-109/).
+When checking `claimPoolReward`, it doesn't have a cap by itself, so you might think about claiming repeatedly until the operator balance hits `0`. The problem is that legitimate rewards are too small—gas fees would cost more than the ETH we extract, so that route is not feasible.
 
-<img src="/images/writing/cyber-jawara/SyvHrR2ekx.webp" alt="The Nusantara Fortune Pool storage layout screenshot." width="612" height="536" loading="lazy" decoding="async" style="width:612px;height:auto">
+Comparing `contributeToPool` and `claimPoolReward`, both validate `poolId` with the same `if / else if` structure. During the CTF, I read an [article](https://metana.io/blog/common-solidity-security-vulnerabilities-how-to-avoid-them) mentioning [Uninitialized Storage Pointers](https://swcregistry.io/docs/SWC-109/) and initially assumed `_fortunePools` might bypass the `address(0)` check for a similar reason.
 
-As said in the [article](https://metana.io/blog/common-solidity-security-vulnerabilities-how-to-avoid-them), the mapping is not automatically set to a zero (0), the value can be not 0 even random, we can used this to bypass the check of custom Pool.
+:::figure{src="/images/writing/cyber-jawara/SyvHrR2ekx.webp" alt="Article screenshot claiming Solidity mappings can hold uninitialized non-zero values." caption="The Metana article snippet that led to my initial assumption during the CTF." credit="Source: Metana blog · 612×536" width=612 height=536 pins="58,20:Article warns on uninitialized mapping pointers;72,46:Behavior no longer applies in Solidity >= 0.5.0"}
+:::
 
-For exploit, the main idea is create custom Pool and passing to the `claimPoolReward` function, in there we can give the `reward` value as we want.
+:::warning{title="Author correction — not SWC-109"}
+Actually, Solidity versions `>= 0.5.0` are no longer vulnerable to uninitialized storage pointers, and mappings always default to zero. It works because `_lastVerified[poolId]` is `0`, so execution enters the first `if` branch (`_verifyPool`) and never evaluates the `else if (_fortunePools[poolId] == address(0))` check (`NusantaraFortuneOperator.sol`, lines 92–97).
+:::
 
-*\* Correction from the author: actually, it is not vulnerable to Uninitialized Storage Pointers; therefore, versions >= 0.5.0 are no longer affected. It works because the code enters the first if condition but bypasses further validation. The second validation is not checked if the first condition fails, allowing us to bypass the second check (NusantaraFortuneOperator.sol:line 93~97).*
+:::margin{id="why-one-tx" label="Why 1 tx drains it"}
+Inside `AttackerPool.distributeReward`, `msg.sender` is the operator contract, so returning `msg.sender.balance` drains it all in one call.
+:::
+
+For the exploit, the main idea is deploying our own `AttackerPool` whose `getStatus()` returns `true` and passing it into `claimPoolReward` with `poolId = keccak256(abi.encodePacked(address(attackerPool)))`. Because `_verifyPool` only calls `pool.getStatus()` and never checks whether `pool` is registered in `_fortunePools`, our custom `distributeReward` can return `msg.sender.balance`:ref[why-one-tx] and drain the operator immediately.
 
 ### POC
 
-**AttackerPool.sol**
-```solidity
+:::tabs{title="AttackerPool.sol and Exploit.sol"}
+```solidity title="AttackerPool.sol" note="why-one-tx" {40-42} collapse={1-37} annotations={41:"msg.sender is the operator contract, so this returns its entire ETH balance"}
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
@@ -1323,8 +1405,7 @@ contract AttackerPool is Ownable {
 }
 ```
 
-**Exploit.sol**
-```solidity
+```solidity title="Exploit.sol" {27-29}
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.13;
 
@@ -1360,21 +1441,26 @@ contract Exploit {
     receive() external payable {}
 }
 ```
+:::
 
-### Flag: CJ{lm40o0_I_C4n_f0oL_th3_nUs4nt4Ra_f0r7un33z_p00olzZz}
+:::flag{label="Flag"}
+CJ{lm40o0_I_C4n_f0oL_th3_nUs4nt4Ra_f0r7un33z_p00olzZz}
+:::
 
 <h2 id="brothers-exchange">Blockchain/The Brothers Exchange🩸</h2>
 
-:::challenge{name="Blockchain/The Brothers Exchange" category="Blockchain" points="—" solves="—" result="First blood" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol,WicaksonoETF.sol,BudiExchange.sol"}
-A reentrancy-shaped guard protects the wrong boundary; the three contracts let goodCoin be cycled back into the exchange.
+:::challenge{name="Blockchain/The Brothers Exchange" category="Blockchain" points="—" solves="—" result="First blood" author="Chovid99" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol,WicaksonoETF.sol,BudiExchange.sol,GoodCoin.sol"}
+`WicaksonoETF` guards `withdrawShares` with `nonReentrant` and a 10-week timer, but burning before computing the reward and tracking `lastBuyTimestamp` on `buyShares` alone lets a transfer recipient drain the entire 10 ETH reward pool.
 
 Flag: CJ{s0_w31rdz_th4t_mY_r3enTranCy_gu4rdz_n0t_w0rk1ngzZz}
 :::
 
-In this challenge, we get 4 important solidity file, the another file is just extension. In this challenge, the objective is make the player balance is more than `0.98 ether` and the goodCoin balance is more than `0.98 ether`.
+In this challenge, we get 4 important Solidity files; the other files are just standard Foundry/OpenZeppelin extensions. The objective in `Setup.sol` is to make the `player` ETH balance at least `0.98 ether` and their `goodCoin` balance at least `0.98 ether`.
 
-**Setup.sol**
-```solidity
+### Target Contracts
+
+:::tabs{title="Setup.sol, WicaksonoETF.sol, and BudiExchange.sol"}
+```solidity title="Setup.sol" {32-34}
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.0;
 
@@ -1411,8 +1497,8 @@ contract Setup {
     }
 }
 ```
-**WicaksonoETF.sol**
-```solidity
+
+```solidity title="WicaksonoETF.sol" {37,40,46,48} annotations={40:"Transfer recipients never trigger buyShares, so lastBuyTimestamp[msg.sender] stays 0"}
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
@@ -1483,8 +1569,8 @@ contract WicaksonoETF is ERC20, ReentrancyGuard, Ownable {
     }
 }
 ```
-**BudiExchange.sol**
-```solidity
+
+```solidity title="BudiExchange.sol" {32-33,38}
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
@@ -1546,19 +1632,49 @@ contract BudiExchange is Ownable {
     }
 }
 ```
+:::
 
-To achive goodCoin we can buy/mint it with `BudiExchange` via `WicaksonoETF`. In `WicaksonoETF` it has reward mechanics, reward will be given to the user that last buy shares is more than 10 weeks. In `WicaksonoETF` the reward is funded with amount 10 ether, if we meets the criteria for achieve the reward, we might be solve the challenge, but we cannot to wait until 10 weeks.
+### Bypassing the 10-Week Lock
 
-Firstly i think to manipulate the `block.timestamp`, but the problem is we cannot traverse to another block, because the block/network is new, impossible to find block with age 10 weeks, so we need another way.
+To achieve `goodCoin`, we can buy shares on `WicaksonoETF` and swap them on `BudiExchange`. `WicaksonoETF` also holds `10 ether` in `totalReward` for any user whose `lastBuyTimestamp` is at least 10 weeks old. If we meet that criteria and claim the reward, we easily satisfy `isSolved()`, but we can't wait 10 weeks.
 
-If you see in the comparison of timestamp, it compare with mapping storage, same as last challange, that mean we can exploit with same way, we can buy shares and transfer the shares to another address, then the address claim the rewards because the address not done intialize the mapping storage.
+Firstly, I thought about manipulating `block.timestamp`, but on a fresh challenge chain you obviously can't jump 10 weeks forward—so we need another way.
 
-*\* After sharing with authors, this is unintended. The intended way is using read-only reentrancy attack on WicaksonoETF.*
+Look at line 38 of `WicaksonoETF.sol`: `lastBuyTimestamp[msg.sender]` is only written inside `buyShares()`, never inside ERC-20 `transfer()`. That means if `Minter` buys 2 wei of shares and transfers 1 wei to a fresh `Player` contract, :mark[lastBuyTimestamp[player] is 0]—and since `block.timestamp` is well past 10 weeks after 1970, `Player` clears the timestamp check immediately.
+
+:::theorem{title="Post-burn reward amplification"}
+Because `withdrawShares(1)` calls `_burn(msg.sender, 1)` before dividing `totalReward * amount / totalSupply`, burning 1 out of 2 total shares leaves `totalSupply == 1` at the moment the reward is computed—handing all 10 ether to a single wei of shares.
+:::
+
+:::proof{title="Share reward arithmetic"}
+With 2 wei total minted (`Minter` holds 1, `Player` holds 1), `Player.withdrawShares(1)` burns 1 share so :math[\text{totalSupply}_{\text{post-burn}} = 1]:
+:::
+
+:::math
+\text{reward} = \frac{\text{totalReward} \times 1}{\text{totalSupply} - 1} = \frac{10\ \text{ETH} \times 1}{1} = 10\ \text{ETH}
+:::
+
+After `Player` drains the 10 ether reward, `Minter` withdraws its remaining 1 wei share so `totalSupply` resets cleanly to 0. `Player` then deposits 3 ether at a fresh 1:1 share price, swaps `1.001 ether` of shares on `BudiExchange` for `GoodCoin`, and calls `setup.setPlayer()`.
+
+:::data{label="Exploit step trace"}
+| Step | Contract | Call | Effect |
+| --- | --- | --- | --- |
+| 1 | `Minter` | `buyShares{value: 2}()` | `totalSupply = 2`, `amountManaged = 2` |
+| 2 | `Minter` | `transfer(player, 1)` | `Player` holds 1 share with `lastBuyTimestamp == 0` |
+| 3 | `Player` | `withdrawShares(1)` | Burns 1 (`totalSupply = 1`), claims all 10 ETH |
+| 4 | `Minter` | `withdrawShares(1)` | Resets `totalSupply = 0` and `amountManaged = 0` |
+| 5 | `Player` | `buyShares` + `exchangeSharesForForeign` | Mints `GoodCoin`, keeps > 7 ETH, calls `setPlayer()` |
+
+:::
+
+:::spoiler{title="Intended route vs. the shortcut I used"}
+After sharing with the author (`Chovid99`), my solve turned out to be unintended. The intended solution uses **read-only reentrancy** on `WicaksonoETF`: `withdrawShares` burns `totalSupply` on line 35, performs the external ETH `.call` on line 44, and only subtracts `amountManaged -= ethToReturn` afterwards on line 46. Inside `receive()`, `getSharePrice()` reads the stale `amountManaged` over the already-reduced `totalSupply`, inflating the exchange rate inside `BudiExchange.exchangeSharesForForeign` even though `nonReentrant` is active.
+:::
 
 ### POC
 
-**Exploit.sol**
-```solidity
+:::tabs{title="Exploit.sol, Minter.sol, and Player.sol"}
+```solidity title="Exploit.sol" {25-28}
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.13;
 
@@ -1591,8 +1707,8 @@ contract Exploit {
     }
 }
 ```
-**Minter.sol**
-```solidity
+
+```solidity title="Minter.sol" {9-12}
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.13;
 
@@ -1613,8 +1729,8 @@ contract Minter {
     receive() external payable {}
 }
 ```
-**Player.sol**
-```solidity
+
+```solidity title="Player.sol" {14,23,26}
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.13;
 
@@ -1647,66 +1763,8 @@ contract Player {
     receive() external payable {}
 }
 ```
-
-### Flag: CJ{s0_w31rdz_th4t_mY_r3enTranCy_gu4rdz_n0t_w0rk1ngzZz}
-
-<h2 id="format-notes">Appendix — how this page reads</h2>
-
-The writeups keep their original argument. What changed is the furniture around it: flags are sealed, long listings collapse, and evidence is numbered. This appendix is a short key to those parts.
-
-:::note{title="Copy, not select"}
-Every listing has a copy action; line numbers and annotations are not part of the copied source. Hover or focus a flag to reveal it, then use its copy button.
 :::
 
-:::spoiler{title="The one move that unlocks AESaaS"}
-Find the reset path first. The useful primitive is not the truncation by itself; it is the stale 16-byte read after `free(plaintext)`. Once the pointer survives the reset, the next encrypt is a known-plaintext oracle.
+:::flag{label="Flag"}
+CJ{s0_w31rdz_th4t_mY_r3enTranCy_gu4rdz_n0t_w0rk1ngzZz}
 :::
-
-:::hint{title="Hint 01 — last round"}
-The last round has no `MixColumns`. Invert `ShiftRows` before the DDT lookup; the rest of the schedule follows.
-:::
-
-:::tabs
-```python title="rounds.py" {2} ins={2} del={1}
-num_printed = 16
-num_printed = output_len(rounds)
-```
-
-```console title="solve.py"
-$ python3 solve.py
-[+] Recovered Key: b'...'
-[+] Flag: CJ{a78bed0c9adf}
-```
-:::
-
-:::theorem{title="Invariant"}
-The printed length is not the round count. If the setter changes one, it must change the other in the same transition; otherwise the output truncates.
-:::
-
-:::proof{title="Why it matters"}
-If a transition changes only one field, the next read is not the read the setter intended. The listing mark on line 75 is the exact place where that gap becomes reachable.
-:::
-
-:::math
-A \oplus B = B \oplus A
-:::
-
-In the AESaaS path, the useful statement is that the stale read is bounded: :math[16\ \text{bytes}] per reset, not an arbitrary memory read.
-
-:::margin{label="Margin note"}
-A long listing is not evidence by itself. The mark on line 75 is the claim; the rest of the function is the context that makes the claim checkable.
-:::
-
-:::data{label="Register snapshot after reset"}
-| Register | Value | Note |
-| --- | --- | --- |
-| `rdi` | `0x000055…` | stale plaintext |
-| `num_printed` | `16` | survives reset |
-| `number_round` | `10` | restored |
-
-:::
-
-:::figure{src="/images/writing/cyber-jawara/Byt9Ls3gJg.webp" alt="The Cyber Jawara Internationals 2024 result graphic." caption="The event result, as published with the writeup." credit="Source: event scoreboard · 1325×664" width=1325 height=664 pins="24,91:1st · with team;78,43:TCP1P × SNI × MAGER"}
-:::
-
-The sealed value at the top of this page is :flag[CJ{a78bed0c9adf}] — the same flag the sealed block carries, repeated here only to show the inline form. Search is on :kbd[Ctrl K]; an inline spoiler looks like :spoiler[invert the last round first].

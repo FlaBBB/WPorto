@@ -6,9 +6,9 @@
  * Every name links to its own directory in the repository; those links were
  * resolved during Phase 2A and are checked again in the Phase 2C QA.
  */
-import Shell from "../components-prod/Shell.astro";
-import { archive, events, selected } from "../content-prod/challenges";
-import { challenges as copy } from "../content-prod/copy";
+import Shell from "../layouts/Shell.astro";
+import { archive, events, selected } from "../data/challenges";
+import { challenges as copy } from "../data/copy";
 
 const BASE = "https://github.com/FlaBBB/ctf-challenges/tree/HEAD/";
 const groups = events.map((event) => ({ event, rows: archive.filter((c) => c.event === event) }));

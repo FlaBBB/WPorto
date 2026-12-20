@@ -1,0 +1,585 @@
+---
+/**
+ * The floating player dock.
+ *
+ * The dock is fixed at the bottom-right by default. The artwork and title move
+ * it 1:1; it minimizes to a 64px record at the same anchor.
+ * Both placement and the minimized state persist in localStorage.
+ */
+import { songs } from "../data/outside";
+
+const first = songs[0];
+const cover = first?.cover;
+const title = first?.title ?? "Outside player";
+const artist = first?.artist ?? "Outside";
+---
+
+<aside class="dock" data-floating-player data-minimized="true" hidden aria-label="Outside player">
+  <span class="dock-live" data-dock-live aria-live="polite"></span>
+
+  <div class="dock-full" data-dock-full>
+    <div
+      class="dock-dragzone"
+      data-dock-dragzone
+      tabindex="0"
+      role="group"
+      aria-label="Move player. Use arrow keys or Home to reset."
+      title="Drag to move · Home to reset"
+    >
+      <div class="dock-art">
+        <img data-dock-cover src={cover} alt="" width="48" height="48" draggable="false" />
+      </div>
+
+      <div class="dock-meta">
+        <span class="dock-state" data-dock-state>Ready</span>
+        <p class="dock-title" data-dock-title>{title}</p>
+        <p class="dock-artist" data-dock-artist>{artist}</p>
+      </div>
+    </div>
+
+    <div class="dock-controls">
+      <button type="button" data-dock-prev aria-label="Previous track">
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M7.4 5.5v13H10v-13zM19 5.5 10.6 12 19 18.5z"></path>
+        </svg>
+      </button>
+      <button type="button" class="dock-play" data-dock-play aria-label="Play">
+        <svg class="dock-icon dock-i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8 5.2v13.6L19 12z"></path>
+        </svg>
+        <svg class="dock-icon dock-i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M7.6 5.2h3.3v13.6H7.6zM13.1 5.2h3.3v13.6h-3.3z"></path>
+        </svg>
+      </button>
+      <button type="button" data-dock-next aria-label="Next track">
+        <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M16.6 5.5v13H14v-13zM5 5.5 13.4 12 5 18.5z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <p class="dock-time" aria-hidden="true">
+      <span data-dock-time>0:00</span><span class="dock-sep">/</span><span data-dock-duration>—:—</span>
+    </p>
+
+    <div class="dock-tools">
+      <a class="dock-open" data-dock-open href="/outside/#music" aria-label="Go to music" title="Go to music">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 19 19 5M6 5h13v13"></path>
+        </svg>
+      </a>
+      <button type="button" class="dock-min" data-dock-minimize aria-label="Minimize player" title="Minimize">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 12h14"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dock-progress">
+      <input type="range" min="0" max="1000" step="1" value="0" data-dock-seek aria-label="Seek" />
+      <span class="dock-fill" data-dock-fill></span>
+      <span class="dock-dot" data-dock-dot></span>
+    </div>
+  </div>
+
+  <div class="dock-mini" data-dock-mini>
+    <button
+      type="button"
+      class="dock-mini-cover"
+      data-dock-expand
+      aria-description="Drag or use arrow keys to move. Home resets the position."
+      aria-label="Expand player"
+      title="Expand player"
+    >
+      <img data-dock-cover src={cover} alt="" width="54" height="54" draggable="false" />
+    </button>
+    <span class="dock-mini-cue" aria-hidden="true">
+      <svg viewBox="0 0 16 16" focusable="false">
+        <path d="M9 2h5v5M14 2 9 7M7 14H2V9m0 5 5-5"></path>
+      </svg>
+    </span>
+    <div
+      class="dock-mini-progress"
+      data-dock-mini-progress
+      role="progressbar"
+      aria-label="Track progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      aria-valuetext="No audio"
+    >
+      <svg viewBox="0 0 62 62" aria-hidden="true" focusable="false">
+        <rect class="dock-mini-rail" x="1.5" y="1.5" width="59" height="59"></rect>
+        <rect
+          class="dock-mini-fill"
+          data-dock-mini-fill
+          x="1.5"
+          y="1.5"
+          width="59"
+          height="59"
+          pathLength="100"
+        ></rect>
+      </svg>
+    </div>
+  </div>
+
+  <audio data-audio data-dock-audio preload="none" hidden></audio>
+</aside>
+
+<style>
+  .dock {
+    position: fixed;
+    right: 16px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 120;
+    width: max-content;
+    max-width: 100vw;
+    /* The global reduced-motion rule sets a duration even on unanimated properties. */
+    transition-property: none;
+    animation: dock-rise 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .dock[hidden] {
+    display: none;
+  }
+  @keyframes dock-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .dock-full {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: 0.5rem 0.7rem;
+    width: min(92vw, 27rem);
+    padding: 0.55rem 0.62rem 0.72rem;
+    border: 1px solid var(--x2-ink, #121110);
+    background: var(--x2-ink, #121110);
+    color: var(--x2-paper, #f4f3ed);
+  }
+  .dock[data-minimized="true"] .dock-full {
+    display: none;
+  }
+
+  .dock-dragzone {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .dock-dragzone:hover {
+      cursor: grab;
+    }
+  }
+  .dock-dragzone:focus-visible {
+    outline: 2px solid var(--x2-acid, #e3ff13);
+    outline-offset: 3px;
+  }
+  .dock[data-dragging] .dock-dragzone,
+  .dock[data-dragging] .dock-mini-cover {
+    cursor: grabbing;
+  }
+
+  .dock-art {
+    width: 46px;
+    height: 46px;
+    flex: none;
+    overflow: hidden;
+    border: 1px solid #ffffff33;
+    background: #24221f;
+  }
+  .dock-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .dock-meta {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 0.08rem;
+    min-width: 0;
+  }
+  .dock-state {
+    color: var(--x2-acid, #e3ff13);
+    font: 600 0.54rem/1.2 var(--x2-mono, monospace);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .dock-title {
+    overflow: hidden;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .dock-artist {
+    overflow: hidden;
+    margin: 0;
+    color: #f4f3edb8;
+    font-size: 0.68rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .dock-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .dock-controls button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #ffffff5c;
+    border-radius: 50%;
+    background: none;
+    color: var(--x2-paper, #f4f3ed);
+    cursor: pointer;
+  }
+  .dock-controls .dock-play {
+    width: 40px;
+    height: 40px;
+    border-color: var(--x2-acid, #e3ff13);
+    background: var(--x2-acid, #e3ff13);
+    color: var(--x2-ink, #121110);
+  }
+  .dock-controls .dock-play:hover:enabled {
+    border-color: #fff;
+    background: #fff;
+  }
+  .dock-controls button:hover:enabled {
+    border-color: var(--x2-acid, #e3ff13);
+    background: var(--x2-acid, #e3ff13);
+    color: var(--x2-ink, #121110);
+  }
+  .dock-controls button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .dock-icon {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+  .dock-play .dock-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .dock-i-pause {
+    display: none;
+  }
+  .dock[data-playing="true"] .dock-i-play {
+    display: none;
+  }
+  .dock[data-playing="true"] .dock-i-pause {
+    display: block;
+  }
+
+  .dock-time {
+    margin: 0;
+    color: #f4f3edb3;
+    font: 500 0.58rem/1 var(--x2-mono, monospace);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .dock-sep {
+    margin: 0 0.16em;
+    opacity: 0.45;
+  }
+
+  .dock-tools {
+    display: grid;
+    gap: 2px;
+    place-items: center;
+  }
+  .dock-open,
+  .dock-min {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--x2-paper, #f4f3ed);
+    text-decoration: none;
+  }
+  .dock-open:hover,
+  .dock-min:hover {
+    color: var(--x2-acid, #e3ff13);
+    text-decoration: none;
+  }
+  .dock-min {
+    cursor: pointer;
+  }
+  .dock-tools svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .dock :is(button, a):focus-visible {
+    outline: 2px solid var(--x2-acid, #e3ff13);
+    outline-offset: 2px;
+  }
+  .dock-play:focus-visible {
+    outline-color: #fff;
+  }
+
+  .dock-progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: #ffffff38;
+  }
+  .dock-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--x2-acid, #e3ff13);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+  .dock-dot {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    background: var(--x2-acid, #e3ff13);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .dock-progress input {
+    position: absolute;
+    inset: -8px 0 0;
+    width: 100%;
+    height: 18px;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .dock-progress input:focus-visible ~ .dock-dot {
+    width: 11px;
+    height: 11px;
+  }
+
+  /* ---- minimized record ---- */
+  .dock-mini {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 4px;
+    border: 1px solid var(--x2-ink, #121110);
+    background: var(--x2-ink, #121110);
+    animation: dock-mini-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .dock[data-minimized="false"] .dock-mini {
+    display: none;
+  }
+  @keyframes dock-mini-in {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .dock-mini-cover {
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: #24221f;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .dock-mini-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Keep keyboard focus distinct from the elapsed part of the border. */
+  .dock .dock-mini-cover:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 5px;
+  }
+  .dock-mini:has(.dock-mini-cover:focus-visible) {
+    outline: 2px solid var(--x2-ink, #121110);
+    outline-offset: 2px;
+  }
+  .dock-mini-cue {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    background: var(--x2-ink, #121110);
+    color: var(--x2-paper, #f4f3ed);
+    pointer-events: none;
+  }
+  .dock-mini-cue svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .dock-mini:not(:hover, :focus-within) .dock-mini-cue {
+      display: none;
+    }
+  }
+  .dock-mini-progress {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .dock-mini-progress svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-width: 3;
+  }
+  .dock-mini-rail {
+    stroke: #f4f3ed52;
+  }
+  .dock-mini-fill {
+    transition-property: none;
+    stroke: var(--x2-acid, #e3ff13);
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dock-mini-fill.advancing {
+      transition: stroke-dashoffset 0.22s linear;
+    }
+  }
+
+  .dock-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /*
+    The one number the dock reserves under the page. Kept on `html` so the
+    page's own furniture (the contact footer) can subtract it instead of
+    stacking another full bottom gap on top of it.
+  */
+  :global(html.has-player-dock) {
+    --dock-space: calc(6rem + env(safe-area-inset-bottom));
+  }
+  :global(html.has-player-dock.dock-minimized) {
+    --dock-space: calc(5rem + env(safe-area-inset-bottom));
+  }
+  :global(html.has-player-dock body) {
+    padding-bottom: var(--dock-space);
+  }
+
+  @media (max-width: 620px) {
+    .dock {
+      right: 8px;
+      bottom: max(8px, env(safe-area-inset-bottom));
+    }
+    .dock-full {
+      width: calc(100vw - 16px);
+      gap: 0.4rem 0.5rem;
+      padding: 0.5rem 0.5rem 0.68rem;
+    }
+    .dock-dragzone {
+      gap: 0.45rem;
+    }
+    .dock-art {
+      width: 40px;
+      height: 40px;
+    }
+    .dock-state {
+      font-size: 0.54rem;
+    }
+    .dock-title {
+      font-size: 0.9rem;
+    }
+    .dock-artist {
+      font-size: 0.66rem;
+    }
+    .dock-controls button {
+      width: 36px;
+      height: 36px;
+    }
+    .dock-controls .dock-play {
+      width: 42px;
+      height: 42px;
+    }
+    .dock-open,
+    .dock-min {
+      width: 26px;
+      height: 26px;
+    }
+    :global(html.has-player-dock) {
+      --dock-space: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    :global(html.has-player-dock.dock-minimized) {
+      --dock-space: calc(4.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .dock-full {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .dock-time {
+      display: none;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .dock-art {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dock,
+    .dock-mini {
+      animation: none;
+    }
+  }
+</style>

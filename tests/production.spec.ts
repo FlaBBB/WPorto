@@ -119,12 +119,15 @@ test.describe("Work", () => {
     await page.goto("/work/");
     const index = page.locator("#jmc a");
     await expect(index).toHaveCount(3);
-    expect(await index.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["#bingung", "#wordychain", "#harness"]);
+    expect(await index.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["#bingung", "#wordychain", "#translator"]);
     await expect(page.locator("article.chapter")).toHaveCount(3);
     // sources, one per chapter
     await expect(page.locator('#bingung .refs a[href="https://github.com/FlaBBB/bingung-id/pull/23"]')).toHaveCount(1);
     await expect(page.locator('#wordychain .refs a[href="https://github.com/FlaBBB/WordyChain"]')).toHaveCount(1);
-    await expect(page.locator('#harness .refs a[href="https://github.com/FlaBBB/harness-agentic-sdlc"]')).toHaveCount(1);
+    await expect(page.locator('#translator .refs a[href="https://github.com/FlaBBB/twostrangers-translator"]')).toHaveCount(1);
+    // the runtime path keeps the architecture's claim visible
+    await expect(page.locator("#translator .route-step")).toHaveCount(4);
+    await expect(page.locator("#translator .route-end")).toContainText("No request carries chat text");
     // the old JMC entry still resolves to the index
     await expect(page.locator("#jmc")).toHaveCount(1);
     await expect(page.locator("#jmc a")).toHaveCount(3);

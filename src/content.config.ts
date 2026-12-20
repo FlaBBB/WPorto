@@ -16,6 +16,7 @@ const writing = defineCollection({
     deck: z.string(),
     kind: z.string(),
     language: z.string(),
+    platform: z.string().optional(),
     dateLabel: z.string(),
     year: z.string(),
     order: z.number(),

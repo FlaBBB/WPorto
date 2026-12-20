@@ -1,8 +1,9 @@
 ---
 title: "Writeup RE TCP1P International 2024"
-deck: "Five reverse-engineering challenges from TCP1P International 2024, in the order I solved them: a licence check, a decompiler that stops early, two VMs, and an exception handler."
+deck: "Five reverse-engineering solves from TCP1P International 2024, in the order I solved them: a license check, a chunked binary breaking IDA, two custom VMs, and an SEH trap."
 kind: "Reverse engineering"
-language: "Indonesian"
+language: "English"
+platform: "Medium"
 dateLabel: "Oct 15, 2024"
 year: "2024"
 order: 1
@@ -11,7 +12,7 @@ result: "10th overall · 4th Indonesian team"
 contribution: "5 reverse-engineering solves with team SNI"
 cover: "/images/writing/tcp1p-cover.webp"
 coverAlt: "The TCP1P CTF 2024 scoreboard: Reverse category selected, five challenge cards listed with their points, and team ada SNI coyy at 10th overall and 4th in the Indonesian ranking."
-coverCaption: "The event's scoreboard at the close, with the Reverse category open. Five of these challenges are the ones written up here."
+coverCaption: "The event scoreboard at the close, with the Reverse category open."
 coverWidth: 1324
 coverHeight: 660
 chapters:
@@ -34,55 +35,78 @@ chapters:
   - id: wannaflag
     name: "Rev / WannaFlag"
     label: "SEH"
-    points: "593 pts"
+    points: "593 pts · 3rd blood"
 ---
 
-*First published on Medium in Indonesian, as an overview and five challenge posts, 15 October 2024. The English chrome is the site's; the writeup below stays in the language it was written in.*
+*First published on Medium in Indonesian on October 15, 2024; rewritten here in English. Quick search is on :kbd[Ctrl K].*
 
-TCP1P International 2024 ran for two days in October. I played with team SNI; we finished 10th overall and 4th among Indonesian teams. These are the five reverse-engineering challenges I solved, in the order I solved them.
+TCP1P International 2024 ran for two days in October. I played with team SNI, and we finished 10th overall and 4th among Indonesian teams. Here are the five reverse-engineering challenges I solved, in the order I solved them.
 
 <h2 id="serial">Rev / Serial (43 ~ 100 pts)</h2>
 
-:::challenge{name="Rev / Serial" category="Reverse engineering" points="43 ~ 100" solves="—" result="Solved" solver="flab" files="chall"}
-A serial checker rebuilds the expected serial from two hash outputs, then decrypts the flag with it.
+:::challenge{name="Rev / Serial" category="Reverse engineering" points="100" solves="43" result="Solved" author="Marc" solver="flab · ada SNI coyy" files="Serial.exe"}
+A C++/CLI `.NET` GUI checker asks for `name` and `serial`, rebuilds the expected serial from two hash constants, and decrypts the flag with AES-128-CBC when `name` is `Administrator`.
 
 Flag: TCP1P{C3rt1fied_S3r14l_Cr4ck3r!}
 :::
 
-<img src="/images/writing/tcp1p/serial-01.webp" alt="Screenshot from the Rev / Serial challenge." width="538" height="232" loading="lazy" decoding="async" style="width:538px;height:auto">
+:::figure{src="/images/writing/tcp1p/serial-01.webp" alt="Rev / Serial challenge description on the TCP1P CTF 2024 platform." caption="Challenge description for Rev / Serial (100 pts) showing the serial format." credit="TCP1P CTF 2024" width=538 height=232}
+:::
 
-Pada challenge ini diberikan sebuah file PE (executable windows), ketika kita run program tersebut, akan muncul window yang berisi input name dan serial.
+In this challenge, we got a Windows PE executable (`Serial.exe`). When we run it, a GUI window pops up asking for a `name` and a `serial`.
 
-Pertama-tama mari kita di check file PE menggunakan command file di linux, hasil dari command tersebut terdapat informasi berikut x86–64 Mono/.Net assembly, yang artinya program ini berasal dari dotnet (C#). Jika menemukan dotnet program, kita bisa menggunakan tools disassambler yang spesific, seperti dnSpy ([https://github.com/dnSpy/dnSpy](https://github.com/dnSpy/dnSpy)) atau ILSpy ([https://github.com/icsharpcode/ILSpy](https://github.com/icsharpcode/ILSpy)), namun kita disini akan menggunakan dnSpy.
+Firstly, let's check the binary using `file` in Linux. It reports `x86-64 Mono/.Net assembly`, meaning this is a .NET binary. Usually when we hit a .NET program, we can inspect it with a dedicated disassembler/decompiler like [dnSpy](https://github.com/dnSpy/dnSpy) or [ILSpy](https://github.com/icsharpcode/ILSpy)—here we'll use dnSpy.
 
-<img src="/images/writing/tcp1p/serial-02.webp" alt="Result command file" width="625" height="61" loading="lazy" decoding="async" style="width:625px;height:auto">
-*Result command file*
+```console title="file Serial.exe" caption="Checking the binary type with file in Linux."
+> file Serial.exe
+Serial.exe: PE32+ executable (GUI) x86-64 Mono/.Net assembly, for MS Windows, 7 sections
+```
 
-Ketika kita coba disassambly menggunakan dnSpy, terdapat banyak sekali function, untungnya di dnSpy terdapat shortcut untuk jump ke entry point program. Namun setelah jump, ternyata mengarah ke function WinMainCRTStartup() itu memang benar entry point, tapi bukan itu yang ktia cari.
+### Finding `WinMain()` in dnSpy
 
-Metode lainnya yaitu, dengan cara debugging lalu, untungnya di dnSPY terdapat fitur untuk melakukan debugging, dan selanjutnya langkah untuk mencari entry point sesungguhnya atau main menggunakan metode debugging yaitu:
+When we open the binary in dnSpy, there's a huge list of native/CRT functions (because it's a mixed-mode C++/CLI binary). Fortunately, dnSpy has a shortcut to jump straight to the entry point. After jumping, though, it lands on `WinMainCRTStartup()`—technically the runtime entry point, just not the actual logic we're looking for.
 
-1. Run debugging program;
-2. Ketika window muncul dan meminta inputan, kita break program tersebut, dan program akan berhenti di suatu lokasi;
-3. Jika lokasi berhenti berada di sub function (function yang di panggil oleh function lain), kita dapat membuka windows call stack, dan pindah ke function yang sekiranya adalah entry point/main, untuk case ini function bernama WinMain().
+:::tip{title="Shortcut to land on WinMain via the debugger"}
+Instead of digging through hundreds of C++/CLI wrappers manually, run the binary inside dnSpy (:kbd[F5]), hit Break once the window pops up, and walk up the Call Stack (:kbd[Ctrl+Alt+C]) directly to `WinMain()`.
+:::
 
-dengan begitu kita telah mendapatkan main function nya.
+1. Start debugging inside dnSpy.
+2. Once the window pops up asking for input, hit pause/break so it halts inside the Windows Forms message loop.
+3. Open the Call Stack panel (:kbd[Ctrl+Alt+C]) and double-click the frame calling `Application.Run`—in this case, `WinMain()`.
 
-<img src="/images/writing/tcp1p/serial-03.webp" alt="Screenshot from the Rev / Serial challenge." width="1024" height="552" loading="lazy" decoding="async" style="width:1024px;height:auto">
+And just like that, we've got the real `WinMain()`, which initializes and launches `MainForm`.
 
-Selanjutnya function tersebut akan memanggil class MainForm, dalam class itu terdapat function CheckLicenseButton_Click yang dimasukkan ke dalam event click callback pada checkLicenseButton. pada function CheckLicenseButton_Click akan check serial yang dimasukkan dan check user apakah sama dengan Administrator, jika sama program akan decrypt flag menggunakan serial yang telah diinputkan.
+::::figrow{cols=2}
+:::figure{src="/images/writing/tcp1p/serial-03.webp" alt="dnSpy Call Stack pointing back to WinMain() in Serial.exe." caption="Jumping from the Call Stack straight to WinMain() while the window awaits input." credit="dnSpy v6.1.8" width=1024 height=552 pins="57,26:WinMain() instantiating MainForm;93,76:Serial.exe!<Module>.WinMain() frame in Call Stack"}
+:::
 
-<img src="/images/writing/tcp1p/serial-04.webp" alt="Screenshot from the Rev / Serial challenge." width="1024" height="552" loading="lazy" decoding="async" style="width:1024px;height:auto">
+:::figure{src="/images/writing/tcp1p/serial-04.webp" alt="CheckLicenseButton_Click inside MainForm calling checkSerial and DecryptFlag." caption="Inside CheckLicenseButton_Click: validating checkSerial() and checking Administrator before DecryptFlag()." credit="dnSpy v6.1.8" width=1024 height=552 pins="57,14:Reads nameTextBox and serialTextBox;83,79:Calls checkSerial() on user input;89,87:Checks Administrator -> DecryptFlag()"}
+:::
+::::
 
-Pada function checkSerial terdapat block code yang sangat besar, namun saya akan menyingkatnya dan membagi algoritma code menjadi 3 bagian,
+Inside `MainForm`, the button click callback reads `nameTextBox.Text` and `serialTextBox.Text`, then passes both into `<Module>.checkSerial()`. If valid and `name` is :mark[Administrator], it decrypts the flag ciphertext using the serial we entered.
 
-1. Name yang telah diinputkan akan melalu sebuah algoritma yang kemungkinannya adalah hash, dan menghasilkan 2 output num & num6;
-2. Kedua output hash tersebut akan di jadikan parameter untuk construct sebuah array;
-3. Array tersebut akan dicocokkan dengan serial input pengguna.
+:::data{label="Flag decryption parameters in MainForm"}
+| Parameter | Value / Source | Notes |
+| --- | --- | --- |
+| Target `name` | `"Administrator"` | Checked via `text.Equals("Administrator")` |
+| Cipher | `AES-128-CBC` | PKCS7 padding |
+| Key (16 bytes) | `MD5(serial)` | Full serial string including `-` dashes |
+| IV (16 bytes) | `serial.replace("-", "")` | 16 hex ASCII chars without `-` |
 
-Solusi saya yaitu dengan cara mengambil kedua output hash, lalu construct serial nya sendiri. Berikut solvernya.
+:::
 
-```python
+### Reading `checkSerial` & Solver
+
+`checkSerial` has a pretty massive decompiled function, so I trimmed it down to 3 main parts:
+
+1. Our `name` input goes through a hash-like routine and produces two constants: `num` and `num6`.
+2. Both values are used to construct an 8-byte serial array.
+3. The array is formatted as `XXXX-XXXX-XXXX-XXXX` and compared against our input serial.
+
+My solve is straightforward: just grab `num` and `num6` for `"Administrator"`, rebuild the serial in Python, and decrypt the flag.
+
+```python title="solve.py" {42-44} collapse={1-27} annotations={43:"num6 fills the last 4 bytes of the serial; num recovers bytes 1 and 2 via XOR"} caption="Rebuilding the valid serial from num & num6 and decrypting the AES-CBC flag."
 import hashlib
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import unpad
@@ -134,29 +158,42 @@ flag = decrypt_flag(serial, c)
 print(f"Flag: {flag}")
 ```
 
-Flag: TCP1P{C3rt1fied_S3r14l_Cr4ck3r!}
+:::flag{label="Flag"}
+TCP1P{C3rt1fied_S3r14l_Cr4ck3r!}
+:::
 
 <h2 id="ida-ghidra-me">Rev / IDA Ghidra Me (8 ~ 321 pts)</h2>
 
-:::challenge{name="Rev / IDA Ghidra Me" category="Reverse engineering" points="8 ~ 321" solves="—" result="Solved" solver="flab" files="chall"}
-`main` is split into chunks by injected returns; patching the separators restores the flow.
+:::challenge{name="Rev / IDA Ghidra Me" category="Reverse engineering" points="321" solves="8" result="Solved" author="rui" solver="flab · ada SNI coyy" files="chall"}
+`main` and `encrypt` are split into chunks using a `lea rax; push rax; retn` gadget; NOPping out the separators lets IDA analyze and decompile the functions cleanly.
 
 Flag: TCP1P{i_made_this_chall_at_the_middle_of_competition}
 :::
 
-<img src="/images/writing/tcp1p/ida-ghidra-me-01.webp" alt="Screenshot from the IDA Ghidra Me challenge." width="541" height="233" loading="lazy" decoding="async" style="width:541px;height:auto">
+:::figure{src="/images/writing/tcp1p/ida-ghidra-me-01.webp" alt="Rev / IDA Ghidra Me challenge description on the TCP1P CTF 2024 platform." caption="Challenge card for Rev / IDA Ghidra Me (321 pts)." credit="TCP1P CTF 2024" width=541 height=233}
+:::
 
-Pada challenge ini diberikan sebuah binary file, jika kita run tidak akan muncul apa-apa, kalau begitu mari kita disassamlby dan analisis binary tersebut menggunakan ida.
+In this challenge, we got an ELF binary (`chall`). Running it without arguments outputs nothing, so let's open it up in IDA and see what's inside.
 
-Setelah analisis file, dapat disipulkan function pada binary telah sedikit di obfuscate, karena jika kita lihat pada main function dan function lainnya, merekan akan calling function dulu sebelum return, begitu pula function yang didalamnya sampai ujung function, dan jika kita lihat pada assembly, function main yang seharusnya return di posisi 0x1D39 malah return di posisi 0x1A84, yang artinya function main telah berubah.
+:::margin{id="gadget-9-byte" label="9-byte gadget"}
+`lea rax, [rip+2]` points directly to the byte right after `push rax; retn`, so at runtime execution just falls straight through.
+:::
 
-Jika kita debugging, pada function main setelah return yang pertama, dia akan melanjutkan eksekusi ke instruction selanjutnya dan seterusnya sampai selesai. Hal ini seperti function main telah di potong menjadi beberapa chunk.
+Looking at the disassembly, the binary's functions are lightly obfuscated. In `main` and other functions, instead of returning normally, they push the next address and `retn` straight into the code below it. In IDA, `main` looks like it stops early at `0x401A84` (`sp-analysis failed`) even though the actual function continues way further down.
 
-<img src="/images/writing/tcp1p/ida-ghidra-me-02.webp" alt="Screenshot from the IDA Ghidra Me challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+When we debug it, right after hitting the first `retn`:ref[gadget-9-byte], execution just moves straight onto the very next instruction below it, all the way until the end. Basically `main` and the other routines were chopped up into fake separate chunks to break the decompiler.
 
-Untuk memperbaiki hal tersebut, kita bisa melakukan patch dengan mengganti pemisah dengan 0x90 (nop / no operation).
+:::figure{src="/images/writing/tcp1p/ida-ghidra-me-02.webp" alt="IDA disassembly showing the lea rax, push rax, retn gadget breaking main into chunks." caption="Chunk main ending early at 0x401A84 right on lea rax, sub_401A85; push rax; retn." credit="IDA Pro" width=1024 height=546 wide="true" note="gadget-9-byte" pins="62,40:9-byte chunk separator (48 8D 05 02 00 00 00 50 C3);78,61:Following bytes parsed as separate function sub_401A85"}
+:::
 
-```python
+:::note{title="Why these 9 bytes can be patched with NOP"}
+The byte sequence :mark[48 8D 05 02 00 00 00 50 C3] encodes `lea rax, [rip+2]`, `push rax`, `retn`. Because its target is literally the byte right after `C3`, replacing those 9 bytes with :spoiler[9 bytes of NOP (0x90)] doesn't change program behavior at all, and IDA recognizes the full function right away.
+:::
+
+### Patching & Decompilation
+
+:::tabs{title="patch.py and decompiled result"}
+```python title="patch.py" del={5} ins={8} annotations={5:"Replacing every 9-byte lea rax, [rip+2]; push rax; retn separator with 0x90"}
 # from
 # lea       rax, ...
 # push      rax
@@ -171,9 +208,7 @@ patched_elf = elf.replace(original, patch)
 open("chall_patched", "wb").write(patched_elf)
 ```
 
-Setelah patch function main dan function lainnya pun terlihat normal kembali.
-
-```c
+```c title="chall_patched.c" {52-53} collapse={1-40} annotations={52:"__int64 constants in x86-64 are little-endian, so we reverse the byte order before decoding"} caption="Decompiled encrypt() and main() after NOPping all chunk separators."
 unsigned __int64 __fastcall encrypt(char *key, char *input, char *output, unsigned __int64 len_input)
 {
   unsigned __int64 result; // rax
@@ -249,12 +284,13 @@ int __fastcall main(int argc, const char **argv, const char **envp)
   return result;
 }
 ```
+:::
 
-Jika kita lihat diatas, program akan mengambil buffer input pada argumen 1, dan akan melakukan rc4 encryption, selanjutnya hasil encryption tersebut akan di cocokkan dengan ciphertext.
+After patching, `main` and `encrypt` look normal again. As shown above, the program takes our input from `argv[1]`, runs standard RC4 using an :math[8\ \text{byte}] key, and checks the output against the :math[53\ \text{byte}] `ciphertext`. Since RC4 is symmetric (:math[P_i = C_i \oplus K_i]), we can just decrypt `ciphertext` directly with the hardcoded key.
 
-Untuk solusinya, kita bisa langsung saja decrypt ciphertext nya menggunakan key yang telah tersedia.
+### Solver
 
-```python
+```python title="solve.py" {16,29} annotations={29:"Each hex chunk needs its bytes reversed before XORing with the RC4 keystream"} caption="Reversing endianness of each __int64 / __int32 constant and decrypting the RC4 stream."
 def rc4_stream(key):
     sbox = list(range(256))
     k = 0
@@ -291,54 +327,69 @@ for ks, x in zip(stream, ciphertext):
 print(plain)
 ```
 
-Flag: TCP1P{i_made_this_chall_at_the_middle_of_competition}
+:::flag{label="Flag"}
+TCP1P{i_made_this_chall_at_the_middle_of_competition}
+:::
 
 <h2 id="nyann">Rev / Nyann (6 ~ 431 pts)</h2>
 
-:::challenge{name="Rev / Nyann" category="Reverse engineering" points="6 ~ 431" solves="—" result="Solved" solver="flab" files="chall"}
-The NekoVM bytecode is extracted from the binary and its substitution tables reverse the input.
+:::challenge{name="Rev / Nyann" category="Reverse engineering" points="431" solves="6" result="Solved" author="aseng" solver="flab · ada SNI coyy" files="nyann"}
+The `nyann` binary embeds a NekoVM (`.n`) bytecode module straight inside the ELF; extracting and dumping it with `nekoc` reveals a two-stage character substitution on `food.txt`.
 
 Flag: TCP1P{miamaow_c4t_1s_lyf3_n3k0_chan_is_4ever}
 :::
 
-<img src="/images/writing/tcp1p/nyann-01.webp" alt="Screenshot from the Nyann challenge." width="542" height="257" loading="lazy" decoding="async" style="width:542px;height:auto">
+:::figure{src="/images/writing/tcp1p/nyann-01.webp" alt="Rev / Nyann challenge description on the TCP1P CTF 2024 platform." caption="Challenge description for Nyann (431 pts) hinting at NekoVM." credit="TCP1P CTF 2024" width=542 height=257}
+:::
 
-Pada challenge ini kita diberikan file binary, jika kita lihat pada description, kita membutuhkan nekovm untuk mengerjakan challenge ini. [NekoVM](https://nekovm.org/) adalah compiler dan virtual machine dari neko language, dan nekovm akan menjalankan program dari file dengan extension .n yang merupakan bytecode dari neko language.
+In this challenge, we get a binary `nyann`. Looking at the description, we need [NekoVM](https://nekovm.org/) to solve it. NekoVM is the compiler and VM for the Neko language, which executes `.n` bytecode files.
 
-> *The compiler converts a source .neko file into a bytecode .n file that can be executed using the Virtual Machine. The compiler is written in Neko itself, and is still very fast.*
+> *The compiler converts a source `.neko` file into a bytecode `.n` file that can be executed using the Virtual Machine. The compiler is written in Neko itself, and is still very fast.*
 
-Namun masalahnya sekarang, chall attachment tidak ada mencantumkan file extension .n, hanya ada binary file. Hmm… kalau begitu mari kita run program tersebut terlebih dahulu. Saat running, program meminta argumen berupa filename, yang kemungkinan akan diisi oleh flag. Untuk selanjutnya kita akan disassambly dan analisis file binary tersebut.
+The problem is there's no `.n` file anywhere in the attachments—just one ELF binary. Running it prints `Usage: ./nyann food.txt`, meaning it expects a file argument that probably holds our flag. Let's open it in IDA.
 
-<img src="/images/writing/tcp1p/nyann-02.webp" alt="Screenshot from the Nyann challenge." width="335" height="62" loading="lazy" decoding="async" style="width:335px;height:auto">
+:::figure{src="/images/writing/tcp1p/nyann-02.webp" alt="Executing ./nyann with no arguments prints Usage: ./nyann food.txt." caption="Running ./nyann prints the expected input filename food.txt." credit="Author terminal" width=335 height=62}
+:::
 
-Setelah disassambly dan menganalisis file tersebut, saya menemukan bahwa main function mirip dengan binary neko (dari nekovm) yang merupakan vm, namun memiliki pesan bantuan penggunaan yang berbeda.
+### Finding the Embedded Bytecode
 
-<img src="/images/writing/tcp1p/nyann-03.webp" alt="Main function" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
-*Main function*
+::::figrow{cols=2}
+:::figure{src="/images/writing/tcp1p/nyann-03.webp" alt="Pseudocode of main in IDA showing the NekoVM 2.3.0 Haxe Foundation banner." caption="main matches the standard neko (NekoVM 2.3.0) interpreter runtime." credit="IDA Pro" width=1024 height=546 pins="82,76:Returns after -version banner;82,91:NekoVM 2.3.0 usage string"}
+:::
 
-Jika kita cari lebih lanjut, kita akan menemukan function neko_has_embedded_module() yang didalamnya juga terdapat function elf_find_embedded_bytecode(), yang artinya function ini akan mencari neko bytecode yang telah disisipkan pada binary. Selanjutnya dalam function tersebut terdapat pengecekan header, 4 bytes awal akan di check dengan string NEKO, yang berarti neko bytecode akan selalu diawali dengan string NEKO. Selanjutnya kita akan extract bytecode yang telah disisipkan ke dalam file menggunakan [ImHex](https://github.com/WerWolv/ImHex).
+:::figure{src="/images/writing/tcp1p/nyann-04.webp" alt="neko_has_embedded_module checking for NEKO magic bytes." caption="neko_has_embedded_module() scans the ELF for embedded .n bytecode via elf_find_embedded_bytecode()." credit="IDA Pro" width=1024 height=546 pins="75,33:elf_find_embedded_bytecode() lookup;56,45:Checks 4-byte 'NEKO' header"}
+:::
+::::
 
-<img src="/images/writing/tcp1p/nyann-04.webp" alt="Code for neko_has_embedded_module() function" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
-*Code for neko_has_embedded_module() function*
+After poking around in IDA, `main` looks identical to the standard `neko` interpreter, calling `neko_has_embedded_module()` and `elf_find_embedded_bytecode()`. It looks for a 4-byte `NEKO` header inside the ELF, meaning the compiled `.n` bytecode is embedded right at the tail starting with `4E 45 4B 4F`.
 
-<img src="/images/writing/tcp1p/nyann-05.webp" alt="Extract bytecode using ImHex" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
-*Extract bytecode using ImHex*
+We can find that `NEKO` header offset (`0x5890`) and carve the module out using [ImHex](https://github.com/WerWolv/ImHex), then dump the instructions with `nekoc -d`.
 
-Untuk disassambly bytecode nya sendiri, kita bisa menggunakan binary nekoc yang merupakan compiler dari neko language itu sendiri, pada tools tersebut telah tersedia flag untuk dump bytecode.
+:::figure{src="/images/writing/tcp1p/nyann-05.webp" alt="ImHex highlighting NEKO magic bytes 4E 45 4B 4F at offset 0x00005890." caption="Found the embedded NEKO bytecode header at 0x00005890 in ImHex." credit="ImHex" width=1024 height=546 wide="true" pins="15,62:Hex 4E 45 4B 4F (NEKO) at 0x5890;36,62:ASCII NEKO signature"}
+:::
 
-<img src="/images/writing/tcp1p/nyann-06.webp" alt="Help info of nekoc" width="370" height="259" loading="lazy" decoding="async" style="width:370px;height:auto">
-*Help info of nekoc*
+```console title="nekoc" caption="Using nekoc -d to dump bytecode from the extracted .n module."
+> ./nekoc --help
+Neko Compiler v2.3.0 - (c)2005-2013 Haxe Foundation
+ Usage : neko [options] files...
+ Options :
+  -d <file> : dump bytecode
+```
 
-Setelah kita dump bytecode tersebut, kita akan diberi file .dump yang berisi 11k+ instruction lines. Itu adalah jumlah yang sangat besar, namun saya akan menyimpulkan bagimana flow dari bytecode tesebut.
+### Reversing the Two-Stage Substitution
 
-1. Load file yang telah di specify, dan mengambil contentnya;
-2. Inisialisasi value subtitution table array;
-3. Subtitusi content tersebut dengan order seperti ini, [Arr1 -> Arr2] lalu, [Arr2 -> Arr3];
-4. Hasil subtitusi akan di check dengan int array yang merupakan ciphertext dari program tersebut.
+Dumping it with `nekoc -d` gives us a massive `.dump` file—over 11,000 lines of instructions. That looks intimidating, but the core logic actually boils down to something pretty short:
 
-Saya dapat menyimpulkan hal tersebut dikarenakan saat iseng check panjang dari 3 string arrays, ternyata ketiganya memiliki panjang yang sama, dan juga saya pernah mengerjakan chall yang sangat mirip dengan ini di kompetisi IFEST chall Rev/LinkedIn, dan pada chall tersebut menggunakan tool HAXE yang support NekoVM.
+1. Read the contents of the file passed in `food.txt`.
+2. Initialize three substitution string arrays (`a1`, `a2`, `a3`).
+3. Substitute characters in two passes: `a1 -> a2`, then `a2 -> a3`.
+4. Check the output against the target integer array `r` (the ciphertext).
 
-```python
+:::note{title="Why those three string arrays stood out"}
+I checked the lengths of those three arrays on a whim and noticed they all had the exact same length (:math[68] chars). I had also solved a very similar chall before at IFEST (`Rev/LinkedIn`) built with Haxe/NekoVM, so I recognized the substitution pattern immediately without having to read through all 11k+ lines.
+:::
+
+```python title="solve.py" wrap {8-9,12} annotations={12:"Invert both substitution maps backwards: a3 -> a2, then a2 -> a1"} caption="Reversing the two-stage substitution over array r."
 a1 = [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "!", "?", "{", "}", "@", "_" ]
 a2 = [ "_", "F", "C", "I", "{", "B", "6", "m", "R", "9", "S", "k", "@", "E", "T", "W", "J", "f", "2", "u", "H", "N", "K", "1", "0", "g", "Z", "h", "U", "Q", "G", "Y", "i", "j", "L", "}", "D", "M", "n", "!", "q", "P", "3", "O", "8", "w", "4", "d", "r", "a", "x", "p", "s", "A", "7", "b", "V", "v", "l", "5", "t", "y", "?", "c", "o", "X", "z", "e" ]
 a3 = [ "8", "T", "S", "W", "L", "s", "}", "t", "d", "P", "m", "0", "r", "a", "6", "w", "D", "C", "Z", "B", "4", "9", "h", "U", "3", "I", "n", "z", "5", "f", "Y", "{", "2", "e", "O", "Q", "i", "p", "K", "_", "V", "!", "@", "R", "?", "1", "7", "j", "l", "o", "N", "H", "b", "X", "q", "k", "E", "x", "M", "y", "F", "G", "g", "u", "v", "J", "A", "c" ]
@@ -356,35 +407,58 @@ r = "".join(r)
 print(r)
 ```
 
-Flag: TCP1P{miamaow_c4t_1s_lyf3_n3k0_chan_is_4ever}
+:::flag{label="Flag"}
+TCP1P{miamaow_c4t_1s_lyf3_n3k0_chan_is_4ever}
+:::
 
 <h2 id="average-flag-checker">Rev / Average Flag Checker (5 ~ 504 pts)</h2>
 
-:::challenge{name="Rev / Average Flag Checker" category="Reverse engineering" points="5 ~ 504" solves="—" result="Solved" solver="flab" files="chall"}
-A VM interpreter hides the checker; its bytecode is dumped and disassembled after the anti-debug is patched.
+:::challenge{name="Rev / Average Flag Checker" category="Reverse engineering" points="504" solves="5" result="Solved" author="ryuk" solver="flab · ada SNI coyy" files="chall"}
+A custom VM runs a huge stack-allocated bytecode array while two `ptrace` anti-debug checks corrupt `[rbp+valid_count]`; patching both out and dumping from GDB reveals chained RC4 plus an index permutation.
 
 Flag: TCP1P{h0w_d1d_y0u_50lv3_th1s_ch4ll?_9b14fa}
 :::
 
-<img src="/images/writing/tcp1p/average-flag-checker-01.webp" alt="Screenshot from the Average Flag Checker challenge." width="538" height="234" loading="lazy" decoding="async" style="width:538px;height:auto">
+:::figure{src="/images/writing/tcp1p/average-flag-checker-01.webp" alt="Rev / Average Flag Checker challenge description on the TCP1P CTF 2024 platform." caption="Challenge description for Average Flag Checker (504 pts, 5 solves)." credit="TCP1P CTF 2024" width=538 height=234}
+:::
 
-Pada chall ini diberikan sebuah file binary, ketika kita run, program akan meminta sebuah inputan, dan kemungkinan besar flag lah yang harus diinputkan, berarti ini adalah chall flag checker. Seperti biasa, awal mula kita akan disassambly dan analisis code tersebut.
+In this chall, we get a binary `chall`. When we run it, it asks for an input—probably the flag, so it's a flag checker. As usual, let's disassemble and analyze it first.
 
-Ketika kita membukanya dengan disassambler, disassambler tidak mau produce pseudocode dari main function, karena total instruction yang ada pada main function terlalu banyak, itu berarti kita harus memahami nya langsung dalam bentuk assembly, untungnya sebagian besar instruction hanyalah insert value ke dalam array.
+When we open it in IDA, it refuses to decompile `main` because there are just way too many instructions. That means we have to read the assembly directly; fortunately, most of `main` is just pushing constants into a huge array.
 
-Code function main dapat dibagi menjadi beberapa part:
+We can break `main` down into 5 parts:
 
-1. Pada part awal, terdapat inisialisasi array di dalam function, di dalam function teresebut juga terdapat file creating bernama kosong.txt, dan byte tersebut di masukkan kedalam array juga (tidak terlalu dalam mencari untuk bagian ini);
-2. Part 2, program meminta inputan user dan menyimpannya;
-3. Part 3 yang merupakan part yang paling besar, program memasukkan value ke dalam array, dan di tengah proses tersebut, inputan user juga di masukkan ke dalam array bersamaan dengan constant value yang lain;
-4. Part 4, array yang telah diisi di masukkan ke dalam suatu function;
-5. Part terakhir, suatu index array di check apakah true atau false.
+1. Some setup at the start, including creating `kosong.txt` and stuffing its bytes into the array too (didn't dig too deep into this part).
+2. Asking for user input and storing it.
+3. The biggest part: filling the huge stack array with constants, mixing our input right into the middle of it.
+4. Passing that giant array into a VM executor function (`vm`).
+5. Checking if one of the resulting values equals 1 at the end.
 
-Untuk selanjutnya, kita check function yang di consume array yang sangat besar tadi. Setelah menganalisisnya, ternyata function tersebut adalah vm executor, yang artinya array yang sangat besar tadi sebenarnya adalah bytecode dari function tersebut.
+:::figure{src="/images/writing/tcp1p/average-flag-checker-02.webp" alt="Disassembly of main calling vm and checking register 1 afterwards." caption="Calling vm right after filling the giant stack bytecode array in main." credit="IDA Pro" width=1024 height=546 wide="true" pins="63,34:call vm with rdi = bytecode"}
+:::
 
-<img src="/images/writing/tcp1p/average-flag-checker-02.webp" alt="Screenshot from the Average Flag Checker challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+### Anti-Debug `ptrace` & VM Layout
 
-```c
+Before we dump that bytecode array straight from memory, there's an anti-debugger trap—specifically two `ptrace` calls that mutate `[rbp+valid_count]` and ruin the dump unless patched first.
+
+:::gotcha{title="Double ptrace skews valid_count"}
+When running normally without a debugger, the first `ptrace` returns `0` and sets `[rbp+valid_count] = 2`, then the second multiplies it by `3` so it ends up as `6`. Under GDB, the first `ptrace` returns `-1` and skips the setup—leaving `valid_count == 0 != 6` so the check/bytecode goes wrong. Patch both checks out before dumping in GDB.
+:::
+
+::::figrow{cols=2}
+:::figure{src="/images/writing/tcp1p/average-flag-checker-03.webp" alt="First ptrace check setting valid_count to 2." caption="First ptrace check: sets [rbp+valid_count] = 2 if not debugged." credit="IDA Pro" width=1024 height=546}
+:::
+
+:::figure{src="/images/writing/tcp1p/average-flag-checker-04.webp" alt="Second ptrace check multiplying valid_count by 3." caption="Second ptrace check: multiplies [rbp+valid_count] by 3." credit="IDA Pro" width=1024 height=546}
+:::
+::::
+
+:::figure{src="/images/writing/tcp1p/average-flag-checker-05.webp" alt="Cross-references to valid_count in IDA." caption="All references to valid_count: 0 -> 2 -> 6, then cmp [rbp+valid_count], 6." credit="IDA Pro" width=688 height=245}
+:::
+
+Next, let's check `instruction_runner` inside the VM executor to map out what each opcode and register does.
+
+```c title="vm.c" folded {169,199,202,239} collapse={26-84} annotations={202:"JNE checks the low byte of ACC and moves the VM stack pointer at bytecode[0x26]"} caption="get_register, next_byte, and instruction_runner from chall (collapsed by default — expand to inspect all opcodes)."
 __int64 __fastcall get_register(int *base_stack, int idx)
 {
   return (unsigned int)base_stack[idx + 5];
@@ -653,21 +727,24 @@ __int64 __fastcall vm(int *bytecode)
 }
 ```
 
-Dengan begitu kita bisa langsung mengambil bytecode dari memory setelah array bytecode terisi, dan setelah itu kita bisa membuat disassambler/dumper dari bytecode untuk memahami flow code nya.
+:::data{label="Core VM registers and opcodes"}
+| Index | Symbol | Purpose |
+| --- | --- | --- |
+| `0..7` | `R0`–`R7` | General-purpose registers |
+| `32` | `ACC` | ALU result accumulator (`0x16`–`0x1F`) |
+| `33` (`0x26`) | `SP` | VM program counter / instruction pointer (`+41`) |
+| `0x10`–`0x15` | `LDI / MOVR / STR / LEA / LD` | Moves values between registers and the VM stack |
+| `0x20` | `SWAP` | Swaps `[Stack+reg]` and `[Stack+idx]` (used in RC4 KSA & PRGA) |
+| `0x24` / `0x2B` | `JNE / HALT` | Branches when `ACC & 0xff != imm`, and halts |
 
-Namun sebelum itu terdapat sebuah anti-debugger yang membuat bytecode yang di dump tidak sesuai dengan yang asli, jika kita check function ptrace, terdapat 2 kali pengguanan ptrace, dan untuk bypassnya kita harus patch terlebih dahulu.
+:::
 
-<img src="/images/writing/tcp1p/average-flag-checker-03.webp" alt="Screenshot from the Average Flag Checker challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+### Dumping, Disassembler & Solver
 
-<img src="/images/writing/tcp1p/average-flag-checker-04.webp" alt="ptrace that affected $rbp+valid_count" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
-*ptrace that affected $rbp+valid_count*
+With the opcodes mapped out, we can just dump the bytecode buffer right before `call vm` in GDB, then write a small disassembler/simplifier to read the logic (sorry, a bit messy).
 
-<img src="/images/writing/tcp1p/average-flag-checker-05.webp" alt="usage of $rbp+valid_count" width="688" height="245" loading="lazy" decoding="async" style="width:688px;height:auto">
-*usage of $rbp+valid_count*
-
-berikut code extractor dan dumpernya (mff sedikit berantakan).
-
-```python
+:::tabs{title="extract_gdb.py, disasm.py, and solve.py"}
+```python title="extract_gdb.py" {5,8}
 flag = b"abcdf{aaaabaaacaaadaaaeaaafaaagaaah}"
 open("flag.txt", "wb").write(flag)
 gdb.execute("init-gef")
@@ -680,7 +757,7 @@ open("bytecode.txt", "w").write(bytecode)
 gdb.execute("exit")
 ```
 
-```python
+```python title="disasm.py" {169,173} collapse={1-44} annotations={169:"simplify() folds ALU -> MOVR -> STR and consecutive SUB patterns into single readable lines"}
 from enum import Enum
 
 class Register(Enum):
@@ -943,30 +1020,7 @@ dump = simplify(dump)
 open("dump.txt", "w").write(dump)
 ```
 
-Setelah dump dan analisis bytecode tersebut, diambil kesimpulan yaitu, program ecnrypt menggunakan rc4, dan code tersebut dapat di bagi menjad 5 bagian, yaitu:
-
-1. Insialisasi array yang merupakan sbox;
-2. Key scheduling dengan menggunakan value key yang telah tersedia;
-3. Encrypt input dan menaruhnya di bagian array baru;
-4. Mengacak hasil encryption, dan menguranginya dengan suatu constant value;
-5. Yang terakhir, hasil value akan di check.
-
-<img src="/images/writing/tcp1p/average-flag-checker-06.webp" alt="Screenshot from the Average Flag Checker challenge." width="398" height="457" loading="lazy" decoding="async" style="width:398px;height:auto">
-
-<img src="/images/writing/tcp1p/average-flag-checker-07.webp" alt="Bagian 1 & 2" width="398" height="548" loading="lazy" decoding="async" style="width:398px;height:auto">
-*Bagian 1 & 2*
-
-<img src="/images/writing/tcp1p/average-flag-checker-08.webp" alt="Screenshot from the Average Flag Checker challenge." width="398" height="507" loading="lazy" decoding="async" style="width:398px;height:auto">
-
-<img src="/images/writing/tcp1p/average-flag-checker-09.webp" alt="Bagian 3 & 4" width="398" height="451" loading="lazy" decoding="async" style="width:398px;height:auto">
-*Bagian 3 & 4*
-
-<img src="/images/writing/tcp1p/average-flag-checker-10.webp" alt="Bagian 5" width="463" height="510" loading="lazy" decoding="async" style="width:463px;height:auto">
-*Bagian 5*
-
-berikut solvernya.
-
-```python
+```python title="solve.py" wrap {36,44-45} annotations={44:"Chaining XOR recovers plaintext directly using keystream and the previous encrypted byte k"}
 SBOX = [0xb2, 0xd8, 0x78, 0x69, 0x93, 0xfc, 0xc1, 0x2a, 0x5f, 0xdd, 0x42, 0xab, 0x17, 0xb, 0xc5, 0x25, 0x3b, 0x91, 0xc7, 0x21, 0xaa, 0x96, 0xf2, 0xe, 0x48, 0xd, 0x1, 0xc4, 0x10, 0x81, 0x57, 0x50, 0xad, 0x70, 0x9c, 0xa1, 0xba, 0xc9, 0x5b, 0x3c, 0x12, 0xa3, 0xed, 0xf, 0xe4, 0x3e, 0xb4, 0xaf, 0xc, 0x8c, 0x5, 0x7a, 0x92, 0x73, 0x28, 0x23, 0x7f, 0x4, 0xa7, 0xfe, 0xc3, 0xbc, 0x22, 0xd1, 0xd4, 0x86, 0xf5, 0x8f, 0x19, 0x67, 0x83, 0x51, 0x97, 0x6b, 0xda, 0x8b, 0x4c, 0xf0, 0xf9, 0xa9, 0xae, 0x84, 0x7c, 0x54, 0x82, 0xe6, 0x7e, 0x32, 0xd7, 0x85, 0xb9, 0x34, 0xbf, 0x38, 0xcc, 0xdb, 0x6, 0x4a, 0x20, 0xf4, 0xb1, 0x46, 0xe0, 0x74, 0x18, 0x1a, 0x77, 0xe7, 0x99, 0xcf, 0x9e, 0xf8, 0x44, 0xe9, 0x7, 0xc2, 0xfb, 0x66, 0x79, 0x3, 0x89, 0x27, 0x59, 0x4f, 0x47, 0x1d, 0xa4, 0xb8, 0xd9, 0x76, 0x31, 0xb6, 0x8, 0xfd, 0x35, 0x2d, 0xa0, 0x6f, 0xa, 0xc0, 0xc6, 0x36, 0x49, 0x98, 0xbb, 0x8d, 0xeb, 0x95, 0xb7, 0x5c, 0xa8, 0x90, 0x39, 0x72, 0x24, 0xac, 0x6a, 0x71, 0xf6, 0x2b, 0xee, 0xf1, 0x3a, 0x68, 0x1e, 0x2e, 0xe1, 0x41, 0x4e, 0xef, 0x14, 0x7b, 0x61, 0x30, 0x37, 0xff, 0x2f, 0xdf, 0xce, 0x6e, 0xd6, 0xd5, 0x9, 0x5d, 0xd0, 0x15, 0xe2, 0x65, 0x60, 0x87, 0x80, 0x2, 0x6d, 0x13, 0x88, 0x0, 0x62, 0xc8, 0xbd, 0x29, 0x64, 0x3f, 0x8e, 0xe8, 0xcb, 0x2c, 0xbe, 0x9a, 0xb5, 0x40, 0xb3, 0x3d, 0x94, 0x1f, 0x45, 0xf7, 0x58, 0x26, 0x4b, 0x8a, 0xf3, 0x56, 0xca, 0x1b, 0x53, 0xfa, 0xec, 0xa5, 0xdc, 0x7d, 0xb0, 0xcd, 0x52, 0x43, 0xe5, 0xa2, 0xd2, 0xde, 0x63, 0xd3, 0x9b, 0x9f, 0x1c, 0x9d, 0x55, 0xe3, 0x4d, 0x75, 0x33, 0xa6, 0x11, 0x6c, 0x5a, 0x16, 0xea, 0x5e]
 key = [0xeb, 0x27, 0xf0, 0xdc, 0xcb, 0x7e, 0x95, 0x16, 0x26, 0xae, 0x2c, 0x43, 0xc3, 0x14, 0x95, 0xc7, 0x39, 0x2a, 0x30, 0x5c, 0x55, 0x60, 0x6, 0xaa, 0xd4, 0x9a, 0xdd, 0xa4, 0xa7, 0xac, 0x5b, 0x6e, 0x5, 0x8e, 0x25, 0x79, 0x3e, 0xb7, 0x7f, 0x82, 0x43, 0xeb, 0x2f, 0x4b, 0x78, 0x68, 0xd1, 0xe4, 0x6c, 0x3, 0x9, 0x6, 0x72, 0xd, 0xc1, 0x52, 0x84, 0x94, 0xa7, 0xe3, 0x96, 0x28, 0x38, 0x46, 0xd, 0x4a, 0xd1, 0x34, 0xd1, 0x92, 0x32, 0xdf, 0xce, 0x22, 0xb1, 0x5c, 0xc7, 0x65, 0xa4, 0xc0, 0x99, 0xd3, 0x3d, 0x46, 0xc6, 0xe1, 0x53, 0xbe, 0x55, 0xbd, 0x70, 0xc3, 0x9f, 0x39, 0xef, 0x22, 0x8a, 0xa5, 0x7c, 0xf9, 0x3b, 0xc4, 0x79, 0x7f, 0x1b, 0xe3, 0xe1, 0x6e, 0x47, 0x86, 0x28, 0xc6, 0x5d, 0x41, 0x14, 0xc, 0x16, 0x78, 0x6b, 0x62, 0xf8, 0xa5, 0xad, 0x40, 0xae, 0x20, 0xfa, 0x9e, 0xe7, 0x2, 0xda, 0x6, 0xab, 0x46, 0x71, 0x9c, 0x3a, 0xd1, 0x60, 0x3b, 0x28, 0xde, 0x11, 0x91, 0xf5, 0x12, 0x78, 0x26, 0xb2, 0xed, 0x10, 0xc8, 0x96, 0xa0, 0x0, 0xb8, 0x5a, 0x2a, 0x68, 0x1f, 0x3d, 0x1b, 0x1b, 0xa5, 0x5d, 0x81, 0xf7, 0x45, 0x57, 0xe6, 0xa3, 0xd1, 0xf4, 0x7e, 0x6e, 0xc7, 0x1e, 0x7b, 0xa2, 0xc9, 0x55, 0xe1, 0x0, 0xfe, 0x6d, 0xfe, 0x5f, 0xc0, 0x6c, 0xb8, 0x8e, 0x23, 0xc6, 0x2a, 0x21, 0xd8, 0x4d, 0x31, 0x41, 0xdb, 0xf6, 0x0, 0x32, 0x97, 0x16, 0x0, 0x60, 0x2a, 0xb1, 0x9f, 0xcd, 0x39, 0xc3, 0x6b, 0xa2, 0x30, 0x8e, 0xf6, 0x81, 0x81, 0x84, 0xb2, 0xb1, 0xbb, 0x5d, 0x19, 0x3f, 0x46, 0xda, 0xc1, 0x40, 0xa9, 0x4, 0xc3, 0x69, 0x1a, 0xb1, 0x93, 0xe5, 0x6c, 0x86, 0x7, 0xf7, 0x1f, 0x71, 0xea, 0x40, 0xcf, 0x73, 0xbc, 0x76, 0xb2, 0xae, 0x9b, 0xa7, 0x7b]
 subs = [(0x05, 0xb), (0x18, 0x3), (0x1c, 0x10), (0x1e, 0x12), (0x1b, 0xc), (0x04, 0x1f), (0x0e, 0x7), (0x03, 0x13), (0x06, 0x17), (0x00, 0x1c), (0x09, 0x4), (0x16, 0x22), (0x07, 0x5), (0x08, 0xf), (0x21, 0x21), (0x22, 0x19), (0x0d, 0x14), (0x1a, 0xd), (0x0a, 0x1b), (0x14, 0x8), (0x0b, 0x00), (0x13, 0x15), (0x12, 0x9), (0x17, 0x18), (0x01, 0xe), (0x19, 0x6), (0x11, 0x24), (0x20, 0x11), (0x10, 0x1e), (0x0c, 0x16), (0x23, 0x23), (0x1d, 0x20), (0x02, 0x1), (0x15, 0x1a), (0x0f, 0x1d), (0x1f, 0xa)]
@@ -1020,49 +1074,114 @@ ct = bytes(ct)
 pt = decrypt(ct)
 print(pt)
 ```
+:::
 
-Flag: TCP1P{h0w_d1d_y0u_50lv3_th1s_ch4ll?_9b14fa}
+### Five Phases of the VM Bytecode
+
+Reading through the simplified `dump.txt`, the VM encrypts our input with a chained RC4 variant split into 5 parts:
+
+1. Initialize a constant 256-byte `SBOX` array.
+2. Run key scheduling (KSA) with the embedded 256-byte `key`.
+3. Encrypt the input with chained XOR (`k ^= keystream ^ x`) into `[Stack+0x100]`.
+4. Permute the indices and subtract constant offsets (`subs`).
+5. Validate every resulting byte with a series of `JNE` checks.
+
+::::figrow{cols=2}
+:::figure{src="/images/writing/tcp1p/average-flag-checker-06.webp" alt="Part 1 of the bytecode dump: initializing the 256-byte S-Box." caption="Part 1: initializing the SBOX array at the top of the VM stack." credit="dump.txt" width=398 height=457}
+:::
+
+:::figure{src="/images/writing/tcp1p/average-flag-checker-07.webp" alt="Part 2 of the bytecode dump: key scheduling using SWAP." caption="Parts 1 & 2: key scheduling using SWAP(0x20) over SBOX." credit="dump.txt" width=398 height=548}
+:::
+::::
+
+::::figrow{cols=2}
+:::figure{src="/images/writing/tcp1p/average-flag-checker-08.webp" alt="Part 3 of the bytecode dump: chained RC4 encryption." caption="Part 3: PRGA and chained XOR stored at [Stack+0x100]." credit="dump.txt" width=398 height=507}
+:::
+
+:::figure{src="/images/writing/tcp1p/average-flag-checker-09.webp" alt="Part 4 of the bytecode dump: index permutation and offset subtraction." caption="Parts 3 & 4: permuting indices and subtracting constant offsets." credit="dump.txt" width=398 height=451}
+:::
+::::
+
+:::figure{src="/images/writing/tcp1p/average-flag-checker-10.webp" alt="Part 5 of the bytecode dump: final byte comparisons with JNE." caption="Part 5: checking all 36 encrypted bytes with JNE(0x24)." credit="dump.txt" width=463 height=510}
+:::
+
+:::theorem{title="Inverting Chained RC4 in the VM"}
+Once the index permutation and offset are reversed (:math[C'_i = (\text{ct}_k + \text{off}_k - 1) \bmod 256]), each plaintext byte :math[i] recovers cleanly without brute force using just the previous ciphertext byte :math[C'_{i-1}].
+:::
+
+:::proof{title="Chaining only XORs the previous encrypted byte"}
+During encryption, :math[C'_i = C'_{i-1} \oplus \text{KS}_i \oplus P_i] with :math[C'_{-1} = 0]. XORing both sides by :math[C'_{i-1} \oplus \text{KS}_i] gives :math[P_i] back directly:
+:::
+
+:::math
+P_i = \text{SBOX}\!\left[(\text{SBOX}[i+1] + \text{SBOX}[j]) \bmod 256\right] \oplus C'_i \oplus C'_{i-1}
+:::
+
+:::flag{label="Flag"}
+TCP1P{h0w_d1d_y0u_50lv3_th1s_ch4ll?_9b14fa}
+:::
 
 <h2 id="wannaflag">Rev / WannaFlag (4 ~ 593 pts)</h2>
 
-:::challenge{name="Rev / WannaFlag" category="Reverse engineering" points="4 ~ 593" solves="—" result="Solved" solver="flab" files="chall"}
-SEH handlers wrap the encryption; the solver inverts each handler in the order it was applied.
+:::challenge{name="Rev / WannaFlag" category="Reverse engineering" points="593" solves="4" result="Third blood" author="ryuk" solver="flab · ada SNI coyy" files="WannaFlag.exe,flag.tcp1p"}
+`WannaFlag.exe` wraps two visible layers (AES-ECB with a tweaked key schedule and a 32-byte XOR) inside hundreds of chunks that deliberately fault with access violation `0xC0000005` so a hidden SEH `Handler()` mutates the buffer byte-by-byte.
 
 Flag: TCP1P{wh4t_4_r3v3rs3_3ng1neEr!_76ad1fea}
 :::
 
-<img src="/images/writing/tcp1p/wannaflag-01.webp" alt="Screenshot from the WannaFlag challenge." width="540" height="233" loading="lazy" decoding="async" style="width:540px;height:auto">
+:::figure{src="/images/writing/tcp1p/wannaflag-01.webp" alt="Rev / WannaFlag challenge description on the TCP1P CTF 2024 platform." caption="Challenge description for WannaFlag (593 pts, 4 solves)." credit="TCP1P CTF 2024" width=540 height=233}
+:::
 
-<img src="/images/writing/tcp1p/wannaflag-02.webp" alt="got 3rd blood" width="461" height="131" loading="lazy" decoding="async" style="width:461px;height:auto">
-*got 3rd blood*
+:::figure{src="/images/writing/tcp1p/wannaflag-02.webp" alt="Discord Hackerika bot announcing Third Blood for team ada SNI coyy." caption="Secured Third Blood on WannaFlag." credit="TCP1P CTF Discord" width=461 height=131}
+:::
 
-Pada challenge ini diberikan file WannaFlag.exe dan flag.tcp1p, dalam file flag.tcp1p kemungkinan adalah hasil encrypted flag. Seperti biasa, saya akan disassambly dan anlisis file exe tersebut.
+In this challenge, we get `WannaFlag.exe` and `flag.tcp1p`, where `flag.tcp1p` is the encrypted flag. As usual, let's disassemble the `.exe` in IDA.
 
-Dapat dilihat, bahwa program tersebut pertama-tama akan read content dari file yang bernama fl4g_f0r_y0u.txt, selanjutnya content tersebut akan di encrypt 2 kali dengan cara yang berbeda, yang pertama dia akan melakukan encrypt menggunakan Padded AES-ECB dengan key-1, lalu akan di encrypt lagi dengan cara xor menggunakan key-2.
+### Two Outer Encryption Layers
 
-<img src="/images/writing/tcp1p/wannaflag-03.webp" alt="Inisialisasi key dan expand key" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
-*Inisialisasi key dan expand key*
+Right away we can see the binary reads `fl4g_f0r_y0u.txt` and pads it to a multiple of 16 bytes. Then it runs two encryption steps over the buffer: AES-ECB using a modified `expand_key` routine, followed by XORing with a 32-byte key.
 
-<img src="/images/writing/tcp1p/wannaflag-04.webp" alt="2 kali encryption" width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
-*2 kali encryption*
+::::figrow{cols=2}
+:::figure{src="/images/writing/tcp1p/wannaflag-03.webp" alt="Pseudocode of WannaFlag padding input and calling expand_key." caption="32-byte key setup and modified expand_key() call." credit="IDA Pro" width=1024 height=546}
+:::
 
-Selanjutnya seharusnya kita hanya perlu membuat code solvernya, namun ternyata tidak semudah itu fergusso. Jika kita mencoba langsung decrypt, maka hasilnya tidak sesuai, dikarenakan ternyata ada operasi tersembunyi yang dilakukan oleh code tapi tidak terlihat oleh disassambler. Maka dari itu kita harus mencarinya lebih lanjut.
+:::figure{src="/images/writing/tcp1p/wannaflag-04.webp" alt="AES-ECB and 32-byte XOR loops followed by MEMORY[0] = 0." caption="Both outer encryption passes ending at MEMORY[0] = 0 on line 88." credit="IDA Pro" width=1024 height=546}
+:::
+::::
 
-Setelah mencari lebih lanjut, saya pun menemukan sesuatu yang janggal pada assembly code, jika kita lihat instruction yang ada setelah encryption terakhir, ada banyak sekali set instruction yang terpisah oleh instruction retn, hal ini mirip sekali dengan chall Rev/IDAGhidraMe dimana bagin code di bagi menjadi beberapa chunk, namun case yang kali ini berbeda, karena tidak adanya moving instruction eax, dan juga jika kita lihat lagi, seperti ada sebuah pattern pada setiap sebelum eksekusi instruction retn. Untuk selanjutnya, kita bisa melakuka debugging untuk analisis lebih lanjut.
+Normally once you spot both layers you just write a quick solver and call it a day—except it's not that easy. Trying to decrypt `flag.tcp1p` with just those two layers gives pure garbage, which means something else is still touching the buffer outside `main`'s pseudocode.
 
-<img src="/images/writing/tcp1p/wannaflag-05.webp" alt="Screenshot from the WannaFlag challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+### Anti-Debug Traps & Exception Handler (SEH)
 
-Sebelum debugging, karena adanya anti-debugger, kita harus patch program terlebih dahulu dengan nop.
+Scrolling further down the disassembly right past the last XOR loop shows a strange pattern: dozens of tiny blocks that set `ebx`, zero `ecx`, set `edx`, and execute `mov [ecx], ecx` before `retn`—similar to the chunking trick in `IDA Ghidra Me`, just without rewriting targets cleanly.
 
-<img src="/images/writing/tcp1p/wannaflag-06.webp" alt="Screenshot from the WannaFlag challenge." width="1024" height="576" loading="lazy" decoding="async" style="width:1024px;height:auto">
+:::figure{src="/images/writing/tcp1p/wannaflag-05.webp" alt="Repeated assembly chunks in IDA zeroing ecx and executing mov [ecx], ecx." caption="Chunks starting at 0x401850: each small block writes to null [ecx] before retn." credit="IDA Pro" width=1024 height=546 wide="true" pins="76,40:Sets ebx/edx, zeros ecx, then faults via mov [ecx], ecx;76,62:Repeated SEH chunks before retn"}
+:::
 
-<img src="/images/writing/tcp1p/wannaflag-07.webp" alt="Screenshot from the WannaFlag challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
+::::figrow{cols=2}
+:::figure{src="/images/writing/tcp1p/wannaflag-06.webp" alt="Repeated IsDebuggerPresent calls at the top of main." caption="Early IsDebuggerPresent() checks before reading the input file." credit="IDA Pro" width=1024 height=576}
+:::
 
-Ketika mencoba untuk debugging, terdapat exception errors, karena program mencoba writing null pointer yang berada pada register $ecx yang menyebabakan nullPointerException. dan ketika saya bertanya kepada Chat-GPT, dia merespon dengan jawaban yang menyinggung tentag SEH (Structured Exception Handling), itu pun menjadi pemicu suatu ide (like clicking in my head), dan saya langsung mencari import yang berkaitan dengan exception. Tidak lama kemudian saya menemukan function bernama Handler(), di dalam function tersebut load register $eax, $ebx, dan $edx, register yang sama dengan register yang di write pada instruction sebelum errors terjadi, dan juga disini $eax telah diisi oleh pointer buffer.
+:::figure{src="/images/writing/tcp1p/wannaflag-07.webp" alt="Three consecutive IsDebuggerPresent calls right before the SEH chunks." caption="Three IsDebuggerPresent() guards sitting right before the SEH chunks." credit="IDA Pro" width=1024 height=546}
+:::
+::::
 
-<img src="/images/writing/tcp1p/wannaflag-08.webp" alt="Screenshot from the WannaFlag challenge." width="736" height="210" loading="lazy" decoding="async" style="width:736px;height:auto">
+Before debugging, we have to NOP out all those `IsDebuggerPresent()` checks. Once we run it under a debugger, execution immediately crashes at `mov [ecx], ecx` trying to dereference zero.
 
-```c
+:::hint{title="Hint — where does execution go when mov [ecx], ecx faults?"}
+Notice how `ebx`, `ecx`, and `edx` always get specific values right before crashing—those are arguments read by a custom exception handler registered earlier.
+:::
+
+:::spoiler{title="What SEH actually does behind the scenes"}
+Writing to `0x0` raises access violation `0xC0000005` on Windows and invokes `Handler()`. The handler mutates `file_buffer` (`Eax`) at index `Ebx` depending on opcode `Edx`, advances `Eip` past the crash and `retn`, and returns `-1` (`EXCEPTION_CONTINUE_EXECUTION`).
+:::
+
+When I asked ChatGPT about `mov [ecx], ecx`, it brought up **SEH (Structured Exception Handling)**. That was like clicking in my head, so I checked imports and functions in IDA until I found `Handler()`.
+
+:::figure{src="/images/writing/tcp1p/wannaflag-08.webp" alt="ChatGPT explanation mentioning SEH and intentional mov [ecx], ecx faults." caption="ChatGPT hint on SEH that pointed straight to Handler()." credit="ChatGPT" width=736 height=210}
+:::
+
+```c title="handler.c" note="reverse-order" {14,20,23-24} collapse={49-95} annotations={14:"Catches 0xC0000005, mutates buf[Ebx] by Edx, and skips Eip past retn"} caption="Exception handler implementing the third encryption layer in WannaFlag.exe."
 LONG __stdcall Handler(struct _EXCEPTION_POINTERS *ExceptionInfo)
 {
   PCONTEXT ContextRecord; // ecx
@@ -1163,9 +1282,32 @@ LABEL_30:
 }
 ```
 
-Handler tersebut menjadi lapisan terakhir encryption, dan berikut solvernya.
+:::data{label="SEH Handler operation table (0xC0000005)" note="reverse-order"}
+| `Edx` | Encryption op | `Eip +=` | Inverse decryption |
+| --- | --- | --- | --- |
+| `0` | `buf[ebx] ^= 0x0D` | `3` | `buf[ebx] ^= 0x0D` |
+| `1` | `buf[ebx] += 37` | `4` | `buf[ebx] = (buf[ebx] - 37) & 0xFF` |
+| `2` | `buf[ebx] -= 37` | `5` | `buf[ebx] = (buf[ebx] + 37) & 0xFF` |
+| `3` | `buf[ebx] ^= 0x25` | `3` | `buf[ebx] ^= 0x25` |
+| `4` | `buf[ebx] += 13` | `4` | `buf[ebx] = (buf[ebx] - 13) & 0xFF` |
+| `5` | `buf[ebx] -= 13` | `5` | `buf[ebx] = (buf[ebx] + 13) & 0xFF` |
+| `6` | `~buf[0..ebx-1]` | `4` | `buf[i] ^= 0xFF` (`0 <= i < ebx`) |
 
-```python
+:::
+
+:::margin{id="reverse-order" label="Reverse order"}
+Because chunks run top to bottom at runtime, `dehandler()` has to walk the `(ebx, edx)` pairs backwards (`[::-1]`).
+:::
+
+:::warning{title="Don't reverse the layer order"}
+Encryption runs in sequence: AES-ECB -> 32-byte XOR -> SEH chunks. So `dehandler()` has to run first, followed by `dec_l2()`, and finally AES-ECB (`decrypt()`).
+:::
+
+### Three-Layer Solver
+
+So the SEH handler turned out to be the third encryption layer. All that's left is pulling every `(ebx, edx)` pair out of the disassembly, walking them backwards:ref[reverse-order] with `dehandler()`, running `dec_l2()`, and finishing with modified AES-ECB decryption.
+
+```python title="solve.py" {1-3,166-170} collapse={44-158} annotations={166:"Reversing (ebx, edx) with [::-1] replays the SEH mutations in inverse order"} caption="Full 3-layer decryption: inverse SEH -> 32-byte XOR -> tweaked AES-128-ECB."
 def dehandler(ebx: int, edx: int, eax: list):
     if edx == 0:
         eax[ebx] ^= 0xD
@@ -1357,4 +1499,8 @@ plain = decrypt(ct, key_round)
 print(plain)
 ```
 
-Flag: TCP1P{wh4t_4_r3v3rs3_3ng1neEr!_76ad1fea}
+Once SEH, XOR, and AES-ECB are peeled back, the flag drops right out: :flag[TCP1P{wh4t_4_r3v3rs3_3ng1neEr!_76ad1fea}].
+
+:::flag{label="Flag"}
+TCP1P{wh4t_4_r3v3rs3_3ng1neEr!_76ad1fea}
+:::

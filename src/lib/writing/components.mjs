@@ -136,9 +136,17 @@ const challengePlugin = () => ({
         h("div", {}, [h("dt", {}, [t("Result")]), h("dd", {}, [h("span", { className: ["dash"] }, [t(result)]), h("small", {}, [t("with team")])])]),
       ]);
 
+      const cardId = prop(node, "id");
+      const cardNote = prop(node, "data-note");
       const card = h(
         "aside",
-        { className: ["challenge"], "data-card": "true", "aria-label": `Challenge facts: ${attrs.name || category}` },
+        {
+          className: ["challenge"],
+          "data-card": "true",
+          "aria-label": `Challenge facts: ${attrs.name || category}`,
+          ...(cardId ? { id: cardId } : {}),
+          ...(cardNote ? { "data-note": cardNote } : {}),
+        },
         [
           header,
           brief.length ? h("div", { className: ["challenge-brief"] }, brief) : null,
@@ -258,7 +266,7 @@ const parsePins = (rawPins) => {
 const figurePlugin = () => {
   let count = 0;
 
-  const build = (attrs, fallbackAlt = "") => {
+  const build = (attrs, fallbackAlt = "", extra = {}) => {
     const src = attrs.src;
     if (!src) return null;
     const alt = attrs.alt || fallbackAlt || "";
@@ -268,8 +276,9 @@ const figurePlugin = () => {
     const width = Number(attrs.width) || undefined;
     const height = Number(attrs.height) || undefined;
     const wide = attrs.wide === "true" || (width && width > 900);
+    const note = attrs.note || attrs.margin || extra.note || "";
     const n = ++count;
-    const id = `figure-${n}`;
+    const id = attrs.id || extra.id || `figure-${n}`;
 
     const image = h("img", {
       src,
@@ -291,8 +300,9 @@ const figurePlugin = () => {
           "data-pin": pinId,
           "data-pin-label": pin.label,
           "aria-label": `Pin ${index + 1}: ${pin.label}`,
-          title: pin.label,
-        }, [t(String(index + 1))]),
+          "aria-pressed": "false",
+          title: `${index + 1}: ${pin.label}`,
+        }, [h("span", { className: ["fig-pin-dot"], "aria-hidden": "true" })]),
         h("span", {
           className: ["fig-pin-label"],
           "data-pin-for": pinId,
@@ -301,6 +311,32 @@ const figurePlugin = () => {
         }, [t(pin.label)]),
       ];
     });
+
+    const pinLegend =
+      pins.length > 0
+        ? h(
+            "ol",
+            { className: ["fig-pins"], "aria-label": `Figure ${n} callouts` },
+            pins.map((pin, index) => {
+              const pinId = `${id}-pin-${index + 1}`;
+              return h("li", {}, [
+                h(
+                  "button",
+                  {
+                    className: ["fig-pin-item"],
+                    type: "button",
+                    "data-pin-trigger": pinId,
+                    "aria-pressed": "false",
+                  },
+                  [
+                    h("span", { className: ["fig-pin-num"] }, [t(String(index + 1).padStart(2, "0"))]),
+                    h("span", { className: ["fig-pin-text"] }, [t(pin.label)]),
+                  ],
+                ),
+              ]);
+            }),
+          )
+        : null;
 
     const frame = h("div", { className: ["figure-frame"] }, [image, ...pinNodes.flat()]);
     const figcaption = h("figcaption", {}, [
@@ -323,9 +359,11 @@ const figurePlugin = () => {
     return h("figure", {
       className: ["figure", ...(wide ? ["figure--wide"] : [])],
       id,
+      ...(width ? { style: `--figure-w:${width}px` } : {}),
+      ...(note ? { "data-note": note } : {}),
       "data-figure": String(n),
       "data-rendered": "true",
-    }, [frame, figcaption]);
+    }, [frame, pinLegend, figcaption].filter(Boolean));
   };
 
   return {
@@ -339,7 +377,10 @@ const figurePlugin = () => {
         visit(node, ctx) {
           if (!hasClass(node, "figure") || prop(node, "data-rendered")) return;
           const attrs = parseJson(prop(node, "data-figure"));
-          const figure = build(attrs);
+          const figure = build(attrs, "", {
+            id: prop(node, "id"),
+            note: prop(node, "data-note"),
+          });
           if (figure) ctx.replaceNode(node, figure);
         },
       },
@@ -481,11 +522,271 @@ const mathPlugin = () => ({
   ],
 });
 
+const dataTablePlugin = () => ({
+  name: "writing-data-table",
+  element: {
+    filter: ["figure"],
+    visit(node, ctx) {
+      if (!hasClass(node, "data-table") || prop(node, "data-table-ready")) return;
+      const children = asArray(node.children);
+      if (children.some((child) => child.type === "element" && hasClass(child, "data-table-scroll"))) return;
+      const wrapped = children.map((child) =>
+        child.type === "element" && child.tagName === "table"
+          ? h("div", { className: ["data-table-scroll"] }, [child])
+          : child,
+      );
+      ctx.replaceNode(node, {
+        ...node,
+        properties: { ...node.properties, "data-table-ready": "true" },
+        children: wrapped,
+      });
+    },
+  },
+});
+
+let snState = {
+  noteSeq: 0,
+  refSeq: 0,
+  notesByKey: new Map(),
+  notesByFor: new Map(),
+  anchorIds: new Map(),
+};
+
+const sidenoteCollectPlugin = () => ({
+  name: "writing-sidenotes-collect",
+  before() {
+    snState = {
+      noteSeq: 0,
+      refSeq: 0,
+      notesByKey: new Map(),
+      notesByFor: new Map(),
+      anchorIds: new Map(),
+    };
+  },
+  element: {
+    filter: ["aside", "figure", "div", "details", "span"],
+    visit(node, ctx) {
+      if (node.tagName === "aside" && hasClass(node, "sidenote")) {
+        const n = ++snState.noteSeq;
+        const labelText = prop(node, "data-label") || "Margin note";
+        let key = prop(node, "data-sn-id") || slug(labelText);
+        if (snState.notesByKey.has(key)) key = `${key}-${n}`;
+        const domId = `sn-${n}`;
+        const targetFor = prop(node, "data-sn-for") || "";
+        const entry = { num: n, key, domId, label: labelText, targetFor };
+        snState.notesByKey.set(key, entry);
+        if (targetFor) snState.notesByFor.set(targetFor, entry);
+        ctx.replaceNode(node, {
+          ...node,
+          properties: {
+            ...node.properties,
+            id: domId,
+            "data-sn-key": key,
+            "data-sn-num": String(n),
+          },
+        });
+        return;
+      }
+
+      if (node.tagName === "span" && hasClass(node, "sidenote-ref")) {
+        const key = String(prop(node, "data-ref") || textOf(ctx, node)).trim();
+        if (!key) return;
+        const anchorId = prop(node, "id") || `sn-src-${++snState.refSeq}`;
+        if (!snState.anchorIds.has(key)) snState.anchorIds.set(key, anchorId);
+        ctx.replaceNode(node, {
+          ...node,
+          properties: {
+            ...node.properties,
+            id: anchorId,
+            "data-sn-key-raw": key,
+          },
+        });
+        return;
+      }
+
+      const noteKey = String(prop(node, "data-note") || "").trim();
+      if (noteKey) {
+        const existingId = prop(node, "id");
+        const anchorId = existingId || `sn-src-${++snState.refSeq}`;
+        if (!snState.anchorIds.has(noteKey)) snState.anchorIds.set(noteKey, anchorId);
+        if (!existingId) {
+          ctx.replaceNode(node, {
+            ...node,
+            properties: { ...node.properties, id: anchorId },
+          });
+        }
+      }
+    },
+  },
+});
+
+const chipFor = (entry) =>
+  h(
+    "a",
+    {
+      className: ["sidenote-chip"],
+      href: `#${entry.domId}`,
+      "data-sn-ref": entry.key,
+      "data-sn-num": String(entry.num),
+      "aria-label": `Margin note ${entry.num}: ${entry.label}`,
+    },
+    [t(`Note ${entry.num}`)],
+  );
+
+const appendIntoChild = (children, matchClass, transform) =>
+  asArray(children).map((child) =>
+    child?.type === "element" && hasClass(child, matchClass) ? transform(child) : child,
+  );
+
+const sidenoteWirePlugin = () => ({
+  name: "writing-sidenotes-wire",
+  element: {
+    filter: ["aside", "figure", "div", "details", "span"],
+    visit(node, ctx) {
+      if (node.tagName === "span" && hasClass(node, "sidenote-ref")) {
+        const key = String(prop(node, "data-sn-key-raw") || prop(node, "data-ref") || textOf(ctx, node)).trim();
+        const entry = snState.notesByKey.get(key);
+        if (!entry) return;
+        ctx.replaceNode(
+          node,
+          h(
+            "a",
+            {
+              className: ["sidenote-ref"],
+              href: `#${entry.domId}`,
+              id: prop(node, "id"),
+              "data-sn-ref": entry.key,
+              "data-sn-num": String(entry.num),
+              "aria-label": `Margin note ${entry.num}: ${entry.label}`,
+            },
+            [t(String(entry.num))],
+          ),
+        );
+        return;
+      }
+
+      if (node.tagName === "aside" && hasClass(node, "sidenote")) {
+        if (prop(node, "data-has-head")) return;
+        const key = prop(node, "data-sn-key");
+        const entry = snState.notesByKey.get(key);
+        if (!entry) return;
+        const backId = entry.targetFor || snState.anchorIds.get(entry.key) || "";
+        const badge = backId
+          ? h(
+              "a",
+              {
+                className: ["sidenote-badge"],
+                href: `#${backId}`,
+                "data-sn-back": entry.key,
+                "aria-label": `Back to reference for note ${entry.num}`,
+                title: `Jump to reference ${entry.num}`,
+              },
+              [t(String(entry.num))],
+            )
+          : h("span", { className: ["sidenote-badge"] }, [t(String(entry.num))]);
+        const head = h("header", { className: ["sidenote-head"] }, [
+          badge,
+          h("span", { className: ["sidenote-title"] }, [t(entry.label)]),
+        ]);
+        ctx.replaceNode(node, {
+          ...node,
+          properties: { ...node.properties, "data-has-head": "true" },
+          children: [head, ...asArray(node.children)],
+        });
+        return;
+      }
+
+      const noteKey = String(prop(node, "data-note") || "").trim();
+      const elId = String(prop(node, "id") || "").trim();
+      const entry = (noteKey && snState.notesByKey.get(noteKey)) || (elId && snState.notesByFor.get(elId));
+      if (!entry || prop(node, "data-sn-target")) return;
+
+      const chip = chipFor(entry);
+      let nextChildren = [...asArray(node.children)];
+      let nextProps = {
+        ...node.properties,
+        "data-sn-target": entry.key,
+        "data-sn-num": String(entry.num),
+      };
+
+      if (hasClass(node, "codeblock")) {
+        nextChildren = appendIntoChild(nextChildren, "cb-head", (head) => ({
+          ...head,
+          children: appendIntoChild(head.children, "cb-left", (left) => ({
+            ...left,
+            children: [...asArray(left.children), chip],
+          })),
+        }));
+      } else if (hasClass(node, "figure")) {
+        nextChildren = nextChildren.map((child) =>
+          child?.type === "element" && child.tagName === "figcaption"
+            ? {
+                ...child,
+                children: appendIntoChild(child.children, "fig-actions", (actions) => ({
+                  ...actions,
+                  children: [chip, ...asArray(actions.children)],
+                })),
+              }
+            : child,
+        );
+      } else if (hasClass(node, "data-table")) {
+        const tableLabel = prop(node, "data-label") || "Data";
+        nextChildren = [
+          h("div", { className: ["data-table-head"] }, [
+            h("span", {}, [t(tableLabel)]),
+            chip,
+          ]),
+          ...nextChildren,
+        ];
+        nextProps["data-has-head"] = "true";
+      } else if (hasClass(node, "challenge")) {
+        nextChildren = appendIntoChild(nextChildren, "challenge-head", (head) => ({
+          ...head,
+          children: appendIntoChild(head.children, "challenge-kicker", (kicker) => ({
+            ...kicker,
+            children: [...asArray(kicker.children), chip],
+          })),
+        }));
+      } else if (hasClass(node, "tabs")) {
+        nextChildren = appendIntoChild(nextChildren, "tabs-bar", (bar) => ({
+          ...bar,
+          children: [...asArray(bar.children), chip],
+        }));
+      } else if (hasClass(node, "callout") || hasClass(node, "theorem") || hasClass(node, "proof")) {
+        const blockLabel = prop(node, "data-label") || "";
+        nextChildren = [
+          h("div", { className: ["block-note-head"] }, [
+            h("span", { className: ["block-note-label"] }, [t(blockLabel)]),
+            chip,
+          ]),
+          ...nextChildren,
+        ];
+        nextProps["data-has-head"] = "true";
+      } else if (node.tagName === "details" && (hasClass(node, "spoiler") || hasClass(node, "hint"))) {
+        nextChildren = nextChildren.map((child) =>
+          child?.type === "element" && child.tagName === "summary"
+            ? { ...child, children: [...asArray(child.children), chip] }
+            : child,
+        );
+      }
+
+      ctx.replaceNode(node, {
+        ...node,
+        properties: nextProps,
+        children: nextChildren,
+      });
+    },
+  },
+});
+
 export const writingComponents = [
   challengePlugin(),
   flagPlugin(),
   headingPlugin(),
   figurePlugin(),
   tabsPlugin(),
+  dataTablePlugin(),
+  sidenoteCollectPlugin(),
+  sidenoteWirePlugin(),
   mathPlugin(),
 ];

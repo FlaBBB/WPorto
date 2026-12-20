@@ -93,7 +93,7 @@ test.describe("routes and anchors", () => {
     const ids: Record<string, string[]> = {
       "/": ["main", "contact"],
       "/about/": ["main", "contact", "name", "team", "agents", "outside"],
-      "/work/": ["main", "contact", "bingung", "wordychain", "harness", "jmc"],
+      "/work/": ["main", "contact", "bingung", "wordychain", "translator", "jmc"],
       "/challenges/": ["main", "contact"],
       "/writing/": ["main", "contact"],
     };

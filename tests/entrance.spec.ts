@@ -52,7 +52,7 @@ for (const [path, target] of [
   ["/work/", "#work-h [data-line]"],
   ["/writing/", "#w-h [data-line]"],
   ["/challenges/", "#ch-h [data-line]"],
-  ["/outside/", ".record"],
+  ["/outside/", ".platter"],
 ]) {
   test(`late shell leaves already visible content in place on ${path}`, async ({ page }) => {
     const gate = Promise.withResolvers<void>();

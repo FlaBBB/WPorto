@@ -329,6 +329,16 @@ html {
   border-top: var(--x2-line);
 }
 
+/*
+  The floating player reserves `--dock-space` under the body so the fixed dock
+  never covers the last line. The footer already ends the page with its own
+  bottom room, and the two together read as a tall empty tail. Let the dock's
+  reservation stand in for that room instead of adding to it.
+*/
+html.has-player-dock .x2-contact {
+  padding-bottom: max(2rem, calc(var(--x2-space) - var(--dock-space)));
+}
+
 .x2 .x2-contact h2 {
   font-family: var(--font-hand);
   font-size: clamp(4rem, 7.5vw, 10rem);

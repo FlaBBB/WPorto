@@ -75,6 +75,45 @@
   overflow-x: clip;
 }
 
+/*
+  The page scrollbar is the only chrome the browser draws for us: a white
+  trough, arrow buttons and a rounded grey thumb. Replace it with what the
+  rest of the site uses — one square ink rule on a bare track. These
+  pseudo-elements only style the root scroller, so they live on `html`.
+*/
+html::-webkit-scrollbar {
+  width: 12px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: 0;
+  background-color: var(--ink-faint);
+  background-clip: padding-box;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ink);
+}
+
+html::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* Firefox is the one engine with no scrollbar pseudo-elements; it gets the
+   standard properties instead. The query keeps them out of Chromium, where
+   setting either property would override the rules above. */
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-faint) transparent;
+  }
+}
+
 .night *,
 .night *::before,
 .night *::after {

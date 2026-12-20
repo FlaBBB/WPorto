@@ -1,0 +1,204 @@
+---
+/**
+ * Shared production shell.
+ *
+ * One component for every document: the bar, the skip link, the shared contact
+ * and the <head> metadata. It is the ONE place canonical URLs, the social
+ * preview tags and the search-visibility flag are decided, so a page cannot
+ * disagree with another.
+ *
+ * Origin: the site is `https://flab.my.id` (astro.config.mjs `site` and the dev
+ * pages). It is read from Astro's `site`, not typed here.
+ *
+ * Preview vs production: the flag lives in `src/lib/release.ts`. `npm run
+ * build:preview` builds the review copy (noindex); `npm run build` builds the
+ * release copy (indexable). There is no `--mode` switch: Astro's build has no
+ * such option, and a comment claiming one was removed in 5B.
+ *
+ * Motion: the page-change cover ships with every document, and the inline
+ * script below runs before the first paint. A page that arrives behind another
+ * page's cover has to be covered before it paints, or it flashes the document
+ * the visitor has not asked for yet.
+ */
+import { FLAB_FILL_RULE, FLAB_PATH, FLAB_VIEWBOX } from "../lib/flabMark";
+import { person } from "../data/copy";
+// The one preview flag, shared with robots.txt, sitemap.xml and the article shell.
+import { isPreview, OG_IMAGE, SITE_ORIGIN } from "../lib/release";
+import Contact from "../components/Contact.astro";
+import Base from "./Base.astro";
+import FloatingPlayer from "../components/FloatingPlayer.astro";
+
+export type Doc = "home" | "about" | "work" | "challenges" | "writing" | "outside" | "not-found";
+
+const { doc, title, description, image, noindex = false } = Astro.props as {
+  doc: Doc;
+  title: string;
+  description: string;
+  /** absolute path of the social preview image for this page */
+  image?: string;
+  /** a route that exists but must stay out of search (prototypes, drafts) */
+  noindex?: boolean;
+};
+
+/** Every link in the header resolves against the site root. */
+const BASE = "/";
+
+const documents: { key: Doc; label: string; href: string }[] = [
+  { key: "home", label: "Home", href: BASE },
+  { key: "about", label: "About", href: `${BASE}about/` },
+  { key: "work", label: "Work", href: `${BASE}work/` },
+  { key: "challenges", label: "Challenges", href: `${BASE}challenges/` },
+  { key: "writing", label: "Writing", href: `${BASE}writing/` },
+  { key: "outside", label: "Outside", href: `${BASE}outside/` },
+];
+
+const site = Astro.site ?? new URL(SITE_ORIGIN);
+const canonical = new URL(Astro.url.pathname, site).href;
+/** A real, loadable file from the site's own art; per page when one fits. */
+const ogImage = new URL(image ?? OG_IMAGE, site).href;
+---
+
+<!doctype html>
+<html lang="en" class="night">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {(isPreview || noindex || doc === "not-found") && <meta name="robots" content="noindex" />}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f5f4ef" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {doc !== "not-found" && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fikri Muhammad Abdillah" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {doc !== "not-found" && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-tight-var.woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    <Base />
+  </head>
+  <body class="night-body x2" data-shell="x2">
+
+    <a class="x2-skip" href="#main">Skip to content</a>
+
+    <!--
+      The page-change cover. It ships with every document so the next one can
+      arrive already covered. It is the one fixed thing the two shells share.
+    -->
+    <div class="pc-cover" data-state="idle" aria-hidden="true">
+      <div class="pc-cover-sheet">
+        <svg class="pc-cover-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+          <g class="pc-cover-ghosts">
+            <circle class="pc-cover-ghost pc-cover-ghost--red" cx="12" cy="12" r="7" />
+            <circle class="pc-cover-ghost pc-cover-ghost--cyan" cx="16" cy="16" r="7" />
+          </g>
+          <g class="pc-cover-ink">
+            <circle cx="14" cy="14" r="7" />
+            <path d="M14 0v28M0 14h28" />
+          </g>
+        </svg>
+        <p class="pc-cover-label">Setting the sheet</p>
+      </div>
+    </div>
+
+    <script is:inline>
+      /*
+        The cover exists here, but the content hasn't been parsed yet. Give
+        direct visits their CSS entrance now. An iris arrival starts the same
+        sequence only when the cover opens.
+      */
+      (() => {
+        const KEY = "n-iris-pending";
+        const root = document.documentElement;
+        const store = { reduced: false, iris: null, ready: false, firstFrame: false };
+        window.__motion = store;
+        try {
+          store.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        } catch {}
+        // A deferred module can miss the first frame. Never rewind exposed text.
+        requestAnimationFrame(() => { store.firstFrame = true; });
+        if (store.reduced) root.classList.add("motion-off");
+
+        const cover = document.querySelector(".pc-cover");
+        if (!cover) return;
+        const idle = () => cover.setAttribute("data-state", "idle");
+        let pending = null;
+        try {
+          pending = JSON.parse(sessionStorage.getItem(KEY) || "null");
+        } catch {}
+        // A history traversal can load a fresh document without a click hand-off.
+        if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") {
+          pending = { x: 50, y: 50, at: Date.now() };
+        }
+        if (!pending || store.reduced) {
+          if (!store.reduced) root.dataset.entrance = "direct";
+          idle();
+          return;
+        }
+        store.iris = pending;
+        cover.style.setProperty("--ox", pending.x + "%");
+        cover.style.setProperty("--oy", pending.y + "%");
+        /* the registration mark keeps the clock it was pressed on */
+        cover.style.setProperty("--cover-delay", (-(Date.now() - pending.at) / 1000).toFixed(2) + "s");
+        cover.setAttribute("data-state", "covered");
+        const releaseIfUnwired = () => {
+          if (store.ready || cover.getAttribute("data-state") !== "covered") return;
+          try {
+            sessionStorage.removeItem(KEY);
+          } catch {}
+          cover.setAttribute("data-animate", "");
+          idle();
+        };
+        // A failed module still lets DOMContentLoaded fire. Keep a backstop
+        // for a stalled request that prevents that event altogether.
+        document.addEventListener("DOMContentLoaded", releaseIfUnwired, { once: true });
+        window.setTimeout(releaseIfUnwired, 10000);
+      })();
+    </script>
+
+    <div class="x2-progress" aria-hidden="true"><span data-progress></span></div>
+
+    <!--
+      The wordmark is Home, at every width. It is the ONLY link to Home: the bar
+      has no "Home" text link, so `aria-current="page"` is never on an element a
+      media query hides. On a phone the wordmark shows the mark alone and its
+      accessible name still says Home; from 701px up it also prints the name.
+    -->
+    <header class="x2-bar" id="x2-bar">
+      <a class="x2-mark" href={BASE} aria-label={`${person.name} — Home`} aria-current={doc === "home" ? "page" : undefined}>
+        <svg viewBox={`0 0 ${FLAB_VIEWBOX.width} ${FLAB_VIEWBOX.height}`} aria-hidden="true" focusable="false">
+          <path d={FLAB_PATH} fill-rule={FLAB_FILL_RULE}></path>
+        </svg>
+        <span class="x2-mark-name">{person.name}</span>
+      </a>
+
+      <nav class="x2-nav" id="x2-nav" aria-label="Main">
+        {documents.filter((d) => d.key !== "home").map((d) => (
+          <a href={d.href} aria-current={d.key === doc ? "page" : undefined} data-doc={d.key}>
+            {d.label}
+          </a>
+        ))}
+        <a class="x2-nav-contact" href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <Contact />
+
+    <FloatingPlayer />
+
+    <script>
+      import { initSite } from "../lib/site";
+      initSite();
+    </script>
+  </body>
+</html>

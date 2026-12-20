@@ -20,19 +20,19 @@ A small public record of real work: three repositories, 22 authored CTF challeng
 
 ## Operating Context
 
-- One maintainer. Content lives in TypeScript data (`src/lib/portfolio.ts`, `src/lib/writing.ts`), not a CMS; a content change is a commit to `main`.
+- One maintainer. Site copy, projects, challenges and the Outside lists live in `src/data/`. The writing collection reads Markdown from `src/content/writing/`.
 - Static deploy through Cloudflare Pages' GitHub integration to `https://flab.my.id`; every pull request gets a preview URL, and GitHub Actions runs browser acceptance against production after each `main` push.
-- The full writeups stay on their hosts — Medium (`@f12345ff67`) and HackMD — because they carry the screenshots and listings. The site holds the structure and each challenge's approach, then links out.
-- The audience verifies in public repositories, so the repositories are part of the product surface: six are cited from the site today.
+- The site renders the full writeups, including screenshots and code listings. The original posts are on Medium (`@f12345ff67`) and HackMD.
+- The audience verifies in public repositories, so the repositories are part of the product surface: four are cited from the site today.
 
 ## Capabilities and Constraints
 
-- Static site: Astro 7 with Svelte 5 islands and Three.js/GSAP for the opening. No backend, forms, accounts, database, or runtime secrets. Contact is three ordinary links: GitHub, LinkedIn, email.
-- Routes: `/` (the Opening), `/about/`, `/work/`, `/challenges/`, `/writing/`, `/writing/<slug>/`, and a 404. `/constellation/` and `/monolith/` are `noindex` prototypes outside the navigation; their fate is undecided.
+- Astro 7 renders static pages from `src/pages/` with the shared shell in `src/layouts/` and UI in `src/components/`. The player and page transitions live in `src/lib/player/` and `src/lib/motion/`.
+- Public routes include `/`, `/about/`, `/work/`, `/challenges/`, `/outside/`, `/writing/`, `/writing/<slug>/`, and a 404 page.
 - Copy is English only.
 - Content rule (confirmed 2026-12-16): a claim may appear only when public source supports it. Private, lost, or unverifiable material is not presented as a claim — e.g. `ctf-agent`'s claimed BSidesSF placement is not stated because no public result page exists.
 - Current record: 22 authored challenges across 8 events, 2 published writeups, 3 public repositories on the Work page, and 3 tools (CTFDump is a fork of `realgam3/CTFDump`).
-- Undecided: whether the tools (CTFDump, hbctool) get a surface of their own; whether the prototype routes are promoted or removed.
+- Undecided: whether the tools (CTFDump, hbctool) get a surface of their own.
 
 ## Brand Commitments
 
@@ -43,9 +43,8 @@ A small public record of real work: three repositories, 22 authored CTF challeng
 
 ## Evidence on Hand
 
-- `content-inventory.md` and `docs/content/proof-inventory.md`: row-by-row records of what the site may claim and what it may not, each traceable to a file or public repository.
-- `VOICE.md`: interview-derived editorial context. Confirmed facts, personal voice, engineering preferences, and material that is explicitly not for publication are kept separate.
-- Public repositories cited: WordyChain, JMC, harness-agentic-sdlc, ctf-challenges, Seleksi-Internal-LKS, Cybers_security.
+- The maintainer keeps the editorial inventory and private interview notes locally.
+- Public repositories cited: bingung-id, WordyChain, twostrangers-translator, ctf-challenges.
 - Published writing: TCP1P International 2024 on Medium (10th overall, 4th Indonesian team) and Cyber Jawara Internationals 2024 on HackMD (team's 1st place, four First Bloods).
 - Artwork: `public/images/work/*.webp` are source-derived visuals, not product screenshots; they must not be presented as UI captures.
 - Absences that must not be fabricated: BSidesSF placement, certifications, client testimonials, employer logos.

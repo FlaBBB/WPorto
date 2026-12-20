@@ -1,0 +1,294 @@
+---
+/**
+ * Writing search: one client-side index over the pieces and their chapters.
+ *
+ * The index is generated from the same collection that renders the pages, so a
+ * new file under src/content/writing appears here without a second list to
+ * maintain. The dialog is a native <dialog>; the button is hidden when the
+ * browser has no JavaScript, because a search box that cannot search is noise.
+ */
+import { getCollection } from "astro:content";
+
+const entries = (await getCollection("writing")).sort((a, b) => a.data.order - b.data.order);
+const results = entries.flatMap((entry) => {
+  const piece = {
+    title: entry.data.title,
+    meta: entry.data.event,
+    href: `/writing/${entry.id}/`,
+    kind: "Writeup",
+  };
+  const chapters = entry.data.chapters.map((chapter) => ({
+    title: chapter.label,
+    meta: entry.data.title,
+    href: `/writing/${entry.id}/#${chapter.id}`,
+    kind: chapter.points || "Chapter",
+  }));
+  return [piece, ...chapters];
+});
+const data = JSON.stringify(results).replaceAll("<", "\\u003c");
+---
+
+<div class="writing-search" data-writing-search>
+  <button class="search-open" type="button" data-search-open aria-haspopup="dialog" aria-controls="writing-search">
+    <span>Search writing</span>
+    <kbd>Ctrl K</kbd>
+  </button>
+
+  <dialog class="search-dialog" id="writing-search" aria-labelledby="writing-search-title">
+    <div class="search-head">
+      <h2 id="writing-search-title">Search writing</h2>
+      <button class="search-close" type="button" data-search-close aria-label="Close search">Close</button>
+    </div>
+    <label class="search-label" for="writing-search-input">Piece, event, or chapter</label>
+    <input
+      class="search-input"
+      id="writing-search-input"
+      type="search"
+      data-search-input
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="AESaaS, blockchain, scoreboard…"
+    />
+    <p class="search-status" data-search-status aria-live="polite"></p>
+    <ul class="search-results" data-search-results></ul>
+  </dialog>
+
+  <script type="application/json" data-search-data set:html={data}></script>
+</div>
+
+<style>
+  .writing-search {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .search-open {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    border: 1px solid var(--x2-ink);
+    background: transparent;
+    color: var(--x2-ink);
+    padding: 0.22rem 0.4rem;
+    font: 500 0.58rem/1.3 var(--x2-mono);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  :global(html.js) .search-open {
+    display: inline-flex;
+  }
+
+  .search-open:hover,
+  .search-open:focus-visible {
+    background: var(--x2-acid);
+  }
+
+  .search-open kbd {
+    color: color-mix(in srgb, var(--x2-ink) 55%, transparent);
+    font: inherit;
+    letter-spacing: 0.02em;
+  }
+
+  /**
+   * The sheet is pulled down from under the header rule; the wipe is the whole
+   * motion, so no content moves and the text stays crisp. Closing is animated
+   * too: the client adds .is-closing, waits for the clip transition, then calls
+   * dialog.close(), because a native <dialog> otherwise disappears in one frame.
+   */
+  .search-dialog {
+    width: min(42rem, calc(100vw - 2rem));
+    max-height: min(76vh, 42rem);
+    margin: 8vh auto auto;
+    padding: 0;
+    border: 1px solid var(--x2-ink);
+    background: var(--x2-paper);
+    color: var(--x2-ink);
+    clip-path: inset(0px 0px 100% 0px);
+    transition: clip-path 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .search-dialog[open] {
+    clip-path: inset(0px 0px 0px 0px);
+    transition-duration: 230ms;
+  }
+
+  .search-dialog[open].is-closing {
+    clip-path: inset(0px 0px 100% 0px);
+    transition-duration: 150ms;
+  }
+
+  @starting-style {
+    .search-dialog[open] {
+      clip-path: inset(0px 0px 100% 0px);
+    }
+  }
+
+  .search-dialog::backdrop {
+    background-color: transparent;
+    transition: background-color 150ms linear;
+  }
+
+  .search-dialog[open]::backdrop {
+    background-color: color-mix(in srgb, var(--x2-ink) 62%, transparent);
+    transition-duration: 190ms;
+  }
+
+  .search-dialog[open].is-closing::backdrop {
+    background-color: transparent;
+    transition-duration: 150ms;
+  }
+
+  @starting-style {
+    .search-dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .search-dialog,
+    .search-dialog[open],
+    .search-dialog[open].is-closing {
+      clip-path: none;
+      transition: none;
+    }
+
+    .search-dialog::backdrop {
+      transition: none;
+    }
+  }
+
+  .search-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--x2-ink);
+  }
+
+  .search-head h2 {
+    margin: 0;
+    font-family: var(--x2-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .search-close {
+    border: 1px solid var(--x2-ink);
+    background: transparent;
+    color: var(--x2-ink);
+    padding: 0.18rem 0.4rem;
+    font: 500 0.56rem/1.3 var(--x2-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .search-close:hover,
+  .search-close:focus-visible {
+    background: var(--x2-ink);
+    color: var(--x2-paper);
+  }
+
+  .search-label {
+    display: block;
+    padding: 0.7rem 0.75rem 0.2rem;
+    color: color-mix(in srgb, var(--x2-ink) 58%, transparent);
+    font-family: var(--x2-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .search-input {
+    width: calc(100% - 1.5rem);
+    margin: 0 0.75rem;
+    padding: 0.35rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--x2-ink);
+    border-radius: 0;
+    background: transparent;
+    color: var(--x2-ink);
+    font-family: var(--font-display, "Inter Tight", sans-serif);
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .search-input:focus {
+    outline: 0;
+    border-bottom-color: var(--x2-blue);
+  }
+
+  .search-input::placeholder {
+    color: color-mix(in srgb, var(--x2-ink) 32%, transparent);
+  }
+
+  .search-status {
+    margin: 0.45rem 0.75rem 0.35rem;
+    color: color-mix(in srgb, var(--x2-ink) 58%, transparent);
+    font-family: var(--x2-mono);
+    font-size: 0.54rem;
+    line-height: 1.4;
+  }
+
+  .search-results {
+    margin: 0;
+    padding: 0 0.75rem 0.65rem;
+    max-height: 46vh;
+    overflow: auto;
+    list-style: none;
+  }
+
+  :global(.search-results li) {
+    border-top: 1px solid color-mix(in srgb, var(--x2-ink) 20%, transparent);
+  }
+
+  :global(.search-results a) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 1rem;
+    padding: 0.45rem 0.25rem;
+    color: var(--x2-ink);
+    text-decoration: none;
+  }
+
+  :global(.search-results a:hover),
+  :global(.search-results a.is-active),
+  :global(.search-results a:focus-visible) {
+    background: var(--x2-acid);
+    outline: 0;
+  }
+
+  :global(.search-result-title) {
+    font-family: var(--font-display, "Inter Tight", sans-serif);
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  :global(.search-result-meta) {
+    grid-column: 1 / -1;
+    color: color-mix(in srgb, var(--x2-ink) 58%, transparent);
+    font-family: var(--x2-mono);
+    font-size: 0.54rem;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 700px) {
+    .search-open kbd {
+      display: none;
+    }
+
+    .search-dialog {
+      width: calc(100vw - 1rem);
+      margin-top: 4vh;
+    }
+
+    .search-input {
+      font-size: 1.15rem;
+    }
+  }
+</style>

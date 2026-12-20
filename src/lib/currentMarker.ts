@@ -1,6 +1,6 @@
 // On Outside, mark its parent when the phone bar hides the page link.
 // Observe the actual layout so there is only one breakpoint, in CSS.
-export function keepCurrentVisible(): void {
+export function keepCurrentVisible(signal: AbortSignal): void {
   const outside = document.querySelector<HTMLElement>('#x2-nav [data-doc="outside"][aria-current]');
   const about = document.querySelector<HTMLElement>('#x2-nav [data-doc="about"]');
   if (!outside || !about) return;
@@ -16,5 +16,7 @@ export function keepCurrentVisible(): void {
   };
 
   update();
-  new ResizeObserver(update).observe(outside);
+  const observer = new ResizeObserver(update);
+  observer.observe(outside);
+  signal.addEventListener("abort", () => observer.disconnect(), { once: true });
 }

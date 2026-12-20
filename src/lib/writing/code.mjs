@@ -284,8 +284,29 @@ const codePlugin = () => {
         const wrap = Boolean(meta.attrs.wrap);
         const title = String(meta.attrs.title || meta.attrs.file || "").trim();
         const caption = String(meta.attrs.caption || "").trim();
+        const note = String(meta.attrs.note || meta.attrs.margin || "").trim();
+        const customId = String(meta.attrs.id || "").trim();
         const label = languageLabel(lang);
         const id = `listing-${++sequence}`;
+        const bodyId = `${id}-body`;
+
+        const flagValue = (value) => String(value ?? "").trim().toLowerCase();
+        const closedRequested =
+          meta.attrs.minimized === true ||
+          meta.attrs.folded === true ||
+          meta.attrs.closed === true ||
+          meta.attrs.collapsed === true ||
+          flagValue(meta.attrs.minimized) === "true" ||
+          flagValue(meta.attrs.folded) === "true" ||
+          flagValue(meta.attrs.default) === "closed" ||
+          flagValue(meta.attrs.open) === "false";
+        const openRequested =
+          meta.attrs.open === true ||
+          flagValue(meta.attrs.open) === "true" ||
+          flagValue(meta.attrs.default) === "open" ||
+          flagValue(meta.attrs.minimized) === "false" ||
+          flagValue(meta.attrs.folded) === "false";
+        const defaultMinimized = closedRequested && !openRequested;
 
         const marked = new Set(meta.marks);
         const inserted = new Set(meta.ins);
@@ -308,6 +329,10 @@ const codePlugin = () => {
           delete properties.class;
           delete properties.className;
           if (marked.has(lineNo)) classes.add("is-marked");
+          if (meta.annotations.has(lineNo)) {
+            classes.add("has-note");
+            properties["data-annotated"] = "true";
+          }
           if (inserted.has(lineNo)) {
             properties["data-diff"] = "ins";
           } else if (deleted.has(lineNo)) {
@@ -331,8 +356,13 @@ const codePlugin = () => {
                   ...(collapsed.has(lineNo) ? { hidden: true, "data-collapsed": "true" } : {}),
                 },
                 [
-                  h("span", { className: ["cb-note-label"] }, [t(`Line ${lineNo}`)]),
-                  h("span", { className: ["cb-note-text"] }, inline(meta.annotations.get(lineNo))),
+                  h("span", { className: ["cb-note-inner"] }, [
+                    h("span", { className: ["cb-note-gutter"], "aria-hidden": "true" }, [t("↳")]),
+                    h("span", { className: ["cb-note-body"] }, [
+                      h("span", { className: ["cb-note-label"] }, [t(`Line ${lineNo}`)]),
+                      h("span", { className: ["cb-note-text"] }, inline(meta.annotations.get(lineNo))),
+                    ]),
+                  ]),
                 ],
               ),
             );
@@ -383,12 +413,29 @@ const codePlugin = () => {
         bodyChildren.push(nextPre);
         if (collapseButton && firstHidden > 3) bodyChildren.push(collapseButton);
 
+        const toggleButton = h(
+          "button",
+          {
+            className: ["cb-toggle"],
+            type: "button",
+            "data-code-toggle": id,
+            "data-lines": String(lineNo),
+            "aria-controls": bodyId,
+            "aria-expanded": defaultMinimized ? "false" : "true",
+          },
+          [t(defaultMinimized ? `Expand (${lineNo}L)` : "Minimize")],
+        );
+
         const figure = h(
           "figure",
           {
             className: ["codeblock", ...(terminal ? ["codeblock--terminal"] : [])],
             "data-lang": lang,
             "data-title": title || label,
+            "data-minimizable": "true",
+            "data-minimized": defaultMinimized ? "true" : "false",
+            ...(customId ? { id: customId } : {}),
+            ...(note ? { "data-note": note } : {}),
             ...(terminal ? { "data-terminal": "true" } : {}),
           },
           [
@@ -397,9 +444,12 @@ const codePlugin = () => {
                 h("span", { className: ["cb-file"] }, [t(title || label)]),
                 h("span", { className: ["cb-lang"] }, [t(title ? label : "Listing")]),
               ]),
-              h("button", { className: ["cb-copy"], type: "button", "data-copy-from": id }, [t("Copy")]),
+              h("span", { className: ["cb-actions"] }, [
+                toggleButton,
+                h("button", { className: ["cb-copy"], type: "button", "data-copy-from": id }, [t("Copy")]),
+              ]),
             ]),
-            h("div", { className: ["cb-body"] }, bodyChildren),
+            h("div", { className: ["cb-body"], id: bodyId }, bodyChildren),
             caption ? h("figcaption", { className: ["cb-caption"] }, [t(caption)]) : null,
           ].filter(Boolean),
         );

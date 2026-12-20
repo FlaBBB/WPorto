@@ -7,8 +7,8 @@
  * the list, the count and the route all come from the collection.
  */
 import { getCollection } from "astro:content";
-import Shell from "../../components-prod/Shell.astro";
-import WritingSearch from "../../components-prod/WritingSearch.astro";
+import Shell from "../../layouts/Shell.astro";
+import WritingSearch from "../../components/WritingSearch.astro";
 
 const entries = (await getCollection("writing")).sort((a, b) => a.data.order - b.data.order);
 const featured = entries[0];
