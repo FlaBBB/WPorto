@@ -151,30 +151,18 @@ const href = (id: string) => `/writing/${id}/`;
 
   .feature-link {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.6rem, 3vw, 2.4rem);
-    align-items: start;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
     text-decoration: none;
   }
 
   .feature-copy {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    grid-template-areas:
-      "meta meta"
-      "title deck"
-      "title facts"
-      "title cta";
-    column-gap: 5vw;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     min-width: 0;
   }
-
-  .feature-copy > .meta { grid-area: meta; }
-  .feature-copy > h2 { grid-area: title; }
-  .feature-copy > .feature-deck { grid-area: deck; }
-  .feature-copy > .feature-facts { grid-area: facts; }
-  .feature-copy > .feature-cta { grid-area: cta; }
 
   .meta,
   .index-meta,
@@ -199,21 +187,21 @@ const href = (id: string) => `/writing/${id}/`;
   }
 
   .feature h2 {
-    max-width: none;
+    max-width: 16ch;
     margin-top: 1.2rem;
     font-size: clamp(2.5rem, 4.6vw, 6.1rem);
   }
 
   .feature-deck {
     max-width: 48ch;
-    margin-top: 0.2rem;
+    margin-top: 1.3rem;
   }
 
   .feature-facts {
     display: grid;
     gap: 0.35rem;
     max-width: 44rem;
-    margin-top: 1.2rem;
+    margin-top: 1.8rem;
     padding-top: 0.8rem;
     border-top: var(--x2-line);
   }
@@ -241,7 +229,7 @@ const href = (id: string) => `/writing/${id}/`;
     gap: 0.55rem;
     width: max-content;
     max-width: 100%;
-    margin-top: 1.2rem;
+    margin-top: 1.8rem;
     padding-bottom: 0.3rem;
     border-bottom: var(--x2-line);
     font-weight: 580;
@@ -261,12 +249,11 @@ const href = (id: string) => `/writing/${id}/`;
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
-    order: 2;
     width: 100%;
-    max-width: 52rem;
+    max-width: 40rem;
     min-width: 0;
-    margin: 0;
-    align-self: stretch;
+    margin: 0 0 0 auto;
+    align-self: center;
   }
 
   .feature-art img {
@@ -407,18 +394,13 @@ const href = (id: string) => `/writing/${id}/`;
       gap: 2rem;
     }
 
-    .feature-copy {
+    .feature-art {
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
-    }
-
-    .feature-copy > * {
-      grid-area: auto;
-    }
-
-    .feature-art {
+      gap: 0.7rem;
       order: -1;
+      max-width: 40rem;
+      margin: 0;
     }
 
     .feature-art img {
@@ -466,10 +448,6 @@ const href = (id: string) => `/writing/${id}/`;
     .feature-facts div {
       grid-template-columns: 6.5rem minmax(0, 1fr);
       gap: 0.6rem;
-    }
-
-    .feature-art {
-      order: -1;
     }
 
     .index-head {
