@@ -192,8 +192,7 @@
   text-transform: uppercase;
 }
 
-.cb-copy,
-.copy {
+.cb-copy {
   flex: none;
   border: 1px solid currentColor;
   background: transparent;
@@ -206,9 +205,7 @@
 }
 
 .cb-copy:hover,
-.cb-copy:focus-visible,
-.copy:hover,
-.copy:focus-visible {
+.cb-copy:focus-visible {
   background: var(--x2-acid);
   color: var(--x2-ink);
 }
@@ -629,22 +626,26 @@
 
 .article-body .prose .flag-block {
   display: flex;
-  align-items: flex-start;
-  gap: 0.8rem;
+  align-items: baseline;
+  gap: 0.6rem;
   max-width: 69ch;
   margin: 1.35rem 0;
   padding-top: 0.55rem;
   border-top: var(--x2-line);
 }
 
+.article-body .prose .flag-block:has(.flag[open]) {
+  align-items: center;
+}
+
 .flag-label {
   flex: none;
-  padding-top: 0.12rem;
   color: var(--x2-blue);
   font-family: var(--x2-mono);
   font-size: 0.56rem;
   font-weight: 600;
   letter-spacing: 0.1em;
+  line-height: 1.35;
   text-transform: uppercase;
 }
 
@@ -653,7 +654,7 @@
 }
 
 .flag summary {
-  display: inline-flex;
+  display: flex;
   align-items: baseline;
   gap: 0.55rem;
   padding: 0.12rem 0.35rem;
@@ -679,6 +680,10 @@
   text-transform: uppercase;
 }
 
+.flag-hide {
+  display: none;
+}
+
 .flag-reveal {
   color: var(--x2-acid);
   font-family: var(--x2-mono);
@@ -687,10 +692,27 @@
   text-transform: uppercase;
 }
 
+.flag[open] {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
 .flag[open] summary {
+  order: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  padding: 0.14rem 0.42rem;
   border: 1px solid var(--x2-ink);
   background: var(--x2-paper);
   color: var(--x2-ink);
+  font: 500 0.56rem/1.35 var(--x2-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .flag[open] .flag-bar,
@@ -698,35 +720,74 @@
   display: none;
 }
 
-.flag[open] summary::after {
-  content: "Hide";
-  color: var(--x2-ink);
-  font-family: var(--x2-mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.flag[open] .flag-hide {
+  display: inline;
 }
 
 .flag-value {
+  position: relative;
   display: flex;
-  align-items: center;
+  flex: 1 1 auto;
+  align-items: stretch;
   gap: 0.45rem;
+  min-width: 0;
   padding-top: 0.25rem;
 }
 
-.flag-value code {
+.flag[open] .flag-value {
+  order: 1;
+  padding-top: 0;
+}
+
+.flag-copy {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--x2-ink);
+  font: inherit;
+  text-align: left;
+  cursor: copy;
+}
+
+.article-body .prose .flag-copy code {
+  display: block;
+  width: 100%;
   max-width: 100%;
-  padding: 0.14rem 0.28rem;
+  padding: 0.14rem 0.34rem;
   border: 1px solid var(--x2-ink);
   background: var(--x2-paper);
   color: var(--x2-ink);
-  font-size: 0.68rem;
+  font-family: var(--x2-mono);
+  font-size: 0.72rem;
+  line-height: 1.35;
   overflow-wrap: anywhere;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.flag-value .copy {
-  border-color: var(--x2-ink);
-  color: var(--x2-ink);
+.article-body .prose .flag-copy:hover code,
+.article-body .prose .flag-copy:focus-visible code,
+.article-body .prose .flag-copy.is-copied code {
+  background: var(--x2-acid);
+}
+
+.flag-copy:focus-visible {
+  outline: 1px solid var(--x2-ink);
+  outline-offset: 1px;
+}
+
+.flag-copied {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .flag-inline {
@@ -1165,7 +1226,6 @@ kbd.kbd {
   .cb-collapse,
   .search-dialog,
   .writing-search,
-  .flag-value .copy,
   .tab-button {
     display: none !important;
   }

@@ -82,6 +82,9 @@ CJ{a78bed0c9adf}
 :::
 ```
 
+The closed bar reads `Redacted / Reveal`. Opening it turns the value into the copy control:
+click it to copy, and the toggle becomes `Hide`.
+
 Inline: `:flag[CJ{a78bed0c9adf}]` · `:spoiler[the move]`
 
 ## Callout

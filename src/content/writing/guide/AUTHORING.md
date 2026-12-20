@@ -150,7 +150,8 @@ The sealed value is :flag[CJ{a78bed0c9adf}] in the prose.
 Inline spoiler: `:spoiler[the sentence that gives the move away]`. It is a focusable ink bar;
 open it with focus/hover. Use a block `:::spoiler` when the content is a paragraph.
 
-The value is behind a hard ink bar (not blur). Open it with click / keyboard, then copy.
+The value is behind a hard ink bar (not blur). Open it with click or keyboard, then click
+the value to copy it; the same control becomes the hide toggle.
 The text is in the DOM; this is a spoiler affordance, **not** a security boundary.
 
 ### Callouts

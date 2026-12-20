@@ -52,10 +52,21 @@ const details = (value) =>
     h("summary", { className: ["flag-summary"] }, [
       h("span", { className: ["flag-bar"] }, [t("Redacted")]),
       h("span", { className: ["flag-reveal"] }, [t("Reveal")]),
+      h("span", { className: ["flag-hide"] }, [t("Hide")]),
     ]),
     h("div", { className: ["flag-value"] }, [
-      h("code", {}, [t(value)]),
-      h("button", { className: ["copy"], type: "button", "data-copy": value }, [t("Copy")]),
+      h(
+        "button",
+        {
+          className: ["flag-copy"],
+          type: "button",
+          "data-copy": value,
+          "aria-label": "Copy flag to clipboard",
+          title: "Click to copy",
+        },
+        [h("code", {}, [t(value)])],
+      ),
+      h("span", { className: ["flag-copied"], "data-copy-feedback": "", "aria-live": "polite" }),
     ]),
   ]);
 
