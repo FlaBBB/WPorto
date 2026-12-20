@@ -47,9 +47,15 @@ I played with team SNI, merged with TCP1P and MAGER (TCP1P × SNI × MAGER), and
 
 <h2 id="cry-aesaas">Cry/AESaaS🩸</h2>
 
+:::challenge{name="Cry/AESaaS" category="Cryptography" points="—" solves="—" result="First blood" solver="flab · TCP1P × SNI × MAGER" files="chall"}
+The reset frees the round counter and the plaintext buffer, but nothing nulls the pointers. The next encryption still reads the stale 16-byte block.
+
+Flag: CJ{a78bed0c9adf}
+:::
+
 In this challenge, we got binary and connection information. Firstly we will analyze the binary.
 
-```cpp
+```cpp title="aes.c" {75} collapse={1-8} annotations={75:"free(plaintext); the pointer survives. Case 3 trusts it on the next loop."}
 void __fastcall __noreturn main(int a1, char **a2, char **a3)
 {
   __int64 v3; // rdx
@@ -137,6 +143,10 @@ void __fastcall __noreturn main(int a1, char **a2, char **a3)
   }
 }
 ```
+
+:::gotcha{title="The bug is a lifetime"}
+`free(plaintext)` returns the chunk to tcache; the pointer is still live. Case 3 trusts it on the next loop, so the next ciphertext is an oracle over freed memory.
+:::
 
 "tl;dr The program has a menu with 5 choices:
 
@@ -279,6 +289,12 @@ print('[+] Recovered Key:', recovered_key)
 ### **Flag: CJ{a78bed0c9adf}**
 
 <h2 id="python-is-hard">Rev/Python is Hard</h2>
+
+:::challenge{name="Rev/Python is Hard" category="Reverse engineering" points="—" solves="—" result="Solved" solver="flab · TCP1P × SNI × MAGER" files="chall.py"}
+The Python file is obfuscated with `exec`, `zlib`, and `base64`; peeling those layers exposes a `js2py` flag checker.
+
+Flag: CJ{javascript_is_easy_isn't_it_bc80c935}
+:::
 
 We received a zip attachment containing a Python file. When examining the code, it appears to be simply obfuscated using `exec`, `zlib`, and `base64`. We can modify the code like this.
 
@@ -531,6 +547,12 @@ while solver.check() == z3.sat:
 ### **Flag: CJ{javascript_is_easy_isn't_it_bc80c935}**
 
 <h2 id="javascript-is-easy">Rev/Javascript is Easy🩸</h2>
+
+:::challenge{name="Rev/Javascript is Easy" category="Reverse engineering" points="—" solves="—" result="First blood" solver="flab · TCP1P × SNI × MAGER" files="chall.py"}
+The bytecode is split into three parts; the check is an arithmetic transform that z3 can solve once each step is modelled.
+
+Flag: CJ{36727FE6C43965E7D9F836E2ED1F4C3C0CF02AD8}
+:::
 
 In this challenge, we receive a zip file containing a Python file. This challenge is similar to the previous one, using the `js2py` library, and the type of challenge is a flag checker.
 
@@ -1072,6 +1094,12 @@ print(f"CJ{{{flag}}}")
 
 <h2 id="intro-to-eth">Blockchain/Intro to ETH</h2>
 
+:::challenge{name="Blockchain/Intro to ETH" category="Blockchain" points="—" solves="—" result="Solved" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol"}
+The setup only needs one call with the right password; the transaction is the whole solve.
+
+Flag: CJ{m0mMy_I_s0lv3d_bL0cKch41n_ch4ll3ng3zZ}
+:::
+
 In this challenge, we only get single solidity file attachment: `Setup.sol`. As said in the chall name, it just simple challenge to introducing Blockchain challenge. We just call 1 function and pass some password in transaction to solve the challenge.
 
 <img src="/images/writing/cyber-jawara/r1u3paheJe.png" alt="The Intro to ETH transaction screenshot from the challenge." width="1366" height="728" loading="lazy" decoding="async" style="width:1366px;height:auto">
@@ -1079,6 +1107,12 @@ In this challenge, we only get single solidity file attachment: `Setup.sol`. As 
 ### Flag: CJ{m0mMy_I_s0lv3d_bL0cKch41n_ch4ll3ng3zZ}
 
 <h2 id="nusantara-fortune-pool">Blockchain/Nusantara Fortune Pool🩸</h2>
+
+:::challenge{name="Blockchain/Nusantara Fortune Pool" category="Blockchain" points="—" solves="—" result="First blood" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol,Nusantara.sol"}
+The pool trusts its accounting; moving the stake between the two contracts lets the operator balance be drained.
+
+Flag: CJ{lm40o0_I_C4n_f0oL_th3_nUs4nt4Ra_f0r7un33z_p00olzZz}
+:::
 
 In this challenge, we get 3 main solidity file, 1 file is just extension from foundry. 
 
@@ -1330,6 +1364,12 @@ contract Exploit {
 ### Flag: CJ{lm40o0_I_C4n_f0oL_th3_nUs4nt4Ra_f0r7un33z_p00olzZz}
 
 <h2 id="brothers-exchange">Blockchain/The Brothers Exchange🩸</h2>
+
+:::challenge{name="Blockchain/The Brothers Exchange" category="Blockchain" points="—" solves="—" result="First blood" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol,WicaksonoETF.sol,BudiExchange.sol"}
+A reentrancy-shaped guard protects the wrong boundary; the three contracts let goodCoin be cycled back into the exchange.
+
+Flag: CJ{s0_w31rdz_th4t_mY_r3enTranCy_gu4rdz_n0t_w0rk1ngzZz}
+:::
 
 In this challenge, we get 4 important solidity file, the another file is just extension. In this challenge, the objective is make the player balance is more than `0.98 ether` and the goodCoin balance is more than `0.98 ether`.
 
@@ -1609,3 +1649,64 @@ contract Player {
 ```
 
 ### Flag: CJ{s0_w31rdz_th4t_mY_r3enTranCy_gu4rdz_n0t_w0rk1ngzZz}
+
+<h2 id="format-notes">Appendix — how this page reads</h2>
+
+The writeups keep their original argument. What changed is the furniture around it: flags are sealed, long listings collapse, and evidence is numbered. This appendix is a short key to those parts.
+
+:::note{title="Copy, not select"}
+Every listing has a copy action; line numbers and annotations are not part of the copied source. Hover or focus a flag to reveal it, then use its copy button.
+:::
+
+:::spoiler{title="The one move that unlocks AESaaS"}
+Find the reset path first. The useful primitive is not the truncation by itself; it is the stale 16-byte read after `free(plaintext)`. Once the pointer survives the reset, the next encrypt is a known-plaintext oracle.
+:::
+
+:::hint{title="Hint 01 — last round"}
+The last round has no `MixColumns`. Invert `ShiftRows` before the DDT lookup; the rest of the schedule follows.
+:::
+
+:::tabs
+```python title="rounds.py" {2} ins={2} del={1}
+num_printed = 16
+num_printed = output_len(rounds)
+```
+
+```console title="solve.py"
+$ python3 solve.py
+[+] Recovered Key: b'...'
+[+] Flag: CJ{a78bed0c9adf}
+```
+:::
+
+:::theorem{title="Invariant"}
+The printed length is not the round count. If the setter changes one, it must change the other in the same transition; otherwise the output truncates.
+:::
+
+:::proof{title="Why it matters"}
+If a transition changes only one field, the next read is not the read the setter intended. The listing mark on line 75 is the exact place where that gap becomes reachable.
+:::
+
+:::math
+A \oplus B = B \oplus A
+:::
+
+In the AESaaS path, the useful statement is that the stale read is bounded: :math[16\ \text{bytes}] per reset, not an arbitrary memory read.
+
+:::margin{label="Margin note"}
+A long listing is not evidence by itself. The mark on line 75 is the claim; the rest of the function is the context that makes the claim checkable.
+:::
+
+:::data{label="Register snapshot after reset"}
+| Register | Value | Note |
+| --- | --- | --- |
+| `rdi` | `0x000055…` | stale plaintext |
+| `num_printed` | `16` | survives reset |
+| `number_round` | `10` | restored |
+
+:::
+
+:::figure{src="/images/writing/cyber-jawara/Byt9Ls3gJg.png" alt="The Cyber Jawara Internationals 2024 result graphic." caption="The event result, as published with the writeup." credit="Source: event scoreboard · 1325×664" width=1325 height=664 pins="24,91:1st · with team;78,43:TCP1P × SNI × MAGER"}
+:::
+
+The sealed value at the top of this page is :flag[CJ{a78bed0c9adf}] — the same flag the sealed block carries, repeated here only to show the inline form. Search is on :kbd[Ctrl K]; an inline spoiler looks like :spoiler[invert the last round first].

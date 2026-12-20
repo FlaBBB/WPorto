@@ -43,6 +43,12 @@ TCP1P International 2024 ran for two days in October. I played with team SNI; we
 
 <h2 id="serial">Rev / Serial (43 ~ 100 pts)</h2>
 
+:::challenge{name="Rev / Serial" category="Reverse engineering" points="43 ~ 100" solves="—" result="Solved" solver="flab" files="chall"}
+A serial checker rebuilds the expected serial from two hash outputs, then decrypts the flag with it.
+
+Flag: TCP1P{C3rt1fied_S3r14l_Cr4ck3r!}
+:::
+
 <img src="/images/writing/tcp1p/serial-01.png" alt="Screenshot from the Rev / Serial challenge." width="538" height="232" loading="lazy" decoding="async" style="width:538px;height:auto">
 
 Pada challenge ini diberikan sebuah file PE (executable windows), ketika kita run program tersebut, akan muncul window yang berisi input name dan serial.
@@ -76,7 +82,7 @@ Pada function checkSerial terdapat block code yang sangat besar, namun saya akan
 
 Solusi saya yaitu dengan cara mengambil kedua output hash, lalu construct serial nya sendiri. Berikut solvernya.
 
-```
+```python
 import hashlib
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import unpad
@@ -132,6 +138,12 @@ Flag: TCP1P{C3rt1fied_S3r14l_Cr4ck3r!}
 
 <h2 id="ida-ghidra-me">Rev / IDA Ghidra Me (8 ~ 321 pts)</h2>
 
+:::challenge{name="Rev / IDA Ghidra Me" category="Reverse engineering" points="8 ~ 321" solves="—" result="Solved" solver="flab" files="chall"}
+`main` is split into chunks by injected returns; patching the separators restores the flow.
+
+Flag: TCP1P{i_made_this_chall_at_the_middle_of_competition}
+:::
+
 <img src="/images/writing/tcp1p/ida-ghidra-me-01.png" alt="Screenshot from the IDA Ghidra Me challenge." width="541" height="233" loading="lazy" decoding="async" style="width:541px;height:auto">
 
 Pada challenge ini diberikan sebuah binary file, jika kita run tidak akan muncul apa-apa, kalau begitu mari kita disassamlby dan analisis binary tersebut menggunakan ida.
@@ -144,7 +156,7 @@ Jika kita debugging, pada function main setelah return yang pertama, dia akan me
 
 Untuk memperbaiki hal tersebut, kita bisa melakukan patch dengan mengganti pemisah dengan 0x90 (nop / no operation).
 
-```
+```python
 # from
 # lea       rax, ...
 # push      rax
@@ -161,7 +173,7 @@ open("chall_patched", "wb").write(patched_elf)
 
 Setelah patch function main dan function lainnya pun terlihat normal kembali.
 
-```
+```c
 unsigned __int64 __fastcall encrypt(char *key, char *input, char *output, unsigned __int64 len_input)
 {
   unsigned __int64 result; // rax
@@ -242,7 +254,7 @@ Jika kita lihat diatas, program akan mengambil buffer input pada argumen 1, dan 
 
 Untuk solusinya, kita bisa langsung saja decrypt ciphertext nya menggunakan key yang telah tersedia.
 
-```
+```python
 def rc4_stream(key):
     sbox = list(range(256))
     k = 0
@@ -283,6 +295,12 @@ Flag: TCP1P{i_made_this_chall_at_the_middle_of_competition}
 
 <h2 id="nyann">Rev / Nyann (6 ~ 431 pts)</h2>
 
+:::challenge{name="Rev / Nyann" category="Reverse engineering" points="6 ~ 431" solves="—" result="Solved" solver="flab" files="chall"}
+The NekoVM bytecode is extracted from the binary and its substitution tables reverse the input.
+
+Flag: TCP1P{miamaow_c4t_1s_lyf3_n3k0_chan_is_4ever}
+:::
+
 <img src="/images/writing/tcp1p/nyann-01.png" alt="Screenshot from the Nyann challenge." width="542" height="257" loading="lazy" decoding="async" style="width:542px;height:auto">
 
 Pada challenge ini kita diberikan file binary, jika kita lihat pada description, kita membutuhkan nekovm untuk mengerjakan challenge ini. [NekoVM](https://nekovm.org/) adalah compiler dan virtual machine dari neko language, dan nekovm akan menjalankan program dari file dengan extension .n yang merupakan bytecode dari neko language.
@@ -320,7 +338,7 @@ Setelah kita dump bytecode tersebut, kita akan diberi file .dump yang berisi 11
 
 Saya dapat menyimpulkan hal tersebut dikarenakan saat iseng check panjang dari 3 string arrays, ternyata ketiganya memiliki panjang yang sama, dan juga saya pernah mengerjakan chall yang sangat mirip dengan ini di kompetisi IFEST chall Rev/LinkedIn, dan pada chall tersebut menggunakan tool HAXE yang support NekoVM.
 
-```
+```python
 a1 = [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "!", "?", "{", "}", "@", "_" ]
 a2 = [ "_", "F", "C", "I", "{", "B", "6", "m", "R", "9", "S", "k", "@", "E", "T", "W", "J", "f", "2", "u", "H", "N", "K", "1", "0", "g", "Z", "h", "U", "Q", "G", "Y", "i", "j", "L", "}", "D", "M", "n", "!", "q", "P", "3", "O", "8", "w", "4", "d", "r", "a", "x", "p", "s", "A", "7", "b", "V", "v", "l", "5", "t", "y", "?", "c", "o", "X", "z", "e" ]
 a3 = [ "8", "T", "S", "W", "L", "s", "}", "t", "d", "P", "m", "0", "r", "a", "6", "w", "D", "C", "Z", "B", "4", "9", "h", "U", "3", "I", "n", "z", "5", "f", "Y", "{", "2", "e", "O", "Q", "i", "p", "K", "_", "V", "!", "@", "R", "?", "1", "7", "j", "l", "o", "N", "H", "b", "X", "q", "k", "E", "x", "M", "y", "F", "G", "g", "u", "v", "J", "A", "c" ]
@@ -342,6 +360,12 @@ Flag: TCP1P{miamaow_c4t_1s_lyf3_n3k0_chan_is_4ever}
 
 <h2 id="average-flag-checker">Rev / Average Flag Checker (5 ~ 504 pts)</h2>
 
+:::challenge{name="Rev / Average Flag Checker" category="Reverse engineering" points="5 ~ 504" solves="—" result="Solved" solver="flab" files="chall"}
+A VM interpreter hides the checker; its bytecode is dumped and disassembled after the anti-debug is patched.
+
+Flag: TCP1P{h0w_d1d_y0u_50lv3_th1s_ch4ll?_9b14fa}
+:::
+
 <img src="/images/writing/tcp1p/average-flag-checker-01.png" alt="Screenshot from the Average Flag Checker challenge." width="538" height="234" loading="lazy" decoding="async" style="width:538px;height:auto">
 
 Pada chall ini diberikan sebuah file binary, ketika kita run, program akan meminta sebuah inputan, dan kemungkinan besar flag lah yang harus diinputkan, berarti ini adalah chall flag checker. Seperti biasa, awal mula kita akan disassambly dan analisis code tersebut.
@@ -360,7 +384,7 @@ Untuk selanjutnya, kita check function yang di consume array yang sangat besar t
 
 <img src="/images/writing/tcp1p/average-flag-checker-02.png" alt="Screenshot from the Average Flag Checker challenge." width="1024" height="546" loading="lazy" decoding="async" style="width:1024px;height:auto">
 
-```
+```c
 __int64 __fastcall get_register(int *base_stack, int idx)
 {
   return (unsigned int)base_stack[idx + 5];
@@ -643,7 +667,7 @@ Namun sebelum itu terdapat sebuah anti-debugger yang membuat bytecode yang di du
 
 berikut code extractor dan dumpernya (mff sedikit berantakan).
 
-```
+```python
 flag = b"abcdf{aaaabaaacaaadaaaeaaafaaagaaah}"
 open("flag.txt", "wb").write(flag)
 gdb.execute("init-gef")
@@ -656,7 +680,7 @@ open("bytecode.txt", "w").write(bytecode)
 gdb.execute("exit")
 ```
 
-```
+```python
 from enum import Enum
 
 class Register(Enum):
@@ -942,7 +966,7 @@ Setelah dump dan analisis bytecode tersebut, diambil kesimpulan yaitu, program e
 
 berikut solvernya.
 
-```
+```python
 SBOX = [0xb2, 0xd8, 0x78, 0x69, 0x93, 0xfc, 0xc1, 0x2a, 0x5f, 0xdd, 0x42, 0xab, 0x17, 0xb, 0xc5, 0x25, 0x3b, 0x91, 0xc7, 0x21, 0xaa, 0x96, 0xf2, 0xe, 0x48, 0xd, 0x1, 0xc4, 0x10, 0x81, 0x57, 0x50, 0xad, 0x70, 0x9c, 0xa1, 0xba, 0xc9, 0x5b, 0x3c, 0x12, 0xa3, 0xed, 0xf, 0xe4, 0x3e, 0xb4, 0xaf, 0xc, 0x8c, 0x5, 0x7a, 0x92, 0x73, 0x28, 0x23, 0x7f, 0x4, 0xa7, 0xfe, 0xc3, 0xbc, 0x22, 0xd1, 0xd4, 0x86, 0xf5, 0x8f, 0x19, 0x67, 0x83, 0x51, 0x97, 0x6b, 0xda, 0x8b, 0x4c, 0xf0, 0xf9, 0xa9, 0xae, 0x84, 0x7c, 0x54, 0x82, 0xe6, 0x7e, 0x32, 0xd7, 0x85, 0xb9, 0x34, 0xbf, 0x38, 0xcc, 0xdb, 0x6, 0x4a, 0x20, 0xf4, 0xb1, 0x46, 0xe0, 0x74, 0x18, 0x1a, 0x77, 0xe7, 0x99, 0xcf, 0x9e, 0xf8, 0x44, 0xe9, 0x7, 0xc2, 0xfb, 0x66, 0x79, 0x3, 0x89, 0x27, 0x59, 0x4f, 0x47, 0x1d, 0xa4, 0xb8, 0xd9, 0x76, 0x31, 0xb6, 0x8, 0xfd, 0x35, 0x2d, 0xa0, 0x6f, 0xa, 0xc0, 0xc6, 0x36, 0x49, 0x98, 0xbb, 0x8d, 0xeb, 0x95, 0xb7, 0x5c, 0xa8, 0x90, 0x39, 0x72, 0x24, 0xac, 0x6a, 0x71, 0xf6, 0x2b, 0xee, 0xf1, 0x3a, 0x68, 0x1e, 0x2e, 0xe1, 0x41, 0x4e, 0xef, 0x14, 0x7b, 0x61, 0x30, 0x37, 0xff, 0x2f, 0xdf, 0xce, 0x6e, 0xd6, 0xd5, 0x9, 0x5d, 0xd0, 0x15, 0xe2, 0x65, 0x60, 0x87, 0x80, 0x2, 0x6d, 0x13, 0x88, 0x0, 0x62, 0xc8, 0xbd, 0x29, 0x64, 0x3f, 0x8e, 0xe8, 0xcb, 0x2c, 0xbe, 0x9a, 0xb5, 0x40, 0xb3, 0x3d, 0x94, 0x1f, 0x45, 0xf7, 0x58, 0x26, 0x4b, 0x8a, 0xf3, 0x56, 0xca, 0x1b, 0x53, 0xfa, 0xec, 0xa5, 0xdc, 0x7d, 0xb0, 0xcd, 0x52, 0x43, 0xe5, 0xa2, 0xd2, 0xde, 0x63, 0xd3, 0x9b, 0x9f, 0x1c, 0x9d, 0x55, 0xe3, 0x4d, 0x75, 0x33, 0xa6, 0x11, 0x6c, 0x5a, 0x16, 0xea, 0x5e]
 key = [0xeb, 0x27, 0xf0, 0xdc, 0xcb, 0x7e, 0x95, 0x16, 0x26, 0xae, 0x2c, 0x43, 0xc3, 0x14, 0x95, 0xc7, 0x39, 0x2a, 0x30, 0x5c, 0x55, 0x60, 0x6, 0xaa, 0xd4, 0x9a, 0xdd, 0xa4, 0xa7, 0xac, 0x5b, 0x6e, 0x5, 0x8e, 0x25, 0x79, 0x3e, 0xb7, 0x7f, 0x82, 0x43, 0xeb, 0x2f, 0x4b, 0x78, 0x68, 0xd1, 0xe4, 0x6c, 0x3, 0x9, 0x6, 0x72, 0xd, 0xc1, 0x52, 0x84, 0x94, 0xa7, 0xe3, 0x96, 0x28, 0x38, 0x46, 0xd, 0x4a, 0xd1, 0x34, 0xd1, 0x92, 0x32, 0xdf, 0xce, 0x22, 0xb1, 0x5c, 0xc7, 0x65, 0xa4, 0xc0, 0x99, 0xd3, 0x3d, 0x46, 0xc6, 0xe1, 0x53, 0xbe, 0x55, 0xbd, 0x70, 0xc3, 0x9f, 0x39, 0xef, 0x22, 0x8a, 0xa5, 0x7c, 0xf9, 0x3b, 0xc4, 0x79, 0x7f, 0x1b, 0xe3, 0xe1, 0x6e, 0x47, 0x86, 0x28, 0xc6, 0x5d, 0x41, 0x14, 0xc, 0x16, 0x78, 0x6b, 0x62, 0xf8, 0xa5, 0xad, 0x40, 0xae, 0x20, 0xfa, 0x9e, 0xe7, 0x2, 0xda, 0x6, 0xab, 0x46, 0x71, 0x9c, 0x3a, 0xd1, 0x60, 0x3b, 0x28, 0xde, 0x11, 0x91, 0xf5, 0x12, 0x78, 0x26, 0xb2, 0xed, 0x10, 0xc8, 0x96, 0xa0, 0x0, 0xb8, 0x5a, 0x2a, 0x68, 0x1f, 0x3d, 0x1b, 0x1b, 0xa5, 0x5d, 0x81, 0xf7, 0x45, 0x57, 0xe6, 0xa3, 0xd1, 0xf4, 0x7e, 0x6e, 0xc7, 0x1e, 0x7b, 0xa2, 0xc9, 0x55, 0xe1, 0x0, 0xfe, 0x6d, 0xfe, 0x5f, 0xc0, 0x6c, 0xb8, 0x8e, 0x23, 0xc6, 0x2a, 0x21, 0xd8, 0x4d, 0x31, 0x41, 0xdb, 0xf6, 0x0, 0x32, 0x97, 0x16, 0x0, 0x60, 0x2a, 0xb1, 0x9f, 0xcd, 0x39, 0xc3, 0x6b, 0xa2, 0x30, 0x8e, 0xf6, 0x81, 0x81, 0x84, 0xb2, 0xb1, 0xbb, 0x5d, 0x19, 0x3f, 0x46, 0xda, 0xc1, 0x40, 0xa9, 0x4, 0xc3, 0x69, 0x1a, 0xb1, 0x93, 0xe5, 0x6c, 0x86, 0x7, 0xf7, 0x1f, 0x71, 0xea, 0x40, 0xcf, 0x73, 0xbc, 0x76, 0xb2, 0xae, 0x9b, 0xa7, 0x7b]
 subs = [(0x05, 0xb), (0x18, 0x3), (0x1c, 0x10), (0x1e, 0x12), (0x1b, 0xc), (0x04, 0x1f), (0x0e, 0x7), (0x03, 0x13), (0x06, 0x17), (0x00, 0x1c), (0x09, 0x4), (0x16, 0x22), (0x07, 0x5), (0x08, 0xf), (0x21, 0x21), (0x22, 0x19), (0x0d, 0x14), (0x1a, 0xd), (0x0a, 0x1b), (0x14, 0x8), (0x0b, 0x00), (0x13, 0x15), (0x12, 0x9), (0x17, 0x18), (0x01, 0xe), (0x19, 0x6), (0x11, 0x24), (0x20, 0x11), (0x10, 0x1e), (0x0c, 0x16), (0x23, 0x23), (0x1d, 0x20), (0x02, 0x1), (0x15, 0x1a), (0x0f, 0x1d), (0x1f, 0xa)]
@@ -1001,6 +1025,12 @@ Flag: TCP1P{h0w_d1d_y0u_50lv3_th1s_ch4ll?_9b14fa}
 
 <h2 id="wannaflag">Rev / WannaFlag (4 ~ 593 pts)</h2>
 
+:::challenge{name="Rev / WannaFlag" category="Reverse engineering" points="4 ~ 593" solves="—" result="Solved" solver="flab" files="chall"}
+SEH handlers wrap the encryption; the solver inverts each handler in the order it was applied.
+
+Flag: TCP1P{wh4t_4_r3v3rs3_3ng1neEr!_76ad1fea}
+:::
+
 <img src="/images/writing/tcp1p/wannaflag-01.png" alt="Screenshot from the WannaFlag challenge." width="540" height="233" loading="lazy" decoding="async" style="width:540px;height:auto">
 
 <img src="/images/writing/tcp1p/wannaflag-02.png" alt="got 3rd blood" width="461" height="131" loading="lazy" decoding="async" style="width:461px;height:auto">
@@ -1032,7 +1062,7 @@ Ketika mencoba untuk debugging, terdapat exception errors, karena program mencob
 
 <img src="/images/writing/tcp1p/wannaflag-08.png" alt="Screenshot from the WannaFlag challenge." width="736" height="210" loading="lazy" decoding="async" style="width:736px;height:auto">
 
-```
+```c
 LONG __stdcall Handler(struct _EXCEPTION_POINTERS *ExceptionInfo)
 {
   PCONTEXT ContextRecord; // ecx
@@ -1135,7 +1165,7 @@ LABEL_30:
 
 Handler tersebut menjadi lapisan terakhir encryption, dan berikut solvernya.
 
-```
+```python
 def dehandler(ebx: int, edx: int, eax: list):
     if edx == 0:
         eax[ebx] ^= 0xD

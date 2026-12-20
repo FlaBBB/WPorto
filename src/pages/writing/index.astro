@@ -8,6 +8,7 @@
  */
 import { getCollection } from "astro:content";
 import Shell from "../../components-prod/Shell.astro";
+import WritingSearch from "../../components-prod/WritingSearch.astro";
 
 const entries = (await getCollection("writing")).sort((a, b) => a.data.order - b.data.order);
 const featured = entries[0];
@@ -30,10 +31,11 @@ const href = (id: string) => `/writing/${id}/`;
         language it was written in, along with the evidence that came with it.
       </p>
     </div>
-    <p class="count" data-in>
+    <div class="count" data-in>
       <span class="count-number">{String(count).padStart(2, "0")}</span>
       <span>{count === 1 ? "published piece" : "published pieces"}</span>
-    </p>
+      <WritingSearch />
+    </div>
   </section>
 
   {featured && (
