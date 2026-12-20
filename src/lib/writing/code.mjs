@@ -7,9 +7,11 @@
  *   python title="solve.py" {22} ins={23-24} collapse={1-8}
  *   annotations={22:"the candidate check; one known block is enough"}
  *
- * Line numbers come from each line's original `data-line`, so collapsing the top
- * of a listing does not renumber it. The copy action clones the <code>, removes
- * notes, and copies the source; rendered line numbers never enter the clipboard.
+ * Line numbers come from each line's original `data-line-number`, so collapsing
+ * the top of a listing does not renumber it. The copy action clones the <code>,
+ * removes notes, and copies the source; rendered line numbers never enter the
+ * clipboard. `data-line` belongs to the page entrance, so a code line must not
+ * claim it or the whole listing joins the heading stagger.
  */
 
 const LANG_LABELS = {
@@ -301,7 +303,7 @@ const codePlugin = () => {
           const classes = new Set(classList(child));
           const properties = {
             ...child.properties,
-            "data-line": String(lineNo),
+            "data-line-number": String(lineNo),
           };
           delete properties.class;
           delete properties.className;

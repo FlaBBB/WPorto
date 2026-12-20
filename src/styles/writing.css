@@ -258,7 +258,7 @@
 }
 
 .cb-pre .line::before {
-  content: attr(data-line);
+  content: attr(data-line-number);
   position: absolute;
   left: 0;
   width: calc(var(--ln, 1) * 0.66em + 0.85rem);
