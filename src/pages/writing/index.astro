@@ -58,11 +58,7 @@ const href = (id: string) => `/writing/${id}/`;
           </dl>
           <span class="feature-cta">Read the writeup <span aria-hidden="true">→</span></span>
         </div>
-        <figure
-          class="feature-art"
-          data-plate
-          style={`--cover-w:${featured.data.coverWidth}px`}
-        >
+        <figure class="feature-art" data-plate>
           <img
             src={featured.data.cover}
             alt={featured.data.coverAlt}
@@ -266,15 +262,16 @@ const href = (id: string) => `/writing/${id}/`;
     flex-direction: column;
     gap: 0.7rem;
     order: 2;
+    width: 100%;
+    max-width: 52rem;
     min-width: 0;
     margin: 0;
     align-self: stretch;
   }
 
   .feature-art img {
-    width: min(100%, var(--cover-w, 100%));
+    width: 100%;
     height: auto;
-    margin-inline: auto;
     aspect-ratio: 1324 / 660;
     object-fit: cover;
     border: var(--x2-line);
