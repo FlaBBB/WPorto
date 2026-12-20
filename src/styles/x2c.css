@@ -355,6 +355,29 @@ html {
   max-width: 54ch;
 }
 
+/*
+  The way into Outside work from the foot of every page. It is a label in the
+  mono, not a second address: the address above it is the one thing the footer
+  is for, and this must not compete with it.
+*/
+.x2 .x2-contact-more {
+  margin-top: 1rem;
+  margin-left: auto;
+  max-width: 54ch;
+  font-family: var(--x2-mono);
+  font-size: clamp(0.73rem, 0.82vw, 0.92rem);
+  font-weight: 500;
+  letter-spacing: 0.035em;
+}
+
+.x2 .x2-contact-more a {
+  display: inline-block;
+  padding-block: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+
 /* ---- type for the reading column ---- */
 .x2 .x2-lead {
   font-size: clamp(1.25rem, 1.87vw, 2.65rem);
@@ -706,6 +729,11 @@ html.motion-off .pc-cover {
   #x2-nav a {
     padding: 16px 0;
     white-space: nowrap;
+  }
+
+  /* About and the shared footer both link to Outside on small screens. */
+  #x2-nav [data-doc="outside"] {
+    display: none;
   }
 
   /*

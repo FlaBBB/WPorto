@@ -234,7 +234,7 @@ test.describe("Outside work", () => {
     /* the global bar and contact appear exactly once */
     await expect(page.locator(".x2-bar")).toHaveCount(1);
     await expect(page.locator("#contact")).toHaveCount(1);
-    await expect(page.locator("#x2-nav a")).toHaveCount(5);
+    await expect(page.locator("#x2-nav a:visible")).toHaveCount(6);
     /* the local nav names the three sections the page carries */
     const local = page.locator('.outside .sections a');
     await expect(local).toHaveCount(3);
@@ -283,13 +283,17 @@ test.describe("Outside work", () => {
       .toBeGreaterThan(scrollBefore);
   });
 
-  test("marks About as the parent room, never as a second active page", async ({ page }) => {
+  test("moves the current marker between Outside and About on resize", async ({ page }) => {
     await page.goto("/outside/");
-    await expect(page.locator('[aria-current="page"]')).toHaveCount(0);
-    const location = page.locator('[aria-current="location"]');
-    await expect(location).toHaveCount(1);
-    await expect(location).toHaveText("About");
-    await expect(location).not.toHaveCSS("box-shadow", "none");
+    for (const width of [701, 700, 701]) {
+      await page.setViewportSize({ width, height: 800 });
+      const current = page.locator(".x2-bar [aria-current]");
+      await expect(current).toHaveCount(1);
+      await expect(current).toHaveText(width === 700 ? "About" : "Outside");
+      await expect(current).toHaveAttribute("aria-current", width === 700 ? "location" : "page");
+      await expect(current).toBeVisible();
+      await expect(current).not.toHaveCSS("box-shadow", "none");
+    }
   });
 
   test("is reachable from the About teaser and keeps #outside a real target", async ({ page }) => {

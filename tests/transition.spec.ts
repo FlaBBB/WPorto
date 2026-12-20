@@ -2,8 +2,7 @@ import { chromium, expect, test, type Page } from "@playwright/test";
 import { assertRevealShape, covers, measure, type Box } from "./helpers/iris";
 
 type Sample = Box & { clip: string; source: "prepaint" | "restore" | "sample" };
-type Transition = { type: string; property: string; elapsed: number };
-type Visit = { persisted: boolean | null; samples: Sample[]; transitions: Transition[] };
+type Visit = { persisted: boolean | null; samples: Sample[]; viewportGap: number };
 type Host = Window & { irisVisit?: Visit };
 
 // Install before the inline script. Capture the static covered state separately
@@ -12,10 +11,10 @@ type Host = Window & { irisVisit?: Visit };
 async function installIrisRecorder(page: Page) {
   await page.addInitScript(() => {
     const host = window as Host;
-    let timer = 0;
     function begin(persisted: boolean | null) {
-      const visit: Visit = { persisted, samples: [], transitions: [] };
+      const visit: Visit = { persisted, samples: [], viewportGap: 0 };
       host.irisVisit = visit;
+      let frame = 0;
       const take = () => {
         const el = document.querySelector<HTMLElement>(".pc-cover");
         if (!el || host.irisVisit !== visit) return;
@@ -23,20 +22,26 @@ async function installIrisRecorder(page: Page) {
         const covered = el.dataset.state === "covered";
         // At pageshow the BFCache copy can still hold the old page's idle
         // clip or departing origin. Wait for the shell to re-arm the reveal.
-        if (!visit.samples.length && !(persisted ? armed && !covered : covered && !armed)) return;
-        const { width, height } = el.getBoundingClientRect();
+        if (!visit.samples.length && (!covered || armed)) return;
+        const { width, height, left, top, right, bottom } = el.getBoundingClientRect();
+        const root = document.documentElement;
+        visit.viewportGap = Math.max(visit.viewportGap, left, top, root.clientWidth - right, root.clientHeight - bottom);
         const clip = getComputedStyle(el).clipPath;
         if (visit.samples.at(-1)?.clip !== clip) {
           const source = visit.samples.length ? "sample" : persisted ? "restore" : "prepaint";
           visit.samples.push({ width, height, clip, source });
         }
-        if (armed && !timer) timer = window.setInterval(take, 8);
         if (!armed && !covered) stop();
+        else if (armed && !frame) {
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            take();
+          });
+        }
       };
       const observer = new MutationObserver(take);
       function stop() {
-        clearInterval(timer);
-        timer = 0;
+        cancelAnimationFrame(frame);
         observer.disconnect();
       }
       observer.observe(document, {
@@ -44,15 +49,6 @@ async function installIrisRecorder(page: Page) {
       });
       window.addEventListener("pagehide", stop, { once: true });
     }
-    const record = (event: TransitionEvent) => {
-      const visit = host.irisVisit;
-      if (!visit || !(event.target instanceof Element)) return;
-      if (!event.target.classList.contains("pc-cover") || event.propertyName !== "clip-path") return;
-      visit.transitions.push({ type: event.type, property: event.propertyName, elapsed: event.elapsedTime });
-    };
-    document.addEventListener("transitionrun", record, true);
-    document.addEventListener("transitionstart", record, true);
-    document.addEventListener("transitionend", record, true);
     begin(null);
     window.addEventListener("pageshow", event => {
       if (event.persisted) begin(true);
@@ -82,6 +78,7 @@ async function expectArrival(page: Page, path: string, origin: { x: number; y: n
   await expect.poll(async () => (await readFinal()).radius).toBe(0);
   const visit = await page.evaluate(() => (window as Host).irisVisit!);
   if (cached !== undefined) expect(visit.persisted, path).toBe(cached);
+  expect(visit.viewportGap, "cover spans the viewport").toBeLessThanOrEqual(1);
   const [entry] = visit.samples;
   expect(entry.source).toBe(visit.persisted ? "restore" : "prepaint");
   const samples = visit.samples.map(s => measure(s.clip, s));
@@ -91,21 +88,8 @@ async function expectArrival(page: Page, path: string, origin: { x: number; y: n
     expect(Math.abs(point.y - origin.y * entry.height), "vertical origin in px").toBeLessThan(2);
   }
   const final = await readFinal();
-  /*
-    A busy main thread can starve the page's interval sampler for the whole
-    reveal, leaving only the endpoints. The CSS transition still ran, and its
-    end event carries the elapsed time, so it is evidence of the same frames
-    without depending on a timer that a restore may not service.
-  */
-  const transitioned = visit.transitions.some(
-    (item) => item.type === "transitionend" && item.property === "clip-path" && item.elapsed >= 0.1,
-  );
-  try {
-    assertRevealShape([...samples, final]);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (!transitioned || !message.startsWith("No intermediate radius")) throw error;
-  }
+  // A transitionend (even one from ::before) cannot prove the sheet opened gradually.
+  assertRevealShape([...samples, final]);
   expect(final.radius, "stays open after cleanup").toBe(0);
 }
 
@@ -166,6 +150,22 @@ test.describe("iris geometry and negative controls", () => {
 
 test.describe("the page-change transition", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("a moving pseudo-element cannot hide an instant cover removal", async ({ page }) => {
+    await installIrisRecorder(page);
+    await page.addInitScript(() => {
+      sessionStorage.setItem("n-iris-pending", JSON.stringify({ x: 50, y: 50, at: Date.now() }));
+      document.addEventListener("DOMContentLoaded", () => {
+        // Leave the existing ::before transition intact, but snap the sheet.
+        const style = document.createElement("style");
+        style.textContent = ".pc-cover { transition: none !important }";
+        document.head.append(style);
+      });
+    });
+    await page.goto("/about/");
+    await expect(expectArrival(page, "/about/", { x: 0.5, y: 0.5 }, false))
+      .rejects.toThrow(/No intermediate radius/);
+  });
 
   test("opens at the press point, then reveals on Back and Forward", async ({ page, browserName }) => {
     await installIrisRecorder(page);
@@ -251,36 +251,24 @@ test.describe("the page-change transition", () => {
   });
 });
 
-test.describe("every route is covered and reachable", () => {
-  test("serves each page with its own bar mark", async ({ page }) => {
-    // Six active marks, then six routes at each of four widths: 30 loads.
-    test.slow();
-    const expected: Record<string, string> = {
-      "/": "Home",
-      "/about/": "About",
-      "/work/": "Work",
-      "/challenges/": "Challenges",
-      "/writing/": "Writing",
-    };
-    for (const [path, label] of Object.entries(expected)) {
-      await page.goto(path);
-      const current = page.locator('[aria-current="page"]');
-      await expect(current, path).toHaveCount(1);
-      const name = (await current.evaluate((el) => el.getAttribute("aria-label") || el.textContent || "")).trim();
-      expect(name, path).toContain(label);
-    }
-    /* Outside is a room inside About: it marks the parent, never itself */
-    await page.goto("/outside/");
-    await expect(page.locator('[aria-current="page"]')).toHaveCount(0);
-    await expect(page.locator('[aria-current="location"]')).toHaveCount(1);
-    await expect(page.locator('[aria-current="location"]')).toContainText("About");
-    /* and the bar itself never grows a sixth item on any width */
-    for (const width of [320, 390, 768, 1440]) {
-      await page.setViewportSize({ width, height: 800 });
-      for (const path of ROUTES) {
+test.describe("Outside and the current page in the shared bar", () => {
+  for (const width of [320, 390, 700, 701, 768, 1440]) {
+    test(`visible routes and current marker at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      const phone = width <= 700;
+      const labels = ["About", "Work", "Challenges", "Writing", ...(phone ? [] : ["Outside"]), "Contact"];
+      for (const path of [...ROUTES, "/writing/tcp1p-international-2024/", "/writing/cyber-jawara-internationals-2024/"]) {
         await page.goto(path);
-        await expect(page.locator("#x2-nav a"), `${path} at ${width}`).toHaveCount(5);
+        await expect(page.locator("#x2-nav a:visible"), path).toHaveText(labels);
+        await expect(page.locator('#contact a[href="/outside/"]'), path).toBeVisible();
+        const current = page.locator(".x2-bar [aria-current]");
+        const parent = phone && path === "/outside/";
+        const room = path.startsWith("/writing/") ? "/writing/" : path;
+        await expect(current, path).toHaveCount(1);
+        await expect(current, path).toHaveAttribute("aria-current", parent ? "location" : "page");
+        await expect(current, path).toHaveAttribute("href", parent ? "/about/" : room);
+        await expect(current, path).toBeInViewport();
       }
-    }
-  });
+    });
+  }
 });

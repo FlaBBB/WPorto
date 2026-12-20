@@ -1,28 +1,41 @@
 // Edit the lists here. The first song supplies the initial record sleeve.
+//
+// `preview` is the clip the player streams: a public 30-second Apple Music
+// preview, or any audio file you host here (e.g. "/audio/song.mp3"). Leave it
+// out and the player keeps the artwork swap and sends listeners to the store
+// link instead of showing a dead play button.
 export const songs = [
   {
     title: "Multo",
     artist: "Cup of Joe",
     cover: "/art/outside/multo.webp",
     href: "https://music.apple.com/ph/album/multo-single/1766905823",
+    preview:
+      "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f7/9b/bd/f79bbd43-d609-dc3d-b17c-109421f4b14c/mzaf_8010886528955428923.plus.aac.p.m4a",
   },
   {
     title: "Subtitle",
     artist: "Official HIGE DANdism",
     cover: "/art/outside/subtitle.webp",
     href: "https://music.apple.com/us/album/subtitle-single/1648108987",
+    preview:
+      "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e1/e1/78/e1e1784d-ec42-bdc5-b40a-9eedda88668d/mzaf_1015486412126374844.plus.aac.p.m4a",
   },
   {
     title: "Matasaburo",
     artist: "Yorushika",
     cover: "/art/outside/mata.webp",
     href: "https://music.apple.com/us/album/matasaburo-single/1568980595",
+    preview:
+      "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/26/21/98/26219840-cb70-a943-7037-6eb33f1834bf/mzaf_15044822432486070847.plus.aac.p.m4a",
   },
   {
     title: "JANE DOE",
     artist: "Kenshi Yonezu & Hikaru Utada",
     cover: "/art/outside/jane.webp",
     href: "https://music.apple.com/us/song/1840081736",
+    preview:
+      "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e5/62/c4/e562c413-da81-e035-012b-4b66a15905f3/mzaf_11070624371709155420.plus.aac.p.m4a",
   },
 ];
 

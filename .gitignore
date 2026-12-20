@@ -11,5 +11,10 @@ art-incoming/
 
 dist-preview/
 
+# Local coordination, credentials, and generated Python bytecode
+/.t3/state.md
+/.tunnel-*/
+__pycache__/
+
 # Local research and captured proof
 /research/

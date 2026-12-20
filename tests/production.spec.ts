@@ -67,7 +67,7 @@ test.describe("navigation", () => {
         return (el?.getAttribute("aria-label") || el?.textContent || "").replace(/\s*—.*$/, "").trim();
       }));
     }
-    expect(order.slice(0, 6)).toEqual(["Fikri Muhammad Abdillah", "About", "Work", "Challenges", "Writing", "Contact"]);
+    expect(order).toEqual(["Fikri Muhammad Abdillah", "About", "Work", "Challenges", "Writing", "Outside", "Contact"]);
     // Enter on About really navigates: skip link, then the About link
     await page.goto("/");
     await page.keyboard.press("Tab");
@@ -248,17 +248,33 @@ test.describe("without JavaScript", () => {
       await expect(page.locator("h1"), path).toHaveCount(1);
       await expect(page.locator("#contact"), path).toHaveCount(1);
       await expect(page.locator('#contact a[href="mailto:f12345ff67@gmail.com"]').first(), path).toBeVisible();
-      // the four routes and the wordmark are plain links, so they work
-      await expect(page.locator("#x2-nav a"), path).toHaveCount(5);
+      await expect(page.locator("#x2-nav a:visible"), path).toHaveCount(6);
+      await expect(page.locator('#contact a[href="/outside/"]'), path).toBeVisible();
     }
   });
 
   test("the article and the 404 keep working without scripts", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(WRITEUP);
     await expect(page.locator("h1")).toHaveCount(1);
     const res = await page.goto("/this-page-does-not-exist/");
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Nothing on this plate");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("404 Page not found.");
+    await page.getByRole("link", { name: "Back home" }).click();
+    await expect(page).toHaveURL("/");
+    await expect(page.locator("#home-title")).toBeVisible();
+  });
+
+  test("the phone footer opens Outside via Contact without scripts", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/");
+    await expect(page.locator("#x2-nav a:visible")).toHaveCount(5);
+    await page.getByRole("link", { name: "Contact", exact: true }).click();
+    await expect(page).toHaveURL("/#contact");
+    const outside = page.locator('#contact a[href="/outside/"]');
+    await expect(outside).toBeInViewport();
+    await outside.click();
+    await expect(page).toHaveURL("/outside/");
   });
 });
 
@@ -402,7 +418,25 @@ test.describe("routes and metadata", () => {
   test("unknown paths answer 404", async ({ page }) => {
     const res = await page.goto("/this-page-does-not-exist/");
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Nothing on this plate");
-    await expect(page.locator(".spread .n-link").first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("404 Page not found.");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    await expect(page.locator(".x2-bar [aria-current]")).toHaveCount(0);
+    const main = page.getByRole("main");
+    const home = main.getByRole("link", { name: "Back home" });
+    const work = main.getByRole("link", { name: "View work" });
+    await expect(home).toHaveAttribute("href", "/");
+    await expect(work).toHaveAttribute("href", "/work/");
+    await main.locator("img").evaluate((image: HTMLImageElement) => image.decode());
+    for (const width of [320, 390, 701, 1440]) {
+      await page.setViewportSize({ width, height: width === 320 ? 640 : 844 });
+      await expect(home).toBeInViewport({ ratio: 1 });
+      await expect(work).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    }
+    await home.focus();
+    await page.keyboard.press("Tab");
+    await expect(work).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/work\/$/);
   });
 });

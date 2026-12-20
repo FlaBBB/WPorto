@@ -1,6 +1,6 @@
 ---
 /**
- * Production shell for the five pages.
+ * Shared production shell.
  *
  * One component for every document: the bar, the skip link, the shared contact
  * and the <head> metadata. It is the ONE place canonical URLs, the social
@@ -27,24 +27,16 @@ import { isPreview, OG_IMAGE, SITE_ORIGIN } from "../lib/release";
 import Contact from "./Contact.astro";
 import Base from "./Base.astro";
 
-export type Doc = "home" | "about" | "work" | "challenges" | "writing" | "outside";
+export type Doc = "home" | "about" | "work" | "challenges" | "writing" | "outside" | "not-found";
 
-const { doc, title, description, image, parent } = Astro.props as {
+const { doc, title, description, image, noindex = false } = Astro.props as {
   doc: Doc;
   title: string;
   description: string;
   /** absolute path of the social preview image for this page */
   image?: string;
-  /**
-   * The room in the bar that owns this page, when it is not the page itself.
-   *
-   * Outside work is reached from About and belongs to it, so the bar marks
-   * About as the parent with `aria-current="location"` and leaves every link
-   * without `aria-current="page"`. Two active states on one bar would be two
-   * answers to one question. The bar never grows to six items on a phone: the
-   * five rooms it has are the map, and this page is a room inside one of them.
-   */
-  parent?: Doc;
+  /** a route that exists but must stay out of search (prototypes, drafts) */
+  noindex?: boolean;
 };
 
 /** Every link in the header resolves against the site root. */
@@ -56,6 +48,7 @@ const documents: { key: Doc; label: string; href: string }[] = [
   { key: "work", label: "Work", href: `${BASE}work/` },
   { key: "challenges", label: "Challenges", href: `${BASE}challenges/` },
   { key: "writing", label: "Writing", href: `${BASE}writing/` },
+  { key: "outside", label: "Outside", href: `${BASE}outside/` },
 ];
 
 const site = Astro.site ?? new URL(SITE_ORIGIN);
@@ -69,17 +62,17 @@ const ogImage = new URL(image ?? OG_IMAGE, site).href;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {isPreview && <meta name="robots" content="noindex" />}
+    {(isPreview || noindex || doc === "not-found") && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f5f4ef" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonical} />
+    {doc !== "not-found" && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Fikri Muhammad Abdillah" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {doc !== "not-found" && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -185,14 +178,11 @@ const ogImage = new URL(image ?? OG_IMAGE, site).href;
       </a>
 
       <nav class="x2-nav" id="x2-nav" aria-label="Main">
-        {documents.filter((d) => d.key !== "home").map((d) => {
-          const current = d.key === doc ? "page" : d.key === parent ? "location" : undefined;
-          return (
-            <a href={d.href} aria-current={current}>
-              {d.label}
-            </a>
-          );
-        })}
+        {documents.filter((d) => d.key !== "home").map((d) => (
+          <a href={d.href} aria-current={d.key === doc ? "page" : undefined} data-doc={d.key}>
+            {d.label}
+          </a>
+        ))}
         <a class="x2-nav-contact" href="#contact">Contact</a>
       </nav>
     </header>
@@ -205,8 +195,10 @@ const ogImage = new URL(image ?? OG_IMAGE, site).href;
 
     <script>
       import { initShellMotion } from "../lib/shellMotion";
+      import { keepCurrentVisible } from "../lib/currentMarker";
 
       initShellMotion();
+      keepCurrentVisible();
     </script>
   </body>
 </html>
