@@ -33,7 +33,7 @@ export const home = {
     "I write CTF challenges, mostly in reverse engineering, and build web apps in TypeScript. I’m especially interested in systems and security.",
   /** Two direct routes, same typographic weight. `to` is resolved against the build base. */
   doors: [
-    { label: "About me", note: "TAMUctf, CS2 and music", to: "about" },
+    { label: "About me", note: "My nickname, TAMUctf and music", to: "about" },
     { label: "Selected work", note: "A concept map and a word game", to: "work" },
   ],
   feature: {
@@ -62,6 +62,7 @@ export const about = {
   name: {
     id: "name",
     heading: "flab",
+    intro: "I build web apps in TypeScript. For fun, I write reverse engineering challenges for other people to solve. I want to dig deeper into systems and security.",
     body: "My PUBG Mobile username was FIaB. People read the capital I as a lowercase L and started calling me flab. By the time I was playing CS:GO, I’d stopped correcting them.",
     /** The pair drawn as type; I and l are the glyphs that differ. */
     pair: { typed: "FIaB", read: "FlaB", differs: 1 },
@@ -93,8 +94,8 @@ export const about = {
      * enough to be worth following the link and no more.
      */
     teaser: {
-      lede: "I keep my Linux setup simple. The one thing I’ll happily spend time on is finding the right wallpaper on Wallhaven.",
-      body: "I can spend way too long picking a wallpaper for a laptop I barely bother to customize. John Kafka and Mai Yoneyama are the two I keep going back to. Off the screen, I’m at a warnet for Counter-Strike, or with J-pop and Javanese music playing while I read.",
+      lede: "I keep my Linux setup simple. The wallpaper, though? I’m picky as hell about that.",
+      body: "I go digging through Wallhaven a lot. Two artists I keep coming back to are John Kafka and Mai Yoneyama.",
       link: { label: "Music, books & games", href: "/outside/" },
     },
   },

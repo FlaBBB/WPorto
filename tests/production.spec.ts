@@ -163,77 +163,23 @@ test.describe("About", () => {
     await expect(page.locator("#outside")).toHaveCount(1);
   });
 
-  test("Outside work uses one decorative portrait with a responsive crop", async ({ page }) => {
-    const dir = "/art/x/figure/";
-    const widths = [384, 640, 800, 1152];
-    const paths = widths.map((w) => dir + 'portrait-' + w + '.webp');
+  test("the About teaser works without a portrait at both sides of the breakpoint", async ({ page }) => {
+    const portraits: string[] = [];
+    page.on("request", request => {
+      if (request.url().includes("/art/x/figure/portrait-")) portraits.push(request.url());
+    });
     for (const width of [390, 700, 701, 1440]) {
-      await test.step(width + "px", async () => {
-        await page.setViewportSize({ width, height: 900 });
-        await page.goto("/about/");
-        const img = page.locator("#outside .outside-art img");
-        await expect(img).toHaveCount(1);
-        await expect(img).toHaveAttribute("alt", "");
-        await expect(img).toHaveAttribute("src", dir + "portrait-800.webp");
-        await expect(img).toHaveAttribute("width", "1152");
-        await expect(img).toHaveAttribute("height", "1440");
-        const set = (await img.getAttribute("srcset")) ?? "";
-        expect(set.split(",").map((s) => s.trim().replace(/\s+/g, " "))).toEqual(
-          paths.map((path, i) => path + " " + widths[i] + "w"),
-        );
-        await expect(img).toHaveCSS("object-fit", "cover");
-        await expect(img).toHaveCSS("object-position", width <= 700 ? "50% 20%" : "46% 22%");
-        await img.scrollIntoViewIfNeeded();
-        /*
-          The plate settles with an entrance transform, and that entrance is a
-          delayed Web Animation: it does not exist in `getAnimations()` until
-          its delay elapses, so "nothing is running" can be true while it is
-          still queued. Wait for it by name instead — the module's entrance is
-          the only thing that scales this figure, and `fill: backwards` hands it
-          over to the printed state the moment it finishes.
-        */
-        await expect
-          .poll(
-            async () =>
-              page.evaluate(() => {
-                const figure = document.querySelector("#outside .outside-art");
-                if (!figure) return "missing";
-                const running = document
-                  .getAnimations()
-                  .filter((a) => a.effect instanceof KeyframeEffect)
-                  .filter((a) => {
-                    const target = (a.effect as KeyframeEffect).target;
-                    return target instanceof Element && figure.contains(target);
-                  })
-                  .filter((a) => a.playState === "running");
-                return running.length;
-              }),
-            { timeout: 12_000, intervals: [100] },
-          )
-          .toBe(0);
-        /*
-          …and then one more turn of the clock, because the entrance's delay is
-          scheduled against the reveal, which the module starts after the cover.
-          A short settle is cheaper than guessing where that lands.
-        */
-        await page.waitForTimeout(900);
-        const actual = await img.evaluate(async (node: HTMLImageElement) => {
-          await node.decode();
-          const rect = node.getBoundingClientRect();
-          return {
-            path: new URL(node.currentSrc).pathname,
-            loaded: node.complete && node.naturalWidth > 0 && node.naturalHeight > 0,
-            width: rect.width,
-            height: rect.height,
-          };
-        });
-        expect(actual.loaded).toBe(true);
-        expect(paths).toContain(actual.path);
-        expect(actual.width).toBeGreaterThan(0);
-        const expected = width <= 700 ? Math.min(actual.width * 5 / 6, 360) : actual.width * 5 / 4;
-        expect(Math.abs(actual.height - expected)).toBeLessThanOrEqual(1);
-      });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/about/#outside");
+      const teaser = page.locator("#outside");
+      await expect(teaser.locator("h2")).toBeInViewport();
+      await expect(teaser.locator("img")).toHaveCount(0);
+      const link = teaser.locator('a[href="/outside/"]');
+      await link.scrollIntoViewIfNeeded();
+      await expect(link).toBeInViewport();
+      expect(await teaser.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     }
+    expect(portraits).toEqual([]);
   });
 });
 
@@ -342,6 +288,18 @@ test.describe("small screens", () => {
       await expect(jacket).toHaveAttribute("src", "/art/x/jacket.webp");
       await jacket.scrollIntoViewIfNeeded();
       await jacket.evaluate(async (img: HTMLImageElement) => { await img.decode(); });
+      /*
+        The jacket arrives with an entrance clip, so measuring straight away
+        reads geometry mid-flight and can report a gap that never exists on the
+        printed page. Wait for the section's own animations to drain first.
+      */
+      await page
+        .locator(".tease")
+        .evaluate(async (section) => {
+          await Promise.all(
+            section.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})),
+          );
+        });
       for (const scale of [100, 200]) {
         const gaps = await page.locator(".tease").evaluate(async (section, size) => {
           document.documentElement.style.fontSize = size + "%";
@@ -413,7 +371,7 @@ test.describe("routes and metadata", () => {
   });
 
   test("each page carries its own canonical and social preview", async ({ page }) => {
-    for (const path of [...ROUTES, WRITEUP]) {
+    for (const path of [...ROUTES, "/outside/", WRITEUP]) {
       await page.goto(path);
       const meta = await page.evaluate(() => ({
         canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href"),

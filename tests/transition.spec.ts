@@ -1,259 +1,192 @@
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test, type Page } from "@playwright/test";
+import { assertRevealShape, covers, measure, type Box } from "./helpers/iris";
 
-/**
- * The page-change transition, measured rather than assumed.
- *
- * The brief asks for one specific proof: that a normal internal navigation shows
- * the arriving page's `.pc-cover` with several *decreasing, visible* clip-path
- * radii before it reaches zero. A final-state check cannot tell a real bloom
- * from a cover that was simply removed, and `getAnimations()` can be empty for
- * reasons that have nothing to do with the reveal.
- *
- * So every assertion here samples the computed `clip-path` of the *destination*
- * document from the moment it exists, and judges the sequence.
- */
+type Sample = Box & { clip: string; source: "prepaint" | "restore" | "sample" };
+type Visit = { persisted: boolean | null; samples: Sample[] };
+type Host = Window & { irisVisit?: Visit };
 
-type Sample = { at: number; radius: number; clip: string };
-
-/** The circle radius in a `circle(<r> at x y)` clip-path, in pixels of the box. */
-function radiusOf(clip: string, size: { w: number; h: number }): number {
-  const match = /circle\(([\d.]+)(px|%)\s+at\s+([\d.]+)%\s+([\d.]+)%\)/.exec(clip);
-  if (!match) return 0;
-  const value = Number.parseFloat(match[1]);
-  if (match[2] === "%") {
-    /* a percentage radius resolves against the box's diagonal reference */
-    return (value / 100) * Math.hypot(size.w, size.h) * 0.5;
-  }
-  return value;
+// Install before the inline script. Capture the static covered state separately
+// from the actual computed radii while opening. A cached document keeps these
+// listeners, but needs a fresh recording on every restoration.
+async function installIrisRecorder(page: Page) {
+  await page.addInitScript(() => {
+    const host = window as Host;
+    let timer = 0;
+    function begin(persisted: boolean | null) {
+      const visit: Visit = { persisted, samples: [] };
+      host.irisVisit = visit;
+      const take = () => {
+        const el = document.querySelector<HTMLElement>(".pc-cover");
+        if (!el || host.irisVisit !== visit) return;
+        const armed = el.hasAttribute("data-animate");
+        const covered = el.dataset.state === "covered";
+        // At pageshow the BFCache copy can still hold the old page's idle
+        // clip or departing origin. Wait for the shell to re-arm the reveal.
+        if (!visit.samples.length && !(persisted ? armed && !covered : covered && !armed)) return;
+        const { width, height } = el.getBoundingClientRect();
+        const clip = getComputedStyle(el).clipPath;
+        if (visit.samples.at(-1)?.clip !== clip) {
+          const source = visit.samples.length ? "sample" : persisted ? "restore" : "prepaint";
+          visit.samples.push({ width, height, clip, source });
+        }
+        if (armed && !timer) timer = window.setInterval(take, 8);
+        if (!armed && !covered) stop();
+      };
+      const observer = new MutationObserver(take);
+      function stop() {
+        clearInterval(timer);
+        timer = 0;
+        observer.disconnect();
+      }
+      observer.observe(document, {
+        subtree: true, childList: true, attributes: true, attributeFilter: ["data-state", "data-animate"],
+      });
+      window.addEventListener("pagehide", stop, { once: true });
+    }
+    begin(null);
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) begin(true);
+      else host.irisVisit!.persisted = false;
+    });
+  });
 }
 
-/**
- * Sample the destination document's cover while it loads and reveals.
- *
- * The navigation is started by a click inside the page, so the sampling has to
- * live on the *next* document. Installing the recorder in an init script means
- * it is running before that document's own scripts, and it survives the swap.
- */
-async function sampleArrival(
-  page: Page,
-  start: () => Promise<void>,
-  waitFor: RegExp,
-): Promise<{ samples: Sample[]; final: string }> {
-  /*
-    The recorder is installed on the destination document, before its own
-    scripts run, and it samples in a tight loop rather than once per frame.
+async function expectArrival(page: Page, path: string, origin: { x: number; y: number }, cached?: boolean) {
+  // A BFCache traversal commits a URL but doesn't fire another load event.
+  await expect.poll(() => new URL(page.url()).pathname).toBe(path);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.waitForFunction(() => {
+    const visit = (window as Host).irisVisit;
+    return visit && visit.persisted !== null && visit.samples.length > 0 &&
+      document.querySelector('.pc-cover[data-state="idle"]:not([data-animate])') !== null;
+  }, undefined, { timeout: 12_000 });
+  // Cleanup can precede the last computed frame. Keep the observed
+  // intermediate samples, then measure the terminal clip independently.
+  const readFinal = async () => {
+    const sample = await page.locator(".pc-cover").evaluate(cover => {
+      const { width, height } = cover.getBoundingClientRect();
+      return { width, height, clip: getComputedStyle(cover).clipPath };
+    });
+    return measure(sample.clip, sample);
+  };
+  await expect.poll(async () => (await readFinal()).radius).toBe(0);
+  const visit = await page.evaluate(() => (window as Host).irisVisit!);
+  if (cached !== undefined) expect(visit.persisted, path).toBe(cached);
+  const [entry] = visit.samples;
+  expect(entry.source).toBe(visit.persisted ? "restore" : "prepaint");
+  const samples = visit.samples.map(s => measure(s.clip, s));
+  expect(covers(samples[0]), `${path} covers the farthest corner`).toBe(true);
+  for (const point of samples) {
+    expect(Math.abs(point.x - origin.x * entry.width), "horizontal origin in px").toBeLessThan(2);
+    expect(Math.abs(point.y - origin.y * entry.height), "vertical origin in px").toBeLessThan(2);
+  }
+  const final = await readFinal();
+  assertRevealShape([...samples, final]);
+  expect(final.radius, "stays open after cleanup").toBe(0);
+}
 
-    Why both: the cover's reveal is 420ms, and a `requestAnimationFrame` loop on
-    a page that is still parsing can miss the whole reveal — which is exactly
-    how a working transition reads as "the sheet was simply removed". Sampling
-    on a short timer as well means the run of radii is captured even while the
-    document is busy building itself.
-  */
-  await page.addInitScript(() => {
-    const w = window as unknown as { __coverSamples?: { at: number; clip: string; w: number; h: number }[] };
-    w.__coverSamples = [];
-    let running = true;
-    const take = () => {
-      if (!running) return;
-      const cover = document.querySelector(".pc-cover") as HTMLElement | null;
-      if (cover) {
-        const style = getComputedStyle(cover);
-        if (style.display !== "none") {
-          const rect = cover.getBoundingClientRect();
-          w.__coverSamples!.push({
-            at: performance.now(),
-            clip: style.clipPath,
-            w: rect.width || window.innerWidth,
-            h: rect.height || window.innerHeight,
-          });
-        }
-      }
-      if (w.__coverSamples!.length < 4000) window.setTimeout(take, 12);
-    };
-    take();
-  });
+async function followLink(page: Page, path: string) {
+  const link = page.locator(`.x2-nav a[href="${path}"]`);
+  const cover = await page.locator(".pc-cover").boundingBox();
+  const target = await link.boundingBox();
+  if (!cover || !target) throw new Error("Missing link or cover geometry");
+  const origin = {
+    x: (target.x + target.width / 2 - cover.x) / cover.width,
+    y: (target.y + target.height / 2 - cover.y) / cover.height,
+  };
+  await link.click();
+  await expectArrival(page, path, origin, false);
+}
 
-  await start();
-  await page.waitForURL(waitFor, { timeout: 15_000 });
-  await page.waitForTimeout(900);
-
-  const raw = await page.evaluate(
-    () => (window as unknown as { __coverSamples?: { at: number; clip: string; w: number; h: number }[] }).__coverSamples ?? [],
-  );
-  const samples = raw.map((s) => ({
-    at: s.at,
-    clip: s.clip,
-    radius: radiusOf(s.clip, { w: s.w, h: s.h }),
-  }));
-
-  const final = await page
-    .locator(".pc-cover")
-    .evaluate((el) => getComputedStyle(el).clipPath);
-
-  return { samples, final };
+async function traverse(page: Page, cached?: boolean) {
+  const centre = { x: 0.5, y: 0.5 };
+  await page.goBack({ waitUntil: "commit" });
+  await expectArrival(page, "/about/", centre, cached);
+  await page.goForward({ waitUntil: "commit" });
+  await expectArrival(page, "/work/", centre, cached);
 }
 
 const ROUTES = ["/", "/about/", "/work/", "/challenges/", "/writing/", "/outside/"];
 
-test.describe("the page-change transition", () => {
-  test("opens from a covered page with decreasing radii, not a removal", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/about/");
-    await page.waitForTimeout(1200);
+test.describe("iris geometry and negative controls", () => {
+  const box = { width: 1440, height: 900 };
+  const read = (clip: string) => measure(clip, box);
 
-    const { samples, final } = await sampleArrival(
-      page,
-      () => page.locator('.x2-nav a[href="/work/"]').click(),
-      /\/work\/$/,
-    );
+  test("uses the normalized diagonal for percentages and preserves pixels", () => {
+    expect(measure("circle(25%)", { width: 400, height: 400 }).radius).toBeCloseTo(100, 6);
+    expect(read("circle(25% at 50% 50%)").radius).toBeCloseTo(300.1874, 3);
+    expect(read("circle(25px)").radius).toBe(25);
+    expect(covers(read("circle(850px at 50% 50%)"))).toBe(true);
+    expect(covers(read("circle(850px at 0px 0px)"))).toBe(false);
+    expect(covers(read("circle(150% at 0% 0%)"))).toBe(true);
+  });
 
-    /*
-    2. there is a run of visible, strictly decreasing radii on the way down.
-       "Visible" means neither fully covered nor already gone, so these are the
-       frames a visitor actually sees the page appear through.
-    */
-    /*
-      Frame counts are a rendering-scheduler property, not a product guarantee:
-      a headless WebKit can paint three frames where Chromium paints twelve,
-      and the transition is equally real in both. So the proof is the *shape* of
-      the reveal rather than how many samples saw it:
+  test("rejects a snap, a covered-only intermediate, growth and an unfinished reveal", () => {
+    const check = (...radii: number[]) => assertRevealShape(radii.map(r => read(`circle(${r}px)`)));
+    expect(() => check(800, 400, 0)).toThrow(/initial/);
+    expect(() => check(1801, 0, 0)).toThrow(/intermediate/);
+    expect(() => check(1801, 1200, 0)).toThrow(/intermediate/);
+    expect(() => check(1801, 200, 400, 0)).toThrow(/grows/);
+    expect(() => check(1801, 600, 10)).toThrow(/still closed/);
+    check(1801, 600, 200, 0);
+  });
 
-      - the sheet starts covered,
-      - it reaches a state strictly between covered and open,
-      - and it ends open.
-
-      A cover that was merely removed has no intermediate pose at all, which is
-      the failure this test exists to catch. The pose is also asserted to carry
-      the press origin, so a reveal that recentred itself cannot pass.
-    */
-    const covered = samples.filter((s) => s.radius > 1000);
-    const open = samples.filter((s) => s.radius < 2);
-    const partial = samples.filter((s) => s.radius > 2 && s.radius < 1400);
-    expect(covered.length, "the destination arrives with the sheet up").toBeGreaterThan(0);
-    expect(partial.length, "the sheet is seen part-way open, not just removed").toBeGreaterThan(0);
-    expect(open.length, "the sheet finishes open").toBeGreaterThan(0);
-
-    /* the partial pose is monotone: nothing in the reveal ever grows */
-    const firstPartial = samples.findIndex((s) => s.radius > 2 && s.radius < 1400);
-    const lastPartial = samples.findLastIndex((s) => s.radius > 2 && s.radius < 1400);
-    const run = samples.slice(firstPartial, lastPartial + 1).map((s) => s.radius);
-    for (let i = 1; i < run.length; i += 1) {
-      expect(run[i], `the reveal never grows again (${run.length} samples)`).toBeLessThanOrEqual(
-        run[i - 1] + 0.01,
-      );
+  test("unknown clip values and empty boxes cannot count as completion", () => {
+    for (const end of ["none", "", "circle(-2%)", "inset(0)", "circle(1e999px)", "circle(0%) junk"]) {
+      expect(() => assertRevealShape([read("circle(150%)"), read("circle(25%)"), read(end)]))
+        .toThrow(/Unsupported|Invalid/);
     }
-
-    /* and it opens from the press, not from the centre */
-    const pressPartial = samples.find((s) => s.radius > 2 && s.radius < 1400);
-    expect(pressPartial, "a partial pose carries an origin").toBeTruthy();
-    const at = /at\s+([\d.]+)%\s+([\d.]+)%/.exec(pressPartial!.clip);
-    expect(at, "the partial pose has a resolved centre").not.toBeNull();
-    expect(Math.abs(Number(at![1]) - 50), "not recentred to the middle").toBeGreaterThan(5);
-
-    /* 3. it ends open, and stays open */
-    expect(radiusOf(final, { w: 1440, h: 900 })).toBeLessThan(2);
-    await page.waitForTimeout(600);
-    const stillOpen = await page
-      .locator(".pc-cover")
-      .evaluate((el) => getComputedStyle(el).clipPath);
-    expect(radiusOf(stillOpen, { w: 1440, h: 900 })).toBeLessThan(2);
+    expect(() => measure("circle(0%)", { width: 0, height: 900 })).toThrow(/Invalid/);
   });
+});
 
-  test("starts the bloom at the press point, not the centre", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+test.describe("the page-change transition", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("opens at the press point, then reveals on Back and Forward", async ({ page, browserName }) => {
+    await installIrisRecorder(page);
     await page.goto("/about/");
-    await page.waitForTimeout(1200);
-
-    const box = await page.locator('.x2-nav a[href="/work/"]').boundingBox();
-    if (!box) throw new Error("no nav link box");
-    const pressX = box.x + box.width / 2;
-    const pressY = box.y + box.height / 2;
-
-    await page.locator('.x2-nav a[href="/work/"]').click();
-    await page.waitForURL(/\/work\/$/);
-
-    /* the origin the next document was handed */
-    const origin = await page.locator(".pc-cover").evaluate((el) => {
-      const style = getComputedStyle(el);
-      const match = /at\s+([\d.]+)%\s+([\d.]+)%/.exec(style.clipPath);
-      return match ? { x: Number(match[1]), y: Number(match[2]) } : null;
-    });
-    expect(origin).not.toBeNull();
-    /* within a few percent of the actual press, and nowhere near dead centre */
-    expect(Math.abs(origin!.x - (pressX / 1440) * 100)).toBeLessThan(12);
-    expect(Math.abs(origin!.x - 50)).toBeGreaterThan(8);
+    await followLink(page, "/work/");
+    // Playwright disables Chromium's BFCache by default. Other engines choose.
+    await traverse(page, browserName === "chromium" ? false : undefined);
   });
 
-  test("Back and Forward both land on a readable page", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    await page.waitForTimeout(1400);
-
-    await page.locator('.x2-nav a[href="/about/"]').click();
-    await page.waitForURL(/\/about\/$/);
-    await page.waitForTimeout(1200);
-
-    await page.goBack();
-    await page.waitForURL((url) => url.pathname === "/", { timeout: 15_000 });
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    /* whatever happens with the cache, the cover must not be left covering */
-    await expect
-      .poll(
-        async () =>
-          page.locator(".pc-cover").evaluate((el) => {
-            const clip = getComputedStyle(el).clipPath;
-            const match = /circle\(([\d.]+)(px|%)/.exec(clip);
-            if (!match) return 0;
-            const value = Number.parseFloat(match[1]);
-            return match[2] === "%" ? value : value > 2 ? 100 : 0;
-          }),
-        { timeout: 10_000 },
-      )
-      .toBe(0);
-
-    await page.goForward();
-    await page.waitForURL(/\/about\/$/, { timeout: 15_000 });
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator(".pc-cover")).toHaveAttribute("data-state", "idle", { timeout: 10_000 });
-  });
-
-  test("a BFCache restore reveals instead of snapping open", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
+  test("a restored document can navigate again", async ({ page, browserName, baseURL }) => {
+    if (browserName === "chromium") {
+      // Full Chromium supports BFCache. The default headless shell may not.
+      const browser = await chromium.launch({
+        channel: "chromium", ignoreDefaultArgs: ["--disable-back-forward-cache"], args: ["--disable-gpu"],
+      });
+      try {
+        const cached = await browser.newPage({ baseURL, viewport: { width: 1440, height: 900 } });
+        await installIrisRecorder(cached);
+        await cached.goto("/about/");
+        await cached.goto("/work/");
+        await traverse(cached, true);
+        await followLink(cached, "/about/");
+      } finally {
+        await browser.close();
+      }
+    }
     await page.goto("/about/");
-    await page.waitForTimeout(1400);
-
-    /* install the sampler, then leave and come back */
-    await page.addInitScript(() => {
-      (window as unknown as { __restoreSamples?: number[] }).__restoreSamples = [];
-      const tick = () => {
-        const cover = document.querySelector(".pc-cover") as HTMLElement | null;
-        if (cover) {
-          const clip = getComputedStyle(cover).clipPath;
-          const match = /circle\(([\d.]+)(px|%)/.exec(clip);
-          if (match) {
-            const value = Number.parseFloat(match[1]);
-            (window as unknown as { __restoreSamples: number[] }).__restoreSamples.push(
-              match[2] === "%" ? value * 10 : value,
-            );
-          }
-        }
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
+    // Reproduce a suspended outgoing document even on engines with BFCache disabled.
+    const states = await page.evaluate(() => {
+      const link = document.querySelector<HTMLAnchorElement>('.x2-nav a[href="/work/"]')!;
+      const cover = document.querySelector(".pc-cover")!;
+      const click = () => !link.dispatchEvent(new MouseEvent("click", {
+        bubbles: true, cancelable: true, button: 0,
+      }));
+      const first = click();
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+      const second = click();
+      const covered = cover.getAttribute("data-state") === "covered";
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+      return { first, second, covered };
     });
-
-    await page.locator('.x2-nav a[href="/work/"]').click();
-    await page.waitForURL(/\/work\/$/);
-    await page.waitForTimeout(900);
-    await page.goBack();
-    await page.waitForURL(/\/about\/$/, { timeout: 15_000 });
-    await page.waitForTimeout(1600);
-
-    /* after a restore, the page is readable and uncovered */
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator(".pc-cover")).toHaveAttribute("data-state", "idle", { timeout: 10_000 });
-    const clip = await page.locator(".pc-cover").evaluate((el) => getComputedStyle(el).clipPath);
-    expect(radiusOf(clip, { w: 1440, h: 900 })).toBeLessThan(2);
+    expect(states).toEqual({ first: true, second: true, covered: true });
+    await page.waitForTimeout(650);
+    await expect(page).toHaveURL(/\/about\/$/);
+    await expect(page.locator(".pc-cover")).toHaveAttribute("data-state", "idle");
   });
 
   test("leaves same-document anchors to the browser", async ({ page }) => {
@@ -290,11 +223,14 @@ test.describe("the page-change transition", () => {
     await page.locator('.x2-nav a[href="/work/"]').click();
     await page.waitForURL(/\/work\/$/, { timeout: 10_000 });
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator(".pc-cover")).toHaveCSS("display", "none");
   });
 });
 
 test.describe("every route is covered and reachable", () => {
   test("serves each page with its own bar mark", async ({ page }) => {
+    // Six active marks, then six routes at each of four widths: 30 loads.
+    test.slow();
     const expected: Record<string, string> = {
       "/": "Home",
       "/about/": "About",

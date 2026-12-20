@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { books, games, songs } from "../src/content-prod/outside";
 
 /**
  * Phase 9 · the motion contract.
@@ -197,13 +198,20 @@ test.describe("Work, the reading flow", () => {
     for (const id of ["wordychain", "harness", "bingung"]) {
       await page.locator(`#jmc a[href="#${id}"]`).click();
       await expect(page).toHaveURL(new RegExp(`#${id}$`));
-      /* 8C geometry: the chapter's own top edge arrives at the viewport top */
-      await expect
-        .poll(
-          async () => Math.abs(await page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top)),
-          { timeout: 6000 },
-        )
-        .toBeLessThanOrEqual(40);
+      // At the end of the document the browser clamps to the remaining scroll.
+      const chapter = page.locator(`#${id}`);
+      await expect.poll(() => chapter.evaluate((el) => {
+        const root = document.documentElement;
+        const top = el.getBoundingClientRect().top + scrollY;
+        const target = Math.min(top - 12, root.scrollHeight - root.clientHeight);
+        return Math.abs(scrollY - target);
+      })).toBeLessThanOrEqual(2);
+      await expect(chapter.locator("h2").first()).toBeInViewport();
+      if (id === "harness") {
+        await expect(chapter.locator(".refs a")).toBeInViewport();
+        const padding = await chapter.evaluate(el => parseFloat(getComputedStyle(el).paddingBottom));
+        expect(padding).toBeLessThan(180);
+      }
     }
   });
 
@@ -235,12 +243,16 @@ test.describe("Outside work", () => {
       "#reading",
       "#games",
     ]);
-    /* the four songs, six books, one game */
-    await expect(page.locator(".song")).toHaveCount(4);
-    await expect(page.locator(".rail a")).toHaveCount(6);
-    await expect(page.locator(".game")).toHaveCount(1);
-    await expect(page.locator('.game .hand')).toContainText("I need a PC.");
-    await expect(page.locator('.game .hand')).toContainText("I'm broke :(");
+    /* The editor can add entries without touching tests. Check order and content too. */
+    await expect(page.locator(".song")).toHaveCount(songs.length);
+    await expect(page.locator(".rail a")).toHaveCount(books.length);
+    await expect(page.locator(".rail a strong")).toHaveText(books.map(book => book.title));
+    await expect(page.locator(".game")).toHaveCount(games.length);
+    await expect(page.locator(".game h3")).toHaveText(games.map(game => game.title));
+    await expect(page.locator(".game p")).toHaveText(games.map(game => game.story));
+    const cs = page.locator(".game").filter({ has: page.getByRole("heading", { name: "Counter-Strike", exact: true }) });
+    await expect(cs.locator(".hand")).toContainText("I need a PC.");
+    await expect(cs.locator(".hand")).toContainText("I'm broke :(");
   });
 
   test("swaps the record sleeve without capturing the page scroll", async ({ page }) => {
@@ -263,7 +275,7 @@ test.describe("Outside work", () => {
     const rail = page.locator(".rail");
     await expect(rail).toHaveCSS("overflow-x", "auto");
     /* every book is a real link, whether or not the script ran */
-    await expect(page.locator('.rail a[href^="https://"]')).toHaveCount(6);
+    await expect(page.locator('.rail a[href^="https://"]')).toHaveCount(books.length);
     const scrollBefore = await rail.evaluate((el) => el.scrollLeft);
     await page.locator('.tools button[aria-label="Next books"]').click();
     await expect
@@ -277,6 +289,7 @@ test.describe("Outside work", () => {
     const location = page.locator('[aria-current="location"]');
     await expect(location).toHaveCount(1);
     await expect(location).toHaveText("About");
+    await expect(location).not.toHaveCSS("box-shadow", "none");
   });
 
   test("is reachable from the About teaser and keeps #outside a real target", async ({ page }) => {
@@ -292,9 +305,10 @@ test.describe("Outside work", () => {
   test("serves its lists with JavaScript off", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/outside/");
-    await expect(page.locator(".song .open")).toHaveCount(4);
-    await expect(page.locator(".rail a")).toHaveCount(6);
-    await expect(page.locator(".game .links a")).toHaveCount(2);
+    await expect(page.locator(".song .open")).toHaveCount(songs.length);
+    await expect(page.locator(".rail a")).toHaveCount(books.length);
+    const links = await page.locator(".game .links a").evaluateAll(nodes => nodes.map(a => a.getAttribute("href")));
+    expect(links).toEqual(games.flatMap(game => (game.links ?? []).map(link => link.href)));
     await expect(page.locator(".record")).toHaveAttribute("href", /https:\/\//);
   });
 });
@@ -318,7 +332,7 @@ test.describe("motion without JavaScript", () => {
 
   test("shows the finished page", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const route of ["/", "/about/", "/work/", "/outside/", "/writing/"]) {
+    for (const route of [...ROUTES, "/outside/"]) {
       await page.goto(route);
       await expect(page.locator("html")).not.toHaveClass(/night-motion/);
       expect(await unsettled(page), route).toEqual([]);
@@ -327,7 +341,7 @@ test.describe("motion without JavaScript", () => {
     /* the Work chapters are in document order with no script at all */
     await expect(page.locator("article.chapter")).toHaveCount(3);
     await page.goto("/outside/");
-    await expect(page.locator(".song")).toHaveCount(4);
+    await expect(page.locator(".song")).toHaveCount(songs.length);
   });
 
   test("keeps every round's text reachable", async ({ page }) => {

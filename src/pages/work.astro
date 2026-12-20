@@ -382,21 +382,6 @@ const caption = chainSentences(wc, wordychain.example);
     font-weight: 580;
   }
 
-  /*
-    Room to land on the last chapter.
-
-    A hash can only scroll as far as the document allows. The harness chapter is
-    the last one on the page, so without ground beneath it the browser stops at
-    the bottom and the chapter's head stays a quarter-screen down — which is
-    what "jump to #harness" then looks like. This is not decoration: it is the
-    space the last chapter needs in order to arrive at the top like the others.
-  */
-  .chapter--short {
-    /* one screen of ground beneath the last chapter, so its head can reach the
-       top of the viewport when a link jumps straight to it */
-    padding-bottom: max(calc(var(--x2-space) * 2.2), 62vh);
-  }
-
   /* ---- harness ---- */
   .chapter--short {
     display: grid;

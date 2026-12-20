@@ -37,7 +37,7 @@ function countWord(n: number) {
   title={`${person.name} — TypeScript, CTF challenges`}
   description={home.intro}
 >
-  <section class="hero" aria-labelledby="home-title" data-section>
+  <section class="hero" aria-labelledby="home-title">
     <!-- the ink ramp that maps the plate's three primaries onto cobalt + ink -->
     <svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false">
       <filter id="hero-ink" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
@@ -103,6 +103,40 @@ function countWord(n: number) {
 </Shell>
 
 <style>
+  /* Start in the first style calculation, independent of the module download.
+     Backwards fill only holds a pose during its own stagger. The DOM stays
+     readable if scripts are disabled or the module never arrives. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-entrance]) .hero {
+      --beat: 0ms;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+    }
+    :global(html[data-entrance="covered"]) .hero { --beat: 68ms; }
+    :global(html[data-entrance]) .garden {
+      animation: plate-in 820ms var(--ease) var(--beat) backwards;
+    }
+    :global(html[data-entrance]) .hero h1 span {
+      animation: name-in 610ms var(--ease) var(--beat) backwards;
+    }
+    :global(html[data-entrance]) .hero h1 span + span {
+      animation-delay: calc(var(--beat) + 64ms);
+    }
+    :global(html[data-entrance]) .hero-sub {
+      animation: alias-in 480ms var(--ease) calc(var(--beat) + 110ms) backwards;
+    }
+    :global(html[data-entrance]) .hero-sub em {
+      animation: sign-in 465ms cubic-bezier(.22,.72,.2,1) calc(var(--beat) + 255ms) backwards;
+    }
+  }
+  /* Keep the fan inside the viewport even where the frame allows bleed. */
+  @keyframes plate-in { from { opacity: .1; transform: translateX(-6%) scale(.96); } }
+  @keyframes name-in { from { opacity: 0; transform: translateY(.54em); } }
+  @keyframes alias-in { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes sign-in {
+    from { clip-path: inset(-10% 100% -10% 0); }
+    to { clip-path: inset(-10% 0 -10% 0); }
+  }
+
   /* ---- the cover: plate, name, alias ---- */
   .hero {
     position: relative;
