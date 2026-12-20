@@ -211,6 +211,12 @@ const data = JSON.stringify(results).replaceAll("<", "\\u003c");
     letter-spacing: 0.02em;
   }
 
+  /**
+   * The sheet is pulled down from under the header rule; the wipe is the whole
+   * motion, so no content moves and the text stays crisp. Closing is animated
+   * too: the client adds .is-closing, waits for the clip transition, then calls
+   * dialog.close(), because a native <dialog> otherwise disappears in one frame.
+   */
   .search-dialog {
     width: min(42rem, calc(100vw - 2rem));
     max-height: min(76vh, 42rem);
@@ -219,10 +225,58 @@ const data = JSON.stringify(results).replaceAll("<", "\\u003c");
     border: 1px solid var(--x2-ink);
     background: var(--x2-paper);
     color: var(--x2-ink);
+    clip-path: inset(0px 0px 100% 0px);
+    transition: clip-path 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .search-dialog[open] {
+    clip-path: inset(0px 0px 0px 0px);
+    transition-duration: 230ms;
+  }
+
+  .search-dialog[open].is-closing {
+    clip-path: inset(0px 0px 100% 0px);
+    transition-duration: 150ms;
+  }
+
+  @starting-style {
+    .search-dialog[open] {
+      clip-path: inset(0px 0px 100% 0px);
+    }
   }
 
   .search-dialog::backdrop {
-    background: color-mix(in srgb, var(--x2-ink) 62%, transparent);
+    background-color: transparent;
+    transition: background-color 150ms linear;
+  }
+
+  .search-dialog[open]::backdrop {
+    background-color: color-mix(in srgb, var(--x2-ink) 62%, transparent);
+    transition-duration: 190ms;
+  }
+
+  .search-dialog[open].is-closing::backdrop {
+    background-color: transparent;
+    transition-duration: 150ms;
+  }
+
+  @starting-style {
+    .search-dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .search-dialog,
+    .search-dialog[open],
+    .search-dialog[open].is-closing {
+      clip-path: none;
+      transition: none;
+    }
+
+    .search-dialog::backdrop {
+      transition: none;
+    }
   }
 
   .search-head {
