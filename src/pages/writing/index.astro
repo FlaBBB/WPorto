@@ -58,7 +58,11 @@ const href = (id: string) => `/writing/${id}/`;
           </dl>
           <span class="feature-cta">Read the writeup <span aria-hidden="true">→</span></span>
         </div>
-        <figure class="feature-art" data-plate>
+        <figure
+          class="feature-art"
+          data-plate
+          style={`--cover-w:${featured.data.coverWidth}px`}
+        >
           <img
             src={featured.data.cover}
             alt={featured.data.coverAlt}
@@ -151,18 +155,30 @@ const href = (id: string) => `/writing/${id}/`;
 
   .feature-link {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 5vw;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.6rem, 3vw, 2.4rem);
+    align-items: start;
     text-decoration: none;
   }
 
   .feature-copy {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-areas:
+      "meta meta"
+      "title deck"
+      "title facts"
+      "title cta";
+    column-gap: 5vw;
+    align-items: start;
     min-width: 0;
   }
+
+  .feature-copy > .meta { grid-area: meta; }
+  .feature-copy > h2 { grid-area: title; }
+  .feature-copy > .feature-deck { grid-area: deck; }
+  .feature-copy > .feature-facts { grid-area: facts; }
+  .feature-copy > .feature-cta { grid-area: cta; }
 
   .meta,
   .index-meta,
@@ -187,21 +203,21 @@ const href = (id: string) => `/writing/${id}/`;
   }
 
   .feature h2 {
-    max-width: 16ch;
+    max-width: none;
     margin-top: 1.2rem;
     font-size: clamp(2.5rem, 4.6vw, 6.1rem);
   }
 
   .feature-deck {
     max-width: 48ch;
-    margin-top: 1.3rem;
+    margin-top: 0.2rem;
   }
 
   .feature-facts {
     display: grid;
     gap: 0.35rem;
     max-width: 44rem;
-    margin-top: 1.8rem;
+    margin-top: 1.2rem;
     padding-top: 0.8rem;
     border-top: var(--x2-line);
   }
@@ -229,7 +245,7 @@ const href = (id: string) => `/writing/${id}/`;
     gap: 0.55rem;
     width: max-content;
     max-width: 100%;
-    margin-top: 1.8rem;
+    margin-top: 1.2rem;
     padding-bottom: 0.3rem;
     border-bottom: var(--x2-line);
     font-weight: 580;
@@ -249,14 +265,16 @@ const href = (id: string) => `/writing/${id}/`;
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
+    order: 2;
     min-width: 0;
     margin: 0;
-    align-self: center;
+    align-self: stretch;
   }
 
   .feature-art img {
-    width: 100%;
+    width: min(100%, var(--cover-w, 100%));
     height: auto;
+    margin-inline: auto;
     aspect-ratio: 1324 / 660;
     object-fit: cover;
     border: var(--x2-line);
@@ -390,6 +408,16 @@ const href = (id: string) => `/writing/${id}/`;
       grid-template-columns: minmax(0, 1fr);
       align-items: start;
       gap: 2rem;
+    }
+
+    .feature-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .feature-copy > * {
+      grid-area: auto;
     }
 
     .feature-art {
