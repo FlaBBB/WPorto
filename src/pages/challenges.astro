@@ -3,8 +3,9 @@
  * Challenges.
  *
  * Three selected challenges first, then the archive the site already records.
- * Every name links to its own directory in the repository; those links were
- * resolved during Phase 2A and are checked again in the Phase 2C QA.
+ * Each name links to its own directory in ctf-challenges, or to the public
+ * event repository when the source lives there. A challenge with no public
+ * source is listed as plain text rather than linked to a broken path.
  */
 import Shell from "../layouts/Shell.astro";
 import { archive, events, selected } from "../data/challenges";
@@ -71,13 +72,22 @@ const intro = copy.body
       <section>
         <h3>{g.event}</h3>
         <div>
-          {g.rows.map((row) => (
-            <a href={BASE + row.dir}>
-              <span>{row.name}</span>
-              <span>{row.category}</span>
-              <small>{row.difficulty}</small>
-            </a>
-          ))}
+          {g.rows.map((row) => {
+            const href = row.url ?? (row.dir ? BASE + row.dir : null);
+            return href ? (
+              <a href={href}>
+                <span>{row.name}</span>
+                <span>{row.category}</span>
+                <small>{row.difficulty}</small>
+              </a>
+            ) : (
+              <div class="archive-row">
+                <span>{row.name}</span>
+                <span>{row.category}</span>
+                <small>{row.difficulty}</small>
+              </div>
+            );
+          })}
         </div>
       </section>
     ))}
@@ -171,7 +181,8 @@ const intro = copy.body
     overflow-wrap: anywhere;
   }
 
-  .archive a {
+  .archive a,
+  .archive .archive-row {
     display: grid;
     align-self: start;
     grid-template-columns: 1.5fr 1.15fr 0.65fr;
@@ -182,7 +193,10 @@ const intro = copy.body
     min-height: 44px;
   }
 
-  .archive a + a {
+  .archive a + a,
+  .archive a + .archive-row,
+  .archive .archive-row + a,
+  .archive .archive-row + .archive-row {
     border-top: 1px solid #909090;
   }
 
@@ -228,7 +242,8 @@ const intro = copy.body
       margin-bottom: 1rem;
     }
 
-    .archive a {
+    .archive a,
+    .archive .archive-row {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 0.15rem;
     }

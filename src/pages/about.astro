@@ -15,6 +15,7 @@ const categoryGroups = [
 ].filter((g) => g.items.length > 0);
 
 const difficultySummary = [
+  { label: "Insane", count: archive.filter((c) => c.difficulty === "Insane").length },
   { label: "Hard", count: archive.filter((c) => c.difficulty === "Hard").length },
   { label: "Medium", count: archive.filter((c) => c.difficulty === "Medium").length },
   { label: "Easy", count: archive.filter((c) => c.difficulty === "Easy").length },

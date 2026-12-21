@@ -1,20 +1,21 @@
 /**
- * The authored challenge set, as the site records it (content-inventory.md §1),
- * with the per-challenge repository directory verified against
- * FlaBBB/ctf-challenges@99a90c3: the names in its root README table are used as
- * the directory that table links to, not guessed from the challenge name.
+ * The authored challenge set, verified against FlaBBB/ctf-challenges@99a90c3,
+ * jonscafe/wreckit-7-qual (PCRS), and FlaBBB/Seleksi-Internal-LKS commit history.
  *
- * `dir` is null when the archive's README table has no row for the challenge, so
- * the page prints the name without a link rather than inventing a path.
+ * `url` links to an external public challenge directory outside ctf-challenges.
+ * When both `dir` and `url` are null, the page renders the name as plain text
+ * rather than inventing a broken repository path.
  */
 
 export type Challenge = {
   name: string;
   event: string;
   category: string;
-  difficulty: "Beginner" | "Easy" | "Medium" | "Hard";
+  difficulty: "Beginner" | "Easy" | "Medium" | "Hard" | "Insane";
   /** Directory in FlaBBB/ctf-challenges, from the repository's own table. */
   dir: string | null;
+  /** Verified public challenge URL outside FlaBBB/ctf-challenges, if any. */
+  url?: string;
 };
 
 const REPO = "https://github.com/FlaBBB/ctf-challenges";
@@ -27,14 +28,13 @@ export const archive: Challenge[] = [
   { name: "The game", event: "Seleksi Internal LKS 2024", category: "Binary Exploitation", difficulty: "Medium", dir: "seleksi-lks-2024/the-game" },
   { name: "bibit", event: "Seleksi Internal LKS 2024", category: "Reverse", difficulty: "Easy", dir: "seleksi-lks-2024/bibit" },
   { name: "rrec", event: "Seleksi Internal LKS 2024", category: "Web", difficulty: "Medium", dir: "seleksi-lks-2024/rrec" },
-  { name: "titik-akhir", event: "Seleksi Internal LKS 2024", category: "Web", difficulty: "Easy", dir: "seleksi-lks-2024/titik-akhir" },
-  { name: "your-passcode-sir", event: "Seleksi Internal LKS 2024", category: "Reverse", difficulty: "Beginner", dir: "seleksi-lks-2024/your-passcode-sir" },
   { name: "Need Architect for This", event: "Cyber Sentrix 2024", category: "Reverse", difficulty: "Medium", dir: "cyber-sentrix-2024/need-architect-for-this" },
   { name: "SBasc", event: "Perisai Aegis CTF 2025", category: "Blockchain", difficulty: "Medium", dir: "perisai-aegis-2025/sbasc" },
   { name: "SMed", event: "Perisai Aegis CTF 2025", category: "Blockchain", difficulty: "Hard", dir: "perisai-aegis-2025/smed" },
   { name: "Denasm", event: "META4SEC 2025", category: "Reverse", difficulty: "Hard", dir: "meta4sec-2025/denasm" },
   { name: "SeeSharpKnife", event: "META4SEC 2025", category: "Reverse", difficulty: "Hard", dir: "meta4sec-2025/seesharpknife" },
   { name: "Intorvert", event: "Wreck-It 6.0 2025", category: "Reverse", difficulty: "Hard", dir: "wreck-it-6-2025/intorvert" },
+  { name: "myBrainIsNotBraining", event: "Wreck-It 6.0 2025", category: "Reverse", difficulty: "Insane", dir: null },
   { name: "Jajajaja", event: "SNI CTF 2025", category: "Reverse", difficulty: "Medium", dir: "sni-ctf-2025/jajajaja" },
   { name: "S_mall_oC", event: "SNI CTF 2025", category: "Reverse / pwn", difficulty: "Hard", dir: "sni-ctf-2025/s_malloc" },
   { name: "againN2", event: "SNI CTF 2025", category: "Reverse", difficulty: "Easy", dir: "sni-ctf-2025/againn2" },
@@ -42,6 +42,14 @@ export const archive: Challenge[] = [
   { name: "LCM", event: "PLAYIT CTF 2026", category: "Reverse", difficulty: "Medium", dir: "playit-2026/lcm" },
   { name: "PSVM", event: "PLAYIT CTF 2026", category: "Reverse", difficulty: "Medium", dir: "playit-2026/psvm" },
   { name: "SharpDF", event: "PLAYIT CTF 2026", category: "Reverse", difficulty: "Hard", dir: "playit-2026/sharpdf" },
+  {
+    name: "PCRS",
+    event: "Wreck-It 7.0 2026",
+    category: "Reverse",
+    difficulty: "Hard",
+    dir: null,
+    url: "https://github.com/jonscafe/wreckit-7-qual/tree/HEAD/reverse-engineering/PCRS",
+  },
 ];
 
 export const events = [
@@ -53,6 +61,7 @@ export const events = [
   "Wreck-It 6.0 2025",
   "SNI CTF 2025",
   "PLAYIT CTF 2026",
+  "Wreck-It 7.0 2026",
 ];
 
 export const summary = {

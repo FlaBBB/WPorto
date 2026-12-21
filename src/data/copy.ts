@@ -507,7 +507,7 @@ export const work = {
     items: [
       {
         name: "CTF Challenges",
-        meta: "22 authored · 8 events (2024–2026)",
+        meta: "22 authored · 9 events (2024–2026)",
         tag: "Archive",
         href: "/challenges/",
         external: false,

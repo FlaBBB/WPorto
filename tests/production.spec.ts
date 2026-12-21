@@ -297,11 +297,18 @@ test.describe("Challenges", () => {
   test("three selected are told apart from the 22 in the archive", async ({ page }) => {
     await page.goto("/challenges/");
     await expect(page.locator(".selected section")).toHaveCount(3);
-    await expect(page.locator(".archive a")).toHaveCount(22);
-    await expect(page.locator(".archive > section")).toHaveCount(8);
-    // every archive row names its repository directory
+    await expect(page.locator(".archive a, .archive .archive-row")).toHaveCount(22);
+    await expect(page.locator(".archive a")).toHaveCount(21);
+    await expect(page.locator(".archive > section")).toHaveCount(9);
+    // every linked archive row names its verified public repository directory
     const hrefs = await page.locator(".archive a").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
-    expect(hrefs.every((h) => h.startsWith("https://github.com/FlaBBB/ctf-challenges/tree/"))).toBe(true);
+    expect(
+      hrefs.every(
+        (h) =>
+          h.startsWith("https://github.com/FlaBBB/ctf-challenges/tree/") ||
+          h.startsWith("https://github.com/jonscafe/wreckit-7-qual/tree/"),
+      ),
+    ).toBe(true);
   });
 });
 
