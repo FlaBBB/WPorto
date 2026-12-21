@@ -38,7 +38,7 @@ chapters:
 ## Challenge card
 
 ```markdown
-:::challenge{name="Cry/AESaaS" category="Cryptography" points="—" solves="—" result="First blood" solver="flab · Team" files="chall,libc.so.6"}
+:::challenge{name="Cry/AESaaS" category="Cryptography" points="-" solves="-" result="First blood" solver="flab · Team" files="chall,libc.so.6"}
 The reset frees the plaintext; case 3 still trusts the pointer.
 
 Flag: CJ{a78bed0c9adf}

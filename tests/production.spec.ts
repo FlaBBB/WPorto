@@ -17,7 +17,7 @@ const ROUTES = ["/", "/about/", "/work/", "/challenges/", "/writing/"];
 test.describe("navigation", () => {
   test("every page marks exactly its own room in the bar", async ({ page }) => {
     const rooms: [string, string][] = [
-      ["/", "Fikri Muhammad Abdillah — Home"],
+      ["/", "Fikri Muhammad Abdillah · Home"],
       ["/about/", "About"],
       ["/work/", "Work"],
       ["/challenges/", "Challenges"],
@@ -62,9 +62,9 @@ test.describe("navigation", () => {
       await page.keyboard.press("Tab");
       order.push(await page.evaluate(() => {
         const el = document.activeElement;
-        // the wordmark's accessible name is "<name> — Home"; the trailing role
+        // the wordmark's accessible name is "<name> · Home"; the trailing role
         // is not part of the label we compare
-        return (el?.getAttribute("aria-label") || el?.textContent || "").replace(/\s*—.*$/, "").trim();
+        return (el?.getAttribute("aria-label") || el?.textContent || "").replace(/\s*·.*$/, "").trim();
       }));
     }
     expect(order).toEqual(["Fikri Muhammad Abdillah", "About", "Work", "Challenges", "Writing", "Outside", "Contact"]);

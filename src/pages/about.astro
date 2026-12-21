@@ -32,7 +32,7 @@ const leadAward = recognition.lead;
 
 <Shell
   doc="about"
-  title="About — Fikri Muhammad Abdillah"
+  title="About | Fikri Muhammad Abdillah"
   description={about.metaDescription}
 >
   <section class="identity alias" id={name.id} aria-labelledby="name-h" data-section>
@@ -124,7 +124,7 @@ const leadAward = recognition.lead;
         <p class="lead-award-meta">{leadAward.meta}</p>
         <ul class="lead-proof">
           {recognition.proofs.map((proof) => (
-            <li><a href={proof.href}>{proof.label} — {proof.caption}</a></li>
+            <li><a href={proof.href}>{proof.label}: {proof.caption}</a></li>
           ))}
         </ul>
       </div>

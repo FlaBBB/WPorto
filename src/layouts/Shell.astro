@@ -171,7 +171,7 @@ const ogImage = new URL(image ?? OG_IMAGE, site).href;
       accessible name still says Home; from 701px up it also prints the name.
     -->
     <header class="x2-bar" id="x2-bar">
-      <a class="x2-mark" href={BASE} aria-label={`${person.name} — Home`} aria-current={doc === "home" ? "page" : undefined}>
+      <a class="x2-mark" href={BASE} aria-label={`${person.name} · Home`} aria-current={doc === "home" ? "page" : undefined}>
         <svg viewBox={`0 0 ${FLAB_VIEWBOX.width} ${FLAB_VIEWBOX.height}`} aria-hidden="true" focusable="false">
           <path d={FLAB_PATH} fill-rule={FLAB_FILL_RULE}></path>
         </svg>

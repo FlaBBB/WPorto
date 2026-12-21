@@ -47,8 +47,8 @@ I played with team SNI, merged with TCP1P and MAGER (TCP1P × SNI × MAGER), and
 
 <h2 id="cry-aesaas">Cry/AESaaS🩸</h2>
 
-:::challenge{name="Cry/AESaaS" category="Cryptography" points="—" solves="—" result="First blood" author="Wrth" solver="flab · TCP1P × SNI × MAGER" files="chall"}
-The reset frees the round counter and plaintext buffer without nulling the pointers, while the round selector leaves `num_printed` unchanged on invalid input—giving a full 16-byte 1-round AES oracle.
+:::challenge{name="Cry/AESaaS" category="Cryptography" points="-" solves="-" result="First blood" author="Wrth" solver="flab · TCP1P × SNI × MAGER" files="chall"}
+The reset frees the round counter and plaintext buffer without nulling the pointers, while the round selector leaves `num_printed` unchanged on invalid input, giving a full 16-byte 1-round AES oracle.
 
 Flag: CJ{a78bed0c9adf}
 :::
@@ -178,7 +178,7 @@ Look at menu 1. Valid choices are 4, 7, or 10, and each sets `num_printed`. Beca
 
 :::
 
-:::hint{title="Hint — reducing 1-round AES to an S-Box DDT lookup"}
+:::hint{title="Hint: reducing 1-round AES to an S-Box DDT lookup"}
 Encrypt two chosen plaintexts whose bytes differ at every position (`0` is not in `P1 ^ P2`), then invert the linear layers after `SubBytes`.
 :::
 
@@ -329,7 +329,7 @@ CJ{a78bed0c9adf}
 
 <h2 id="python-is-hard">Rev/Python is Hard</h2>
 
-:::challenge{name="Rev/Python is Hard" category="Reverse engineering" points="—" solves="—" result="Solved" author="ryuk" solver="flab · TCP1P × SNI × MAGER" files="chall.py"}
+:::challenge{name="Rev/Python is Hard" category="Reverse engineering" points="-" solves="-" result="Solved" author="ryuk" solver="flab · TCP1P × SNI × MAGER" files="chall.py"}
 The Python file is obfuscated with `exec`, `zlib`, and `base64`; peeling those layers exposes a `js2py` bytecode tape checking packed 32-bit, 16-bit, and 8-bit chunks.
 
 Flag: `CJ{javascript_is_easy_isn't_it_bc80c935}`
@@ -376,7 +376,7 @@ a.exe.run(a.exe.space.GlobalObj)
 ```
 :::
 
-If we look at that, we see a bunch of bytecode from the `js2py` module—a JavaScript translator and interpreter written in Python. Running it reads an input and prints `congrats` or `failed`, so this is a flag checker.
+If we look at that, we see a bunch of bytecode from the `js2py` module, a JavaScript translator and interpreter written in Python. Running it reads an input and prints `congrats` or `failed`, so this is a flag checker.
 
 :::data{label="Input packing arrays (36-byte input)"}
 | Array | Loop stride | Packing width | Length |
@@ -602,7 +602,7 @@ while solver.check() == z3.sat:
 
 <h2 id="javascript-is-easy">Rev/Javascript is Easy🩸</h2>
 
-:::challenge{name="Rev/Javascript is Easy" category="Reverse engineering" points="—" solves="—" result="First blood" author="ryuk" solver="flab · TCP1P × SNI × MAGER" files="chall.py"}
+:::challenge{name="Rev/Javascript is Easy" category="Reverse engineering" points="-" solves="-" result="First blood" author="ryuk" solver="flab · TCP1P × SNI × MAGER" files="chall.py"}
 Another `js2py` flag checker, this time unrolled into 40 nested `try / catch / finally` blocks that mutate a shared `counter` before checking against `check2`.
 
 Flag: CJ{36727FE6C43965E7D9F836E2ED1F4C3C0CF02AD8}
@@ -611,7 +611,7 @@ Flag: CJ{36727FE6C43965E7D9F836E2ED1F4C3C0CF02AD8}
 In this challenge, we receive a zip file containing a Python file. This challenge is similar to the previous one, using the `js2py` library as a flag checker.
 
 :::note{title="Uppercase hex input constraint"}
-Unlike the previous challenge, the input is validated upfront to contain only uppercase hex characters (`0-9A-F`) across :math[40] characters—likely to keep Z3 fast once the 40 blocks are modeled.
+Unlike the previous challenge, the input is validated upfront to contain only uppercase hex characters (`0-9A-F`) across :math[40] characters, likely to keep Z3 fast once the 40 blocks are modeled.
 :::
 
 Regarding the bytecode, it is divided into 3 parts:
@@ -824,7 +824,7 @@ LABEL(26,)
 ]
 ```
 
-After analyzing the block above, I translated the bytecode back to JavaScript—every block keeps the exact same `try / catch / finally` skeleton and only swaps the 17 numeric constants.
+After analyzing the block above, I translated the bytecode back to JavaScript. Every block keeps the exact same `try / catch / finally` skeleton and only swaps the 17 numeric constants.
 
 ```javascript title="block.js" {35,38,45,53} collapse={1-32} annotations={35:"throw feeds the sum of three input bytes into nested handlers as e, e1, and e2"}
 let counter = tmp_inp.length;
@@ -907,7 +907,7 @@ try {
 check1.push(a);
 ```
 
-:::hint{title="Hint — extracting all 40 blocks without doing it by hand"}
+:::hint{title="Hint: extracting all 40 blocks without doing it by hand"}
 Because every block shares the exact same opcode layout, a single regular expression over the formatted `js2py` tape pulls all 17 constants per block automatically.
 :::
 
@@ -1158,7 +1158,7 @@ CJ{36727FE6C43965E7D9F836E2ED1F4C3C0CF02AD8}
 
 <h2 id="intro-to-eth">Blockchain/Intro to ETH</h2>
 
-:::challenge{name="Blockchain/Intro to ETH" category="Blockchain" points="—" solves="—" result="Solved" author="Chovid99" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol"}
+:::challenge{name="Blockchain/Intro to ETH" category="Blockchain" points="-" solves="-" result="Solved" author="Chovid99" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol"}
 The setup only needs one `solve(bytes)` transaction with the expected password bytes; verifying `isSolved()` finishes it.
 
 Flag: CJ{m0mMy_I_s0lv3d_bL0cKch41n_ch4ll3ng3zZ}
@@ -1167,7 +1167,7 @@ Flag: CJ{m0mMy_I_s0lv3d_bL0cKch41n_ch4ll3ng3zZ}
 In this challenge, we only get a single Solidity file attachment: `Setup.sol`. As said in the chall name, it is just a simple challenge introducing the Blockchain category. We just call `solve(bytes)` and pass the password bytes in the transaction to solve the challenge.
 
 :::tip{title="Checking state with Foundry cast"}
-Send the transaction with `cast send` and confirm with `cast call` using `"isSolved()(bool)"`—passing the return type `(bool)` makes `cast` decode the 32-byte ABI word directly to `true`.
+Send the transaction with `cast send` and confirm with `cast call` using `"isSolved()(bool)"`. Passing the return type `(bool)` makes `cast` decode the 32-byte ABI word directly to `true`.
 :::
 
 ```console title="cast.sh" caption="Transaction receipt and decoded isSolved()(bool) verification from Foundry cast."
@@ -1185,7 +1185,7 @@ CJ{m0mMy_I_s0lv3d_bL0cKch41n_ch4ll3ng3zZ}
 
 <h2 id="nusantara-fortune-pool">Blockchain/Nusantara Fortune Pool🩸</h2>
 
-:::challenge{name="Blockchain/Nusantara Fortune Pool" category="Blockchain" points="—" solves="—" result="First blood" author="Chovid99" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol,NusantaraFortuneOperator.sol,NusantaraFortunePool.sol,Ownable.sol"}
+:::challenge{name="Blockchain/Nusantara Fortune Pool" category="Blockchain" points="-" solves="-" result="First blood" author="Chovid99" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol,NusantaraFortuneOperator.sol,NusantaraFortunePool.sol,Ownable.sol"}
 `claimPoolReward` only checks `_fortunePools[poolId]` in its `else if` branch. Passing an unregistered pool hits the `if` branch instead and lets a custom contract return the operator's entire balance.
 
 Flag: CJ{lm40o0_I_C4n_f0oL_th3_nUs4nt4Ra_f0r7un33z_p00olzZz}
@@ -1318,14 +1318,14 @@ contract NusantaraFortuneOperator is Ownable {
 
 Looking at the code, ETH only leaves the operator in `withdrawStaked` and `claimPoolReward`.
 
-When checking `claimPoolReward`, it doesn't have a cap by itself, so you might think about claiming repeatedly until the operator balance hits `0`. The problem is that legitimate rewards are too small—gas fees would cost more than the ETH we extract, so that route is not feasible.
+When checking `claimPoolReward`, it doesn't have a cap by itself, so you might think about claiming repeatedly until the operator balance hits `0`. The problem is that legitimate rewards are too small, so gas fees would cost more than the ETH we extract. That route is not feasible.
 
 Comparing `contributeToPool` and `claimPoolReward`, both validate `poolId` with the same `if / else if` structure. During the CTF, I read an [article](https://metana.io/blog/common-solidity-security-vulnerabilities-how-to-avoid-them) mentioning [Uninitialized Storage Pointers](https://swcregistry.io/docs/SWC-109/) and initially assumed `_fortunePools` might bypass the `address(0)` check for a similar reason.
 
 :::figure{src="/images/writing/cyber-jawara/SyvHrR2ekx.webp" alt="Article screenshot claiming Solidity mappings can hold uninitialized non-zero values." caption="The Metana article snippet that led to my initial assumption during the CTF." credit="Source: Metana blog · 612×536" width=612 height=536 pins="1,15,96,17:Article warns on uninitialized mapping pointers;2,76,95,23:Behavior no longer applies in Solidity >= 0.5.0"}
 :::
 
-:::warning{title="Author correction — not SWC-109"}
+:::warning{title="Author correction: not SWC-109"}
 Actually, Solidity versions `>= 0.5.0` are no longer vulnerable to uninitialized storage pointers, and mappings always default to zero. It works because `_lastVerified[poolId]` is `0`, so execution enters the first `if` branch (`_verifyPool`) and never evaluates the `else if (_fortunePools[poolId] == address(0))` check (`NusantaraFortuneOperator.sol`, lines 92–97).
 :::
 
@@ -1449,7 +1449,7 @@ CJ{lm40o0_I_C4n_f0oL_th3_nUs4nt4Ra_f0r7un33z_p00olzZz}
 
 <h2 id="brothers-exchange">Blockchain/The Brothers Exchange🩸</h2>
 
-:::challenge{name="Blockchain/The Brothers Exchange" category="Blockchain" points="—" solves="—" result="First blood" author="Chovid99" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol,WicaksonoETF.sol,BudiExchange.sol,GoodCoin.sol"}
+:::challenge{name="Blockchain/The Brothers Exchange" category="Blockchain" points="-" solves="-" result="First blood" author="Chovid99" solver="flab · TCP1P × SNI × MAGER" files="Setup.sol,WicaksonoETF.sol,BudiExchange.sol,GoodCoin.sol"}
 `WicaksonoETF` guards `withdrawShares` with `nonReentrant` and a 10-week timer, but burning before computing the reward and tracking `lastBuyTimestamp` on `buyShares` alone lets a transfer recipient drain the entire 10 ETH reward pool.
 
 Flag: CJ{s0_w31rdz_th4t_mY_r3enTranCy_gu4rdz_n0t_w0rk1ngzZz}
@@ -1638,12 +1638,12 @@ contract BudiExchange is Ownable {
 
 To achieve `goodCoin`, we can buy shares on `WicaksonoETF` and swap them on `BudiExchange`. `WicaksonoETF` also holds `10 ether` in `totalReward` for any user whose `lastBuyTimestamp` is at least 10 weeks old. If we meet that criteria and claim the reward, we easily satisfy `isSolved()`, but we can't wait 10 weeks.
 
-Firstly, I thought about manipulating `block.timestamp`, but on a fresh challenge chain you obviously can't jump 10 weeks forward—so we need another way.
+Firstly, I thought about manipulating `block.timestamp`, but on a fresh challenge chain you obviously can't jump 10 weeks forward, so we need another way.
 
-Look at line 38 of `WicaksonoETF.sol`: `lastBuyTimestamp[msg.sender]` is only written inside `buyShares()`, never inside ERC-20 `transfer()`. That means if `Minter` buys 2 wei of shares and transfers 1 wei to a fresh `Player` contract, :mark[lastBuyTimestamp[player] is 0]—and since `block.timestamp` is well past 10 weeks after 1970, `Player` clears the timestamp check immediately.
+Look at line 38 of `WicaksonoETF.sol`: `lastBuyTimestamp[msg.sender]` is only written inside `buyShares()`, never inside ERC-20 `transfer()`. That means if `Minter` buys 2 wei of shares and transfers 1 wei to a fresh `Player` contract, :mark[lastBuyTimestamp[player] is 0], and since `block.timestamp` is well past 10 weeks after 1970, `Player` clears the timestamp check immediately.
 
 :::theorem{title="Post-burn reward amplification"}
-Because `withdrawShares(1)` calls `_burn(msg.sender, 1)` before dividing `totalReward * amount / totalSupply`, burning 1 out of 2 total shares leaves `totalSupply == 1` at the moment the reward is computed—handing all 10 ether to a single wei of shares.
+Because `withdrawShares(1)` calls `_burn(msg.sender, 1)` before dividing `totalReward * amount / totalSupply`, burning 1 out of 2 total shares leaves `totalSupply == 1` at the moment the reward is computed, handing all 10 ether to a single wei of shares.
 :::
 
 :::proof{title="Share reward arithmetic"}

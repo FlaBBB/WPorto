@@ -9,11 +9,11 @@ const prefix = KIND === "phase4" ? "/x2c" : "";
 const route = (path: string) => prefix + path;
 
 const TITLES: Record<string, string> = {
-  "/": "Fikri Muhammad Abdillah — Security, full-stack, CTF",
-  "/about/": "About — Fikri Muhammad Abdillah",
-  "/work/": "Selected work — Fikri Muhammad Abdillah",
-  "/challenges/": "CTF challenges — Fikri Muhammad Abdillah",
-  "/writing/": "CTF writeups — Fikri Muhammad Abdillah",
+  "/": "Fikri Muhammad Abdillah | Security, full-stack, CTF",
+  "/about/": "About | Fikri Muhammad Abdillah",
+  "/work/": "Selected work | Fikri Muhammad Abdillah",
+  "/challenges/": "CTF challenges | Fikri Muhammad Abdillah",
+  "/writing/": "CTF writeups | Fikri Muhammad Abdillah",
 };
 const PAGES = ["/", "/about/", "/work/", "/challenges/", "/writing/"];
 

@@ -117,7 +117,7 @@ lines around the directive, and around tables inside it, are required.
 Put this at the start of each solve, after the chapter heading.
 
 ```markdown
-:::challenge{name="Cry/AESaaS" category="Cryptography" points="—" solves="—" result="First blood" solver="flab · Team" files="chall,libc.so.6"}
+:::challenge{name="Cry/AESaaS" category="Cryptography" points="-" solves="-" result="First blood" solver="flab · Team" files="chall,libc.so.6"}
 A brief statement of the bug and the primitive. This is the only prose in the card.
 
 Flag: CJ{a78bed0c9adf}

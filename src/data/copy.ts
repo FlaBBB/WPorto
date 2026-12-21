@@ -27,7 +27,7 @@ export const contact = {
 export const home = {
   alias: "You can call me flab.",
   intro:
-    "I work across application security, penetration testing, and full-stack engineering — building web, backend, and CLI tools in TypeScript, Go, and Python, and playing or authoring CTF challenges.",
+    "I work across application security, penetration testing, and full-stack engineering, building web, backend, and CLI tools in TypeScript, Go, and Python, and playing or authoring CTF challenges.",
   /** Two direct routes, same typographic weight. `to` is resolved against the build base. */
   doors: [
     { label: "About me", note: "Experience, awards and stack", to: "about" },
@@ -90,7 +90,7 @@ export type AwardYear = {
 
 export const about = {
   metaDescription:
-    "Fikri Muhammad Abdillah (flab) — IT student in Malang working across application security, penetration testing, full-stack engineering, and CTFs.",
+    "Fikri Muhammad Abdillah (flab), IT student in Malang working across application security, penetration testing, full-stack engineering, and CTFs.",
   name: {
     id: "name",
     alias: "FlaB",
@@ -128,7 +128,7 @@ export const about = {
         period: "Apr – Aug 2026",
         start: 27,
         end: 32,
-        note: "PT Langit Jaya Digital — built and released the SPMB admissions system (registration, selection, and announcement flows) for a junior high school in Mataram, now in production.",
+        note: "PT Langit Jaya Digital: built and released the SPMB admissions system (registration, selection, and announcement flows) for a junior high school in Mataram, now in production.",
       },
       {
         id: "kavida",
@@ -182,7 +182,7 @@ export const about = {
         period: "Jan 2024 – Present",
         start: 0,
         end: 36,
-        note: "Serikat Newbie Indonesia & Sembarang Wes — 60+ solves across reverse engineering (IDA Pro, Ghidra) and Solidity auditing (Foundry), with public writeups.",
+        note: "Serikat Newbie Indonesia & Sembarang Wes: 60+ solves across reverse engineering (IDA Pro, Ghidra) and Solidity auditing (Foundry), with public writeups.",
       },
       {
         id: "freelance",
@@ -383,7 +383,7 @@ export const about = {
 export const work = {
   heading: "Selected work",
   metaDescription:
-    "Five projects — bingung.id, dsh-turn-guard, discord-mcp, Caption Translator, and WordyChain — plus CTF tools and archive.",
+    "Five projects (bingung.id, dsh-turn-guard, discord-mcp, Caption Translator, and WordyChain), plus CTF tools and archive.",
   chapters: [
     { num: "01", id: "bingung", name: "bingung.id", kind: "Concept maps" },
     { num: "02", id: "turn-guard", name: "dsh-turn-guard", kind: "Agent harness" },

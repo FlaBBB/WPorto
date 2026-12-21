@@ -39,7 +39,7 @@ const parseJson = (value, fallback = {}) => {
   }
 };
 
-const dash = (value) => (value && String(value).trim() ? String(value).trim() : "—");
+const dash = (value) => (value && String(value).trim() ? String(value).trim() : "-");
 
 const splitList = (value) =>
   String(value ?? "")

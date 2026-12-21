@@ -302,7 +302,7 @@ test.describe("Outside work", () => {
     await expect(state).toHaveText("Paused");
 
     await page.goto("/about/");
-    await expect(page).toHaveTitle("About — Fikri Muhammad Abdillah");
+    await expect(page).toHaveTitle("About | Fikri Muhammad Abdillah");
     await expect(dock).toBeVisible();
     await expect(dock.locator("[data-dock-title]")).toHaveText(title);
     await expect(state).toHaveText("Paused");
@@ -314,7 +314,7 @@ test.describe("Outside work", () => {
     // A reload is a fresh document: the saved second must come back paused.
     const pausedAt = await audio.evaluate((element: HTMLAudioElement) => element.currentTime);
     await page.reload();
-    await expect(page).toHaveTitle("About — Fikri Muhammad Abdillah");
+    await expect(page).toHaveTitle("About | Fikri Muhammad Abdillah");
     await expect(dock).toBeVisible();
     await expect(dock.locator("[data-dock-title]")).toHaveText(title);
     await expect(state).toHaveText("Paused");
@@ -549,7 +549,7 @@ test.describe("Outside work", () => {
 
     await page.locator('.x2-nav a[href="/about/"]').click();
     await expect.poll(() => new URL(page.url()).pathname).toBe("/about/");
-    await expect(page).toHaveTitle("About — Fikri Muhammad Abdillah");
+    await expect(page).toHaveTitle("About | Fikri Muhammad Abdillah");
     await expect(page.locator('#x2-nav a[aria-current="page"]')).toHaveAttribute("href", "/about/");
     await expectMini();
     await expectUndisturbed();
@@ -559,7 +559,7 @@ test.describe("Outside work", () => {
     await expect(page).toHaveURL(/\/about\/#contact$/);
     await page.locator('.x2-nav a[href="/writing/"]').click();
     await expect.poll(() => new URL(page.url()).pathname).toBe("/writing/");
-    await expect(page).toHaveTitle("CTF writeups — Fikri Muhammad Abdillah");
+    await expect(page).toHaveTitle("CTF writeups | Fikri Muhammad Abdillah");
     await expect(page.locator('#x2-nav a[aria-current="page"]')).toHaveAttribute("href", "/writing/");
     await expectMini();
     await expectUndisturbed();
@@ -567,7 +567,7 @@ test.describe("Outside work", () => {
     await page.evaluate(() => history.back());
     await expect(page).toHaveURL(/\/about\/#contact$/);
     await expect.poll(() => new URL(page.url()).pathname).toBe("/about/");
-    await expect(page).toHaveTitle("About — Fikri Muhammad Abdillah");
+    await expect(page).toHaveTitle("About | Fikri Muhammad Abdillah");
     await expect(page.locator('#x2-nav a[aria-current="page"]')).toHaveAttribute("href", "/about/");
     await expectMini();
     await expectUndisturbed();
@@ -579,7 +579,7 @@ test.describe("Outside work", () => {
     await open.click();
     await expect.poll(() => new URL(page.url()).pathname).toBe("/outside/");
     await expect(page).toHaveURL(/\/outside\/#music$/);
-    await expect(page).toHaveTitle("Outside work — Fikri Muhammad Abdillah");
+    await expect(page).toHaveTitle("Outside work | Fikri Muhammad Abdillah");
     await expect(page.locator('#x2-nav [data-doc="outside"]')).toHaveAttribute("aria-current", "page");
     await expect(page.locator("h1")).toHaveText("Outside work");
     await expectUndisturbed();

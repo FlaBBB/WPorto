@@ -3,9 +3,9 @@
 Dokumen ini hanya untuk penulis. Folder ini tidak ikut di-render sebagai artikel:
 loader collection hanya membaca `*.md` langsung di `src/content/writing/`, bukan subfolder.
 
-- [AUTHORING.md](./AUTHORING.md) — aturan lengkap: frontmatter, code block, directive,
+- [AUTHORING.md](./AUTHORING.md): aturan lengkap (frontmatter, code block, directive,
   gambar, flag, tabel, math, aksesibilitas, dan jebakan.
-- [CHEATSHEET.md](./CHEATSHEET.md) — potongan siap salin untuk bagian yang sering dipakai.
+- [CHEATSHEET.md](./CHEATSHEET.md): potongan siap salin untuk bagian yang sering dipakai.
 
 ## Mulai
 

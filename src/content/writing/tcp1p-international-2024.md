@@ -55,7 +55,7 @@ Flag: TCP1P{C3rt1fied_S3r14l_Cr4ck3r!}
 
 In this challenge, we got a Windows PE executable (`Serial.exe`). When we run it, a GUI window pops up asking for a `name` and a `serial`.
 
-Firstly, let's check the binary using `file` in Linux. It reports `x86-64 Mono/.Net assembly`, meaning this is a .NET binary. Usually when we hit a .NET program, we can inspect it with a dedicated disassembler/decompiler like [dnSpy](https://github.com/dnSpy/dnSpy) or [ILSpy](https://github.com/icsharpcode/ILSpy)—here we'll use dnSpy.
+Firstly, let's check the binary using `file` in Linux. It reports `x86-64 Mono/.Net assembly`, meaning this is a .NET binary. Usually when we hit a .NET program, we can inspect it with a dedicated disassembler/decompiler like [dnSpy](https://github.com/dnSpy/dnSpy) or [ILSpy](https://github.com/icsharpcode/ILSpy). Here we'll use dnSpy.
 
 ```console title="file Serial.exe" caption="Checking the binary type with file in Linux."
 > file Serial.exe
@@ -64,7 +64,7 @@ Serial.exe: PE32+ executable (GUI) x86-64 Mono/.Net assembly, for MS Windows, 7 
 
 ### Finding `WinMain()` in dnSpy
 
-When we open the binary in dnSpy, there's a huge list of native/CRT functions (because it's a mixed-mode C++/CLI binary). Fortunately, dnSpy has a shortcut to jump straight to the entry point. After jumping, though, it lands on `WinMainCRTStartup()`—technically the runtime entry point, just not the actual logic we're looking for.
+When we open the binary in dnSpy, there's a huge list of native/CRT functions (because it's a mixed-mode C++/CLI binary). Fortunately, dnSpy has a shortcut to jump straight to the entry point. After jumping, though, it lands on `WinMainCRTStartup()`, which is technically the runtime entry point, just not the actual logic we're looking for.
 
 :::tip{title="Shortcut to land on WinMain via the debugger"}
 Instead of digging through hundreds of C++/CLI wrappers manually, run the binary inside dnSpy (:kbd[F5]), hit Break once the window pops up, and walk up the Call Stack (:kbd[Ctrl+Alt+C]) directly to `WinMain()`.
@@ -72,7 +72,7 @@ Instead of digging through hundreds of C++/CLI wrappers manually, run the binary
 
 1. Start debugging inside dnSpy.
 2. Once the window pops up asking for input, hit pause/break so it halts inside the Windows Forms message loop.
-3. Open the Call Stack panel (:kbd[Ctrl+Alt+C]) and double-click the frame calling `Application.Run`—in this case, `WinMain()`.
+3. Open the Call Stack panel (:kbd[Ctrl+Alt+C]) and double-click the frame calling `Application.Run`, in this case `WinMain()`.
 
 And just like that, we've got the real `WinMain()`, which initializes and launches `MainForm`.
 
@@ -346,7 +346,7 @@ In this challenge, we get a binary `nyann`. Looking at the description, we need 
 
 > *The compiler converts a source `.neko` file into a bytecode `.n` file that can be executed using the Virtual Machine. The compiler is written in Neko itself, and is still very fast.*
 
-The problem is there's no `.n` file anywhere in the attachments—just one ELF binary. Running it prints `Usage: ./nyann food.txt`, meaning it expects a file argument that probably holds our flag. Let's open it in IDA.
+The problem is there's no `.n` file anywhere in the attachments, just one ELF binary. Running it prints `Usage: ./nyann food.txt`, meaning it expects a file argument that probably holds our flag. Let's open it in IDA.
 
 :::figure{src="/images/writing/tcp1p/nyann-02.webp" alt="Executing ./nyann with no arguments prints Usage: ./nyann food.txt." caption="Running ./nyann prints the expected input filename food.txt." credit="Author terminal" width=335 height=62}
 :::
@@ -378,7 +378,7 @@ Neko Compiler v2.3.0 - (c)2005-2013 Haxe Foundation
 
 ### Reversing the Two-Stage Substitution
 
-Dumping it with `nekoc -d` gives us a massive `.dump` file—over 11,000 lines of instructions. That looks intimidating, but the core logic actually boils down to something pretty short:
+Dumping it with `nekoc -d` gives us a massive `.dump` file with over 11,000 lines of instructions. That looks intimidating, but the core logic actually boils down to something pretty short:
 
 1. Read the contents of the file passed in `food.txt`.
 2. Initialize three substitution string arrays (`a1`, `a2`, `a3`).
@@ -422,7 +422,7 @@ Flag: TCP1P{h0w_d1d_y0u_50lv3_th1s_ch4ll?_9b14fa}
 :::figure{src="/images/writing/tcp1p/average-flag-checker-01.webp" alt="Rev / Average Flag Checker challenge description on the TCP1P CTF 2024 platform." caption="Challenge description for Average Flag Checker (504 pts, 5 solves)." credit="TCP1P CTF 2024" width=538 height=234}
 :::
 
-In this chall, we get a binary `chall`. When we run it, it asks for an input—probably the flag, so it's a flag checker. As usual, let's disassemble and analyze it first.
+In this chall, we get a binary `chall`. When we run it, it asks for an input (probably the flag, so it's a flag checker). As usual, let's disassemble and analyze it first.
 
 When we open it in IDA, it refuses to decompile `main` because there are just way too many instructions. That means we have to read the assembly directly; fortunately, most of `main` is just pushing constants into a huge array.
 
@@ -439,10 +439,10 @@ We can break `main` down into 5 parts:
 
 ### Anti-Debug `ptrace` & VM Layout
 
-Before we dump that bytecode array straight from memory, there's an anti-debugger trap—specifically two `ptrace` calls that mutate `[rbp+valid_count]` and ruin the dump unless patched first.
+Before we dump that bytecode array straight from memory, there's an anti-debugger trap: two `ptrace` calls that mutate `[rbp+valid_count]` and ruin the dump unless patched first.
 
 :::gotcha{title="Double ptrace skews valid_count"}
-When running normally without a debugger, the first `ptrace` returns `0` and sets `[rbp+valid_count] = 2`, then the second multiplies it by `3` so it ends up as `6`. Under GDB, the first `ptrace` returns `-1` and skips the setup—leaving `valid_count == 0 != 6` so the check/bytecode goes wrong. Patch both checks out before dumping in GDB.
+When running normally without a debugger, the first `ptrace` returns `0` and sets `[rbp+valid_count] = 2`, then the second multiplies it by `3` so it ends up as `6`. Under GDB, the first `ptrace` returns `-1` and skips the setup, leaving `valid_count == 0 != 6` so the check/bytecode goes wrong. Patch both checks out before dumping in GDB.
 :::
 
 ::::figrow{cols=2}
@@ -458,7 +458,7 @@ When running normally without a debugger, the first `ptrace` returns `0` and set
 
 Next, let's check `instruction_runner` inside the VM executor to map out what each opcode and register does.
 
-```c title="vm.c" folded {169,199,202,239} collapse={26-84} annotations={202:"JNE checks the low byte of ACC and moves the VM stack pointer at bytecode[0x26]"} caption="get_register, next_byte, and instruction_runner from chall (collapsed by default — expand to inspect all opcodes)."
+```c title="vm.c" folded {169,199,202,239} collapse={26-84} annotations={202:"JNE checks the low byte of ACC and moves the VM stack pointer at bytecode[0x26]"} caption="get_register, next_byte, and instruction_runner from chall (collapsed by default; expand to inspect all opcodes)."
 __int64 __fastcall get_register(int *base_stack, int idx)
 {
   return (unsigned int)base_stack[idx + 5];
@@ -1149,11 +1149,11 @@ Right away we can see the binary reads `fl4g_f0r_y0u.txt` and pads it to a multi
 :::
 ::::
 
-Normally once you spot both layers you just write a quick solver and call it a day—except it's not that easy. Trying to decrypt `flag.tcp1p` with just those two layers gives pure garbage, which means something else is still touching the buffer outside `main`'s pseudocode.
+Normally once you spot both layers you just write a quick solver and call it a day, except it's not that easy. Trying to decrypt `flag.tcp1p` with just those two layers gives pure garbage, which means something else is still touching the buffer outside `main`'s pseudocode.
 
 ### Anti-Debug Traps & Exception Handler (SEH)
 
-Scrolling further down the disassembly right past the last XOR loop shows a strange pattern: dozens of tiny blocks that set `ebx`, zero `ecx`, set `edx`, and execute `mov [ecx], ecx` before `retn`—similar to the chunking trick in `IDA Ghidra Me`, just without rewriting targets cleanly.
+Scrolling further down the disassembly right past the last XOR loop shows a strange pattern: dozens of tiny blocks that set `ebx`, zero `ecx`, set `edx`, and execute `mov [ecx], ecx` before `retn`, similar to the chunking trick in `IDA Ghidra Me`, just without rewriting targets cleanly.
 
 :::figure{src="/images/writing/tcp1p/wannaflag-05.webp" alt="Repeated assembly chunks in IDA zeroing ecx and executing mov [ecx], ecx." caption="Chunks starting at 0x401850: each small block writes to null [ecx] before retn." credit="IDA Pro" width=1024 height=546 wide="true" pins="40,32,11,14:Sets ebx/edx, zeros ecx, then faults via mov [ecx], ecx;40,51,13,13+40,69,11,14:Repeated SEH chunks before retn"}
 :::
@@ -1168,8 +1168,8 @@ Scrolling further down the disassembly right past the last XOR loop shows a stra
 
 Before debugging, we have to NOP out all those `IsDebuggerPresent()` checks. Once we run it under a debugger, execution immediately crashes at `mov [ecx], ecx` trying to dereference zero.
 
-:::hint{title="Hint — where does execution go when mov [ecx], ecx faults?"}
-Notice how `ebx`, `ecx`, and `edx` always get specific values right before crashing—those are arguments read by a custom exception handler registered earlier.
+:::hint{title="Hint: where does execution go when mov [ecx], ecx faults?"}
+Notice how `ebx`, `ecx`, and `edx` always get specific values right before crashing. Those are arguments read by a custom exception handler registered earlier.
 :::
 
 :::spoiler{title="What SEH actually does behind the scenes"}

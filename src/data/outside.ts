@@ -479,7 +479,7 @@ export const games: Game[] = [
     status: "active",
     meta: ["Active lately", "Mythic Immortal · 145 stars"],
     story:
-      "A mobile 5v5 MOBA — similar to League of Legends, played on a phone. What I’ve been playing nonstop over the last few months. Peaked at Mythic Immortal, 145 stars.",
+      "A mobile 5v5 MOBA similar to League of Legends, played on a phone. What I’ve been playing nonstop over the last few months. Peaked at Mythic Immortal, 145 stars.",
   },
   {
     title: "On the side",
@@ -509,6 +509,6 @@ export const games: Game[] = [
     stamp: "All Gold",
     stampLabel: "Champions Meeting",
     story:
-      "Retired earlier this year, after a fairly competitive run. Earned the Gold title in every Champions Meeting (the game’s monthly in-game PvP cup) I played — never missed one.",
+      "Retired earlier this year, after a fairly competitive run. Earned the Gold title in every Champions Meeting (the game’s monthly in-game PvP cup) I played, and never missed one.",
   },
 ];

@@ -178,7 +178,7 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
       title.textContent = track.title;
       artist.textContent = track.artist;
       miniCover.setAttribute("aria-label", `Expand player: ${track.title} by ${track.artist}`);
-      miniCover.title = `Expand player · ${track.title} — ${track.artist}`;
+      miniCover.title = `Expand player · ${track.title} - ${track.artist}`;
     }
 
     if (changed || root.dataset.state !== nextState) {
@@ -203,7 +203,7 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
     lastPosition = position;
     lastPercent = percent;
     const elapsed = clock(current);
-    const durationText = total > 0 ? clock(total) : "—:—";
+    const durationText = total > 0 ? clock(total) : "--:--";
     const valueText = total > 0 ? `${elapsed} of ${durationText}` : "No audio";
 
     if (!minimized) {

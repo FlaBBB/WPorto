@@ -714,7 +714,7 @@ function mountAboutTimeline(signal: AbortSignal) {
       if (!slot?.matches("[data-tl-slot]")) return;
       const { role, org, mode, note } = target.dataset;
       title.textContent = `${role} · ${org}`;
-      meta.textContent = [mode, note].filter(Boolean).join(" — ");
+      meta.textContent = [mode, note].filter(Boolean).join(" · ");
       slot.append(detail);
       detail.hidden = false;
     };
