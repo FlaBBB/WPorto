@@ -802,9 +802,6 @@ html.motion-off .pc-cover {
 .join-flight::before { content: attr(data-letters); }
 .x2 .row-ink {
   position: absolute;
-  top: 0;
-  left: 0;
-  height: 1px;
   transform-origin: 0 0;
   z-index: -1;
   background: var(--x2-acid);
@@ -814,7 +811,7 @@ html.motion-off .pc-cover {
 @media (prefers-reduced-motion: no-preference) {
   html.local-jump { scroll-behavior: smooth; }
   .x2 .row-ink {
-    transition: opacity 145ms ease, transform 260ms cubic-bezier(.18,.8,.24,1);
+    transition: opacity 145ms ease;
   }
   .x2 :is(.index, .archive) a:is(:hover,:focus-visible) { color: var(--x2-ink); }
   .x2 .index a { transition: color .2s ease; }

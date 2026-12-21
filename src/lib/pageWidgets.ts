@@ -690,6 +690,84 @@ function mountWritingArticle(signal: AbortSignal) {
 }
 
 /**
+ * About timeline: activating a role highlights its span on the rail and moves
+ * the one live summary into that row's slot. Every row keeps its label and
+ * inline meta without JS; only the shared summary depends on it.
+ */
+function mountAboutTimeline(signal: AbortSignal) {
+  for (const root of document.querySelectorAll<HTMLElement>("[data-timeline]")) {
+    if (!claim(root, signal)) continue;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-tl-row]")];
+    const detail = root.querySelector<HTMLElement>("[data-tl-detail]");
+    const title = detail?.querySelector("strong");
+    const meta = detail?.querySelector("span");
+    if (!buttons.length || !detail || !title || !meta) continue;
+
+    let selected: HTMLButtonElement | null = null;
+    const select = (target: HTMLButtonElement) => {
+      if (target === selected) {
+        selected.setAttribute("aria-pressed", "false");
+        detail.hidden = true;
+        selected = null;
+        return;
+      }
+      const slot = target.nextElementSibling;
+      if (!slot?.matches("[data-tl-slot]")) return;
+      selected?.setAttribute("aria-pressed", "false");
+      target.setAttribute("aria-pressed", "true");
+      selected = target;
+      const { role, org, mode, note } = target.dataset;
+      title.textContent = `${role} · ${org}`;
+      meta.textContent = [mode, note].filter(Boolean).join(" — ");
+      slot.append(detail);
+      detail.hidden = false;
+    };
+
+    // Native buttons turn Enter and Space into a click, so activation is the
+    // only way to select; focus alone would move the summary under the pointer.
+    for (const btn of buttons) {
+      btn.disabled = false;
+      btn.addEventListener("click", () => select(btn), { signal });
+    }
+    select(buttons[0]);
+    root.setAttribute("data-enhanced", "true");
+  }
+}
+
+/**
+ * Work visual toggles: one Before/After pair per [data-visual-toggle] root.
+ * Without JS both states stay rendered and readable.
+ */
+function mountVisualToggles(signal: AbortSignal) {
+  for (const root of document.querySelectorAll<HTMLElement>("[data-visual-toggle]")) {
+    if (!claim(root, signal)) continue;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-toggle-btn]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-toggle-panel]")];
+    if (!buttons.length || !panels.length) continue;
+
+    root.setAttribute("data-enhanced", "true");
+    const activate = (key: string) => {
+      root.dataset.state = key;
+      for (const btn of buttons) {
+        const active = btn.dataset.toggleBtn === key;
+        btn.setAttribute("aria-pressed", String(active));
+        btn.classList.toggle("is-active", active);
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.togglePanel !== key;
+      }
+    };
+
+    for (const btn of buttons) {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.toggleBtn) activate(btn.dataset.toggleBtn);
+      }, { signal });
+    }
+    activate(root.dataset.defaultState || buttons[0].dataset.toggleBtn || "");
+  }
+}
+
+/**
  * Mount the widgets present in the current page. The shell calls this on first
  * load and after each swap; aborting the signal tears down everything it wired.
  */
@@ -697,4 +775,6 @@ export function mountPageWidgets(signal: AbortSignal): void {
   if (signal.aborted) return;
   mountWritingSearch(signal);
   mountWritingArticle(signal);
+  mountAboutTimeline(signal);
+  mountVisualToggles(signal);
 }

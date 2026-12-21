@@ -226,14 +226,14 @@ test.describe("the page-change transition", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await page.waitForTimeout(1400);
-    await page.getByRole("link", { name: "What went wrong" }).click();
+    await page.getByRole("link", { name: "See the project" }).click();
     await page.waitForURL(/\/work\/#bingung$/, { timeout: 15_000 });
     /* the title and the opening of the case, after the transition, in view */
     await expect(page.locator("#bingung-h")).toBeVisible();
     const title = await page.locator("#bingung-h").evaluate((el) => el.getBoundingClientRect().top);
     expect(title).toBeGreaterThanOrEqual(-1);
     expect(title).toBeLessThan(120);
-    const firstLine = await page.locator("#bingung .chapter-open p").first().evaluate((el) => {
+    const firstLine = await page.locator("#bingung .band-summary").first().evaluate((el) => {
       const rect = el.getBoundingClientRect();
       return { top: rect.top, viewport: window.innerHeight };
     });

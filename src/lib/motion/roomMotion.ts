@@ -67,7 +67,7 @@ function relay(chain: HTMLElement) {
   };
 }
 
-// Only these two small demonstrations repeat. User pause survives scrolling,
+// The letter demo repeats while visible. User pause survives scrolling,
 // a hidden tab, and restoration of the same document from the history cache.
 function loopInView(signal: AbortSignal, el: HTMLElement, heading: HTMLElement, label: string, start: () => () => void) {
   if (!("IntersectionObserver" in window)) return;
@@ -116,6 +116,7 @@ function followRows(list: HTMLElement, signal: AbortSignal) {
   band.setAttribute("aria-hidden", "true");
   list.appendChild(band);
   let current: HTMLAnchorElement | null = null;
+  let slide: Animation | undefined;
 
   function aim(link: HTMLAnchorElement | null) {
     if (!link || !motionAllowed()) {
@@ -123,13 +124,22 @@ function followRows(list: HTMLElement, signal: AbortSignal) {
       current = null;
       return;
     }
+    const previous = current && current !== link ? band.getBoundingClientRect() : null;
     const row = link.getBoundingClientRect(), box = list.getBoundingClientRect();
-    if (!current) band.style.transition = "none";
+    const style = getComputedStyle(list);
+    // Position from the padding edge. Scaling a 1px strip magnifies pixel
+    // rounding at fractional browser zoom, so rest at the row's real size.
+    slide?.cancel();
+    band.style.left = row.left - box.left - parseFloat(style.borderLeftWidth) + "px";
+    band.style.top = row.top - box.top - parseFloat(style.borderTopWidth) + "px";
     band.style.width = row.width + "px";
-    band.style.transform = `translate3d(${row.left - box.left}px, ${row.top - box.top}px, 0) scaleY(${row.height})`;
-    if (!current) {
-      void band.offsetWidth;
-      band.style.removeProperty("transition");
+    band.style.height = row.height + "px";
+    if (previous && row.height) {
+      const dx = previous.left - row.left, dy = previous.top - row.top;
+      slide = play(band, [
+        { transform: `translate(${dx}px, ${dy}px) scaleY(${previous.height / row.height})` },
+        { transform: "none" },
+      ], 260, 0, "cubic-bezier(.18,.8,.24,1)");
     }
     band.style.opacity = "1";
     current = link;
@@ -153,17 +163,6 @@ function followRows(list: HTMLElement, signal: AbortSignal) {
 function section(el: HTMLElement, beat: number) {
   const all = (selector: string) => Array.from(el.querySelectorAll<HTMLElement>(selector));
   if (el.matches(".entry, .chapter")) el.classList.add("ink-arrival");
-  if (el.matches(".alias")) {
-    const words = all(".glyph-word");
-    if (words.length === 2) {
-      cut(words[0], false, beat + 100, 430);
-      cut(el.querySelector(".glyph-arrow")!, false, beat + 300, 300);
-      cut(words[1], false, beat + 445, 430);
-      play(words[1].querySelector("b"), [
-        { transform: "rotateX(90deg) translateY(.25em)" }, { transform: "none" },
-      ], 450, beat + 555);
-    }
-  }
   all("[data-line]").forEach((line, i) => {
     const delay = beat + 64 * i;
     if (el.matches(".entry,.chapter") || el.querySelector("#ch-h,#w-h")) {
@@ -182,7 +181,8 @@ function section(el: HTMLElement, beat: number) {
     rise(item, beat + 94 + i * 58, 10));
   all(".door .x2-cta, section > h2#challenges-title, section > h2#writing-title").forEach((item, i) =>
     cut(item, i > 0, beat + 95 + i * 64));
-  all(".tamu-art, .tease img").forEach(art => cut(art, el.matches(".tamu"), beat, 780));
+  all(".tease img").forEach(art => cut(art, false, beat, 780));
+  all(".alias-stamp").forEach(stamp => cut(stamp, false, beat + 220, 430));
   all("#x2-contact-h").forEach(name => cut(name, false, beat, 590));
   all(".platter").forEach(record => play(record, [
     { transform: "rotate(-14deg) translateX(-8%)", opacity: 0 },
@@ -246,9 +246,34 @@ export function startRooms(delay: number, animateVisible: boolean, signal: Abort
     root.classList.add("local-jump");
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("local-jump")));
   }, { signal });
-  document.querySelectorAll<HTMLElement>(".index, .archive").forEach(list => followRows(list, signal));
-  const chain = document.querySelector<HTMLElement>(".wc-copy .chain");
-  const turns = document.querySelector<HTMLElement>(".wc-copy > h3");
+  document.querySelectorAll<HTMLElement>(".index, .archive, .more-list").forEach(list => followRows(list, signal));
+  // Long chapters trigger their one-shot explanatory diagram when the visual
+  // itself enters view rather than when the chapter header peeks at the bottom.
+  const demos = document.querySelectorAll<HTMLElement>("[data-demo]");
+  if (demos.length && "IntersectionObserver" in window) {
+    const demoObserver = new IntersectionObserver((entries, active) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        active.unobserve(entry.target);
+        entry.target.setAttribute("data-demo-inview", "");
+      }
+    }, { threshold: 0.2 });
+    signal.addEventListener("abort", () => demoObserver.disconnect(), { once: true });
+    for (const demo of demos) {
+      if (demo.getBoundingClientRect().top < innerHeight * 0.92) {
+        demo.setAttribute("data-demo-inview", "");
+      } else {
+        demoObserver.observe(demo);
+      }
+    }
+  } else {
+    for (const demo of demos) demo.setAttribute("data-demo-inview", "");
+  }
+  // The letter demo lives in the WordyChain room: its heading is the room's
+  // real h3, and the chain is the room's own list, not a copy elsewhere.
+  const room = document.querySelector<HTMLElement>("#wordychain");
+  const chain = room?.querySelector<HTMLElement>(".chain");
+  const turns = room?.querySelector<HTMLElement>("[data-chain-heading], .wc-chain-head");
   if (chain && turns) loopInView(signal, chain, turns, "letter animation", () => {
     let clear = relay(chain);
     const timer = window.setInterval(() => {

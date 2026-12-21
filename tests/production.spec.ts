@@ -96,41 +96,77 @@ test.describe("navigation", () => {
 });
 
 test.describe("calls to action", () => {
-  for (const [label, linkText] of [["Home", "What went wrong"], ["About", "What went wrong with the map"]] as const) {
-    test(`${label} · clicking “${linkText}” lands on /work/#bingung with the chapter in view`, async ({ page }) => {
-      await page.goto(label === "Home" ? "/" : "/about/");
-      // A real click, not href-then-goto: this is the path a visitor takes.
-      await page.getByRole("link", { name: linkText }).click();
-      await page.waitForURL(/\/work\/#bingung$/, { timeout: 15_000 });
-      await expect(page.locator("#bingung-h")).toBeVisible();
-      /*
-        The chapter arrives at the top of the viewport, as it did in 8C: Work is
-        one vertical document again, so a hash lands where a hash lands.
-      */
-      const top = await page.locator("#bingung").evaluate((el) => el.getBoundingClientRect().top);
-      expect(top, "chapter head is not clipped").toBeGreaterThanOrEqual(-1);
-      expect(top, "chapter head lands at the top").toBeLessThan(80);
-    });
-  }
+  test("Home · clicking “See the project” lands on /work/#bingung with the chapter in view", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "See the project" }).click();
+    await page.waitForURL(/\/work\/#bingung$/, { timeout: 15_000 });
+    await expect(page.locator("#bingung-h")).toBeVisible();
+    const top = await page.locator("#bingung").evaluate((el) => el.getBoundingClientRect().top);
+    expect(top, "chapter head is not clipped").toBeGreaterThanOrEqual(-1);
+    expect(top, "chapter head lands at the top").toBeLessThan(80);
+  });
+
+  test("About · clicking “See dsh-turn-guard” lands on /work/#turn-guard with the case head in view", async ({ page }) => {
+    await page.goto("/about/");
+    // the recognition list names the current edition, not the superseded one
+    await expect(page.locator("#recognition")).toContainText("GEMASTIK XVII");
+    await expect(page.locator("#recognition")).not.toContainText("GEMASTIK XII");
+    await page.getByRole("link", { name: "See dsh-turn-guard" }).click();
+    await page.waitForURL(/\/work\/#turn-guard$/, { timeout: 15_000 });
+    await expect(page.locator("#guard-h")).toBeInViewport();
+  });
 });
 
 test.describe("Work", () => {
-  test("the index points at the three chapters, and each chapter has its source", async ({ page }) => {
+  test("the index points at the five chapters, and each chapter has its source", async ({ page }) => {
     await page.goto("/work/");
     const index = page.locator("#jmc a");
-    await expect(index).toHaveCount(3);
-    expect(await index.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["#bingung", "#wordychain", "#translator"]);
-    await expect(page.locator("article.chapter")).toHaveCount(3);
+    await expect(index).toHaveCount(5);
+    expect(await index.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual([
+      "#bingung",
+      "#turn-guard",
+      "#discord-mcp",
+      "#translator",
+      "#wordychain",
+    ]);
+    await expect(page.locator("article.chapter")).toHaveCount(5);
     // sources, one per chapter
     await expect(page.locator('#bingung .refs a[href="https://github.com/FlaBBB/bingung-id/pull/23"]')).toHaveCount(1);
-    await expect(page.locator('#wordychain .refs a[href="https://github.com/FlaBBB/WordyChain"]')).toHaveCount(1);
+    await expect(page.locator('#turn-guard .refs a[href="https://github.com/FlaBBB/dsh-turn-guard"]')).toHaveCount(1);
+    await expect(page.locator('#discord-mcp .refs a[href="https://github.com/FlaBBB/discord-mcp"]')).toHaveCount(1);
     await expect(page.locator('#translator .refs a[href="https://github.com/FlaBBB/twostrangers-translator"]')).toHaveCount(1);
+    await expect(page.locator('#wordychain .refs a[href="https://github.com/FlaBBB/WordyChain"]')).toHaveCount(1);
     // the runtime path keeps the architecture's claim visible
     await expect(page.locator("#translator .route-step")).toHaveCount(4);
     await expect(page.locator("#translator .route-end")).toContainText("No request carries chat text");
-    // the old JMC entry still resolves to the index
-    await expect(page.locator("#jmc")).toHaveCount(1);
-    await expect(page.locator("#jmc a")).toHaveCount(3);
+    // tools & archive strip carries challenges, writing, and forks
+    await expect(page.locator("#more .more-list a")).toHaveCount(4);
+  });
+
+  test("bingung.id toggles between Before and After views", async ({ page }) => {
+    await page.goto("/work/");
+    const box = page.locator("#bingung [data-visual-toggle]");
+    await expect(box).toHaveAttribute("data-state", "before");
+    await expect(box.locator('[data-toggle-panel="before"]')).toBeVisible();
+    await expect(box.locator('[data-toggle-panel="after"]')).toBeHidden();
+    await box.getByRole("button", { name: "After" }).click();
+    await expect(box).toHaveAttribute("data-state", "after");
+    await expect(box.locator('[data-toggle-panel="after"]')).toBeVisible();
+    await expect(box.locator('[data-toggle-panel="before"]')).toBeHidden();
+  });
+
+  test("the guard demo follows the last task with keyboard input", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/work/#turn-guard");
+    const task = page.getByRole("checkbox", { name: "Run the tests" });
+    const steer = page.locator(".branch-open");
+    const stop = page.locator(".branch-closed");
+    await expect(task).not.toBeChecked();
+    await expect(steer).toHaveCSS("stroke-width", "4px");
+    await task.press("Space");
+    await expect(task).toBeChecked();
+    await expect(steer).toHaveCSS("stroke-width", "2px");
+    await expect(stop).toHaveCSS("stroke-width", "4px");
   });
 
   test("the WordyChain chain is marked on both sides of every join", async ({ page }) => {
@@ -140,49 +176,116 @@ test.describe("Work", () => {
     await expect(chain).toHaveAttribute("data-mode", "medium");
     const marks = await chain.locator(".chain-word").evaluateAll((ns) => ns.map((n) => [...n.querySelectorAll("mark")].map((m) => m.textContent)));
     expect(marks).toEqual([["u"], ["u", "ang"], ["ang"]]);
-    await expect(page.locator("#wordychain .chain-caption")).toHaveText(
-      "The game picked u from biru, then ang from uang. The number of letters can change each turn.",
-    );
+    await expect(page.locator("#wordychain .chain-caption")).toHaveText("biru → u → uang → ang");
   });
 });
 
 test.describe("About", () => {
-  test("Outside work is a teaser that hands over to its own page", async ({ page }) => {
+  test("experience timeline selects a role and updates the detail bar", async ({ page }) => {
     await page.goto("/about/");
-    /*
-      The lists live on /outside/. About says enough to be worth the click: a
-      lede, one paragraph, and exactly one way through. The old four
-      sub-headings are gone with the archive they introduced.
-    */
+    const rows = page.locator("[data-tl-row]");
+    await expect(rows).toHaveCount(6);
+    await rows.nth(1).click();
+    await expect(rows.nth(1)).toHaveAttribute("aria-pressed", "true");
+    /* The one summary node moves into the active row's slot, so scope it there. */
+    const detail = page.locator(
+      "[data-tl-row][aria-pressed='true'] ~ [data-tl-slot] [data-tl-detail]",
+    );
+    await expect(detail).toContainText("SMK Negeri 4 Malang");
+    await expect(detail).toBeVisible();
+    await expect(detail).toContainText("Hybrid");
+    await rows.nth(1).press("Space");
+    await expect(rows.nth(1)).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("[data-tl-detail]")).toBeHidden();
+    await rows.last().press("Enter");
+    await expect(detail).toContainText("Freelance");
+    await expect(detail).toBeInViewport();
+  });
+
+  test("workflow labels stay on one line above the return arrow", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/about/#how-i-work");
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 701, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const positions = await page.locator(".wf-word").evaluateAll(words =>
+        words.map(word => Math.round(word.getBoundingClientRect().top)));
+      expect(positions).toHaveLength(3);
+      expect(new Set(positions).size, String(width)).toBe(1);
+    }
+  });
+
+  test("the opening names the person as type, with the alias origin in order and no raven", async ({ page }) => {
+    await page.goto("/about/");
+    await expect(page.locator("#name h1")).toHaveText(/^FIkri Muhammad Abdillah$/i);
+    const origin = page.locator("#name .alias-origin");
+    await expect(origin).toBeVisible();
+    /* printed as text, not carried by an image */
+    await expect(origin.locator("img")).toHaveCount(0);
+    const text = (await origin.textContent()) ?? "";
+    const typed = text.indexOf("FIaB");
+    const read = text.indexOf("FlaB");
+    expect(typed, "the typed spelling is printed").toBeGreaterThanOrEqual(0);
+    expect(read, "the read spelling is printed").toBeGreaterThanOrEqual(0);
+    expect(typed, "the typed spelling comes first").toBeLessThan(read);
+    /* the raven plate is gone, both the element and the asset */
+    await expect(page.locator("#name .raven")).toHaveCount(0);
+    await expect(page.locator('#name img[src*="raven"]')).toHaveCount(0);
+  });
+
+  test("Outside work is a visual teaser that hands over to its own page", async ({ page }) => {
+    await page.goto("/about/");
     await expect(page.locator("#outside h2")).toHaveCount(1);
     await expect(page.locator("#outside h2")).toHaveText("Outside work");
     await expect(page.locator("#outside h3")).toHaveCount(0);
     await expect(page.locator("#outside .outside-lede")).toBeVisible();
     await expect(page.locator("#outside .outside-body")).toBeVisible();
-    const more = page.locator('#outside a[href="/outside/"]');
-    await expect(more).toHaveCount(1);
-    await expect(more).toContainText("Music, books & games");
-    // #outside is still a real, linkable target
+    await expect(page.locator('#outside .outside-more a[href="/outside/"]')).toHaveCount(1);
+    await expect(page.locator('#outside .outside-more a[href="/outside/"]')).toContainText("Music, books & games");
+    await expect(page.locator("#outside .collage img")).toHaveCount(5);
     await expect(page.locator("#outside")).toHaveCount(1);
   });
 
-  test("the About teaser works without a portrait at both sides of the breakpoint", async ({ page }) => {
-    const portraits: string[] = [];
-    page.on("request", request => {
-      if (request.url().includes("/art/x/figure/portrait-")) portraits.push(request.url());
-    });
+  test("the collage carries the five current covers, none of the warnet, and they load", async ({ page }) => {
+    await page.goto("/about/");
+    const covers = page.locator("#outside .collage img");
+    await expect(covers).toHaveCount(5);
+    const srcs = await covers.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("src") ?? ""));
+    expect(new Set(srcs).size, "each asset appears once").toBe(5);
+    expect(srcs.sort()).toEqual([
+      "/art/outside/frieren.webp",
+      "/art/outside/mata.webp",
+      "/art/outside/multo.webp",
+      "/art/outside/omn.webp",
+      "/art/outside/subtitle.webp",
+    ]);
+    await expect(page.locator('#outside .collage img[src*="warnet"]')).toHaveCount(0);
+    /* lazy images only fetch once the collage reaches the viewport */
+    await page.locator("#outside .collage").scrollIntoViewIfNeeded();
+    await expect(page.locator("#outside .collage")).toBeInViewport();
+    await expect
+      .poll(
+        async () =>
+          covers.evaluateAll(
+            (nodes) =>
+              nodes.filter((n) => (n as HTMLImageElement).complete && (n as HTMLImageElement).naturalWidth > 0).length,
+          ),
+        { timeout: 10_000 },
+      )
+      .toBe(5);
+  });
+
+  test("the About teaser fits without overflow at both sides of the breakpoint", async ({ page }) => {
     for (const width of [390, 700, 701, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/about/#outside");
       const teaser = page.locator("#outside");
       await expect(teaser.locator("h2")).toBeInViewport();
-      await expect(teaser.locator("img")).toHaveCount(0);
-      const link = teaser.locator('a[href="/outside/"]');
+      const link = teaser.locator('.outside-more a[href="/outside/"]');
       await link.scrollIntoViewIfNeeded();
       await expect(link).toBeInViewport();
       expect(await teaser.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     }
-    expect(portraits).toEqual([]);
   });
 });
 
@@ -357,6 +460,7 @@ test.describe("small screens", () => {
       expect(data.font, width + "px font").toBeGreaterThanOrEqual(normal * 2 - 0.1);
       expect(data.lines, width + "px word fragments").toEqual([1, 1]);
       expect(data.spill, width + "px heading overflow").toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), width + "px page overflow").toBeLessThanOrEqual(1);
     }
   });
 

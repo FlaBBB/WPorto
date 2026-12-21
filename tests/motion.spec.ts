@@ -103,6 +103,27 @@ test.describe("the entrance", () => {
   });
 });
 
+test("the Writing highlight fits each row without stretching a one-pixel strip", async ({ page }) => {
+  await page.setViewportSize({ width: 2080, height: 1000 });
+  await page.goto("/writing/");
+  await page.evaluate(() => document.fonts.ready);
+  const rows = page.locator(".index-row");
+  const band = page.locator(".index .row-ink");
+
+  for (const row of [rows.first(), rows.nth(1)]) {
+    await row.hover();
+    await expect(band).toHaveCSS("opacity", "1");
+    const box = await row.boundingBox();
+    if (!box) throw new Error("Missing writing row");
+    // A scaled 1px box can report accurate bounds but paint past the divider at 90% zoom.
+    await expect.poll(() => band.evaluate(el => (el as HTMLElement).offsetHeight)).toBe(Math.round(box.height));
+    await expect.poll(async () => {
+      const ink = await band.boundingBox();
+      return ink ? Math.max(Math.abs(ink.y - box.y), Math.abs(ink.height - box.height)) : Infinity;
+    }).toBeLessThan(0.5);
+  }
+});
+
 test.describe("the page-change cover", () => {
   test("a link to another document arrives with the page visible", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -159,7 +180,7 @@ test.describe("Work, the reading flow", () => {
     const order = await page
       .locator("#jmc a")
       .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-    expect(order).toEqual(["#bingung", "#wordychain", "#translator"]);
+    expect(order).toEqual(["#bingung", "#turn-guard", "#discord-mcp", "#translator", "#wordychain"]);
 
     /* the chapters are document order, stacked, each with its own heading */
     const tops = await page
@@ -167,9 +188,11 @@ test.describe("Work, the reading flow", () => {
       .evaluateAll((sections) =>
         sections.map((s) => Math.round(s.getBoundingClientRect().top + window.scrollY)),
       );
-    expect(tops.length).toBe(3);
+    expect(tops.length).toBe(5);
     expect(tops[0]).toBeLessThan(tops[1]);
     expect(tops[1]).toBeLessThan(tops[2]);
+    expect(tops[2]).toBeLessThan(tops[3]);
+    expect(tops[3]).toBeLessThan(tops[4]);
 
     /* and nothing from the gallery stage survives */
     await expect(page.locator("[data-gallery]")).toHaveCount(0);
@@ -177,25 +200,64 @@ test.describe("Work, the reading flow", () => {
     await expect(page.locator(".gallery-ledger")).toHaveCount(0);
   });
 
-  test("keeps the evidence, the diagram and the tested chain", async ({ page }) => {
+  test("keeps the evidence, the diff toggle and the tested chain", async ({ page }) => {
     await page.goto("/work/");
-    await expect(page.locator("#bingung .diagram")).toHaveCount(1);
-    await expect(page.locator("#bingung .diagram-sub")).toContainText("INNER JOIN");
+    await expect(page.locator("#bingung [data-visual-toggle]")).toHaveCount(1);
+    await expect(page.locator("#bingung .diff-panel--after")).toContainText("INNER JOIN");
     await expect(page.locator('#bingung .refs a[href="https://github.com/FlaBBB/bingung-id/pull/23"]')).toHaveCount(1);
     const chain = page.locator("#wordychain ol.chain");
     await expect(chain).toHaveAttribute("data-mode", "medium");
     const marks = await chain.locator(".chain-word").evaluateAll((ns) => ns.map((n) => [...n.querySelectorAll("mark")].map((m) => m.textContent)));
     expect(marks).toEqual([["u"], ["u", "ang"], ["ang"]]);
-    await expect(page.locator("#wordychain .chain-caption")).toHaveText(
-      "The game picked u from biru, then ang from uang. The number of letters can change each turn.",
-    );
+    await expect(page.locator("#wordychain .chain-caption")).toHaveText("biru → u → uang → ang");
+  });
+
+  test("the WordyChain letter animation can be paused and resumed", async ({ page }) => {
+    await page.goto("/work/#wordychain");
+    const toggle = page.locator("#wordychain .wc-chain-head .loop-toggle");
+    /* the control exists only beside the demo it pauses */
+    await expect(page.getByRole("button", { name: "Pause letter animation" })).toBeVisible();
+    await toggle.click();
+    await expect(page.getByRole("button", { name: "Play letter animation" })).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-label", "Play letter animation");
+    const join = page.locator("#wordychain .chain");
+    await expect.poll(() => join.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+    await toggle.click();
+    await expect(page.getByRole("button", { name: "Pause letter animation" })).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-label", "Pause letter animation");
+    await expect.poll(() => join.evaluate(el => el.getAnimations({ subtree: true }).length)).toBeGreaterThan(0);
+  });
+
+  test("reduced motion leaves the WordyChain words readable and the control hidden", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/work/#wordychain");
+    /* the motion mount has run, so this is a hide, not a not-yet-mounted absence */
+    await expect(page.locator("html")).toHaveClass(/night-motion/);
+    /* the toggle is hidden or never mounted, and no animation hides the chain */
+    await expect(page.locator("#wordychain .wc-chain-head .loop-toggle")).toBeHidden();
+    const chain = page.locator("#wordychain .chain");
+    await expect(chain).toHaveAttribute("aria-label", "biru → uang → angpau");
+    const words = chain.locator(".chain-word");
+    expect(await words.evaluateAll((ns) => ns.map((n) => (n.textContent ?? "").replace(/\s+/g, "")))).toEqual([
+      "biru",
+      "uang",
+      "angpau",
+    ]);
+    expect(
+      await words.evaluateAll((ns) =>
+        ns.every((n) => {
+          const rect = n.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(n).visibility !== "hidden";
+        }),
+      ),
+    ).toBe(true);
   });
 
   test("the index jumps to each chapter, and the anchor lands at its head", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/work/");
     await settle(page);
-    for (const id of ["wordychain", "translator", "bingung"]) {
+    for (const id of ["wordychain", "translator", "discord-mcp", "turn-guard", "bingung"]) {
       await page.locator(`#jmc a[href="#${id}"]`).click();
       await expect(page).toHaveURL(new RegExp(`#${id}$`));
       // At the end of the document the browser clamps to the remaining scroll.
@@ -281,8 +343,13 @@ test.describe("Outside work", () => {
 
   test("moves the current marker between Outside and About on resize", async ({ page }) => {
     await page.goto("/outside/");
+    // Some WebKit builds exclude the scrollbar from media query widths.
+    const gutter = await page.evaluate(() =>
+      matchMedia(`(width: ${innerWidth}px)`).matches ? 0 : innerWidth - document.documentElement.clientWidth,
+    );
     for (const width of [701, 700, 701]) {
-      await page.setViewportSize({ width, height: 800 });
+      await page.setViewportSize({ width: width + gutter, height: 800 });
+      await expect.poll(() => page.evaluate(w => matchMedia(`(width: ${w}px)`).matches, width)).toBe(true);
       const current = page.locator(".x2-bar [aria-current]");
       await expect(current).toHaveCount(1);
       await expect(current).toHaveText(width === 700 ? "About" : "Outside");
@@ -339,16 +406,24 @@ test.describe("motion without JavaScript", () => {
     }
     await page.goto("/work/");
     /* the Work chapters are in document order with no script at all */
-    await expect(page.locator("article.chapter")).toHaveCount(3);
+    await expect(page.locator("article.chapter")).toHaveCount(5);
+    await expect(page.locator('#bingung [data-toggle-panel="before"]')).toBeVisible();
+    await expect(page.locator('#bingung [data-toggle-panel="after"]')).toBeVisible();
     await page.goto("/outside/");
     await expect(page.locator(".song")).toHaveCount(songs.length);
   });
 
   test("keeps every round's text reachable", async ({ page }) => {
     await page.goto("/work/");
-    for (const id of ["bingung", "wordychain", "translator"]) {
+    for (const [id, re] of [
+      ["bingung", /bingung/],
+      ["turn-guard", /dsh-turn-guard/],
+      ["discord-mcp", /discord-mcp/],
+      ["translator", /Caption Translator/],
+      ["wordychain", /WordyChain/],
+    ] as const) {
       const heading = page.locator(`#${id} h2`);
-      await expect(heading).toHaveText(new RegExp(id === "bingung" ? "bingung" : id === "wordychain" ? "WordyChain" : "Caption Translator"));
+      await expect(heading).toHaveText(re);
       await heading.scrollIntoViewIfNeeded();
       await expect(heading).toBeVisible();
     }

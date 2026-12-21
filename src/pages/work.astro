@@ -1,169 +1,189 @@
 ---
 /**
- * Phase 2C · Work.
- *
- * bingung.id leads: the opening, the empty map, the two changes with their two
- * links. WordyChain follows with the two turns the game really produces; the
- * chain, the letters and the sentence around them all come from the one
- * certified example file. Caption Translator closes with its runtime path,
- * derived from docs/ARCHITECTURE.md in its repository.
+ * Selected work: six distinct editorial compositions.
+ * Each chapter uses one dominant room color and one visual mechanism tied
+ * directly to how the project actually works.
  */
 import Shell from "../layouts/Shell.astro";
 import { work } from "../data/copy";
 import { EXAMPLES } from "../data/wordychain-example";
 import { chainCells, chainSentences } from "../data/chain";
 
-const { bingung, wordychain, translator, chapters } = work;
+const { bingung, turnGuard, discordMcp, translator, wordychain, more, chapters } = work;
 
-/** The one chain the Work page shows: the server-started example, labelled. */
 const wc = EXAMPLES.find((e) => e.kind === "server");
-if (!wc) throw new Error("WordyChain example: no server-started chain in examples.ts");
-
-/** The cells, derived by the same function the DOM test uses (content-2c/chain.ts). */
+if (!wc) throw new Error("WordyChain example: no server-started chain");
 const cells = chainCells(wc);
-if (!cells.length) throw new Error("WordyChain chain: no cells");
-
-/**
- * The one paragraph under the chain. Its words and letters are filled from the
- * chain data by the same function the DOM test uses; the words are emphasis,
- * so the printed sentence is exactly the template's sentence, no extra spaces.
- */
 const caption = chainSentences(wc, wordychain.example);
 ---
 
 <Shell
   doc="work"
   title="Selected work — Fikri Muhammad Abdillah"
-  description={bingung.intro[0]}
+  description={work.metaDescription}
 >
   <section class="title" aria-labelledby="work-h" data-section>
-    <h1 id="work-h" class="x2-line"><span class="x2-line" data-line>Selected</span> <span class="x2-line" data-line>work</span></h1>
-    <!--
-      The index carries `id="jmc"`: the Phase 2A page had a JMC chapter there,
-      and old links end in `#jmc`. The chapter is gone, the index is a real
-      target, and no empty focusable element was added. Mapping recorded in
-      notes/phase-2c1-3a-report.md.
-    -->
-    <div class="index" id="jmc">
-      {chapters.map((c) => (
-        <a href={`#${c.id}`}>{c.num} · {c.name}</a>
-      ))}
+    <div class="cover">
+      <h1 id="work-h">
+        <span class="x2-line" data-line>Selected</span>{" "}
+        <span class="x2-line" data-line>work</span>
+      </h1>
+      <svg class="underline" viewBox="0 0 380 36" aria-hidden="true">
+        <path pathLength="1" d="M5 28Q140 3 365 8Q289 12 184 29"/>
+      </svg>
     </div>
+    <nav class="index" id="jmc" aria-label="Projects">
+      {chapters.map((c) => (
+        <a href={`#${c.id}`}>
+          <span class="idx-num">{c.num}</span>
+          <span class="idx-name">{c.name}</span>
+          <span class="idx-kind">{c.kind}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4 20 20M4 20H20V4"/></svg>
+        </a>
+      ))}
+    </nav>
   </section>
 
-  <!-- 01 · bingung.id -->
-  <article class="chapter" id={chapters[0].id} aria-labelledby="bingung-h" data-section>
+  <article class="chapter chapter--bingung" id={chapters[0].id} aria-labelledby="bingung-h" data-section>
     <div class="chapter-open">
-      <div class="chapter-head">
-        <small>{chapters[0].num}</small>
-        <h2 id="bingung-h" class="x2-line"><span class="x2-line" data-line>{chapters[0].name}</span></h2>
-      </div>
-      <div>
-        {bingung.intro.map((p) => (
-          <p>{p}</p>
-        ))}
-      </div>
-    </div>
-
-    <div class="chapter-body">
-      <!-- the two concepts the duplicate check could not tell apart -->
-      <p class="diagram" data-in aria-hidden="true">
-        <span class="diagram-cat">{bingung.empty.diagram.category}</span>
-        <span class="diagram-sub">↳ {bingung.empty.diagram.subtype}</span>
-      </p>
-      <div>
-        <h3>{bingung.empty.heading}</h3>
-        {bingung.empty.paragraphs.map((p) => (
-          <p>{p}</p>
-        ))}
-        <h3>{bingung.changed.heading}</h3>
-        {bingung.changed.paragraphs.map((p) => (
-          <p>{p}</p>
-        ))}
+      <div class="open-left">
+        <h2 id="bingung-h"><span class="x2-line" data-line>{chapters[0].name}</span></h2>
+        <p class="band-meta">{bingung.meta}</p>
+        <p class="band-summary">{bingung.summary}</p>
+        <p class="band-detail">{bingung.detail}</p>
         <p class="refs">
-          {bingung.changed.links.map((link, i) => (
-            <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={link.href} target="_blank" rel="noopener">{link.label}</a></>
+          {bingung.links.map(link => (
+            <a href={link.href} target="_blank" rel="noopener">{link.label}</a>
           ))}
         </p>
       </div>
+
+      <div class="typo-diff" data-visual-toggle data-default-state="before" data-demo>
+        <div class="diff-controls" role="group" aria-label="Compare before and after duplicate check">
+          <button type="button" class="word-tab is-active" data-toggle-btn="before" aria-pressed="true">
+            {bingung.toggle.before.label}
+          </button>
+          <span class="tab-sep" aria-hidden="true">/</span>
+          <button type="button" class="word-tab" data-toggle-btn="after" aria-pressed="false">
+            {bingung.toggle.after.label}
+          </button>
+        </div>
+
+        <div class="diff-stage">
+          <div class="diff-panel diff-panel--before" data-toggle-panel="before">
+            <p class="diff-kicker-hidden visually-hidden">Before fix</p>
+            <div class="sql-demo sql-demo--before">
+              <span class="sql-term">JOIN</span>
+              <span class="sql-line sql-line--before">
+                <span class="sql-op" aria-hidden="true">=</span>
+                <span class="sql-term sql-term--struck">INNER JOIN</span>
+              </span>
+            </div>
+            <p class="diff-caption">{bingung.toggle.before.outcome}</p>
+            <p class="diff-subnote">{bingung.toggle.before.note}</p>
+          </div>
+
+          <div class="diff-panel diff-panel--after" data-toggle-panel="after">
+            <p class="diff-kicker-hidden visually-hidden">After fix</p>
+            <div class="sql-demo sql-demo--after">
+              <span class="sql-term sql-term--cat">JOIN</span>
+              <span class="sql-line sql-line--after">
+                <svg class="sql-elbow" viewBox="0 0 42 52" aria-hidden="true" focusable="false">
+                  <path pathLength="1" d="M6 0 V32 H34" />
+                  <path class="sql-elbow-head" d="M27 25 L35 32 L27 39" />
+                </svg>
+                <span class="sql-term sql-term--sub">INNER JOIN</span>
+              </span>
+            </div>
+            <p class="diff-caption diff-caption--after">{bingung.toggle.after.outcome}</p>
+            <p class="diff-subnote">{bingung.toggle.after.note}</p>
+          </div>
+        </div>
+      </div>
+
     </div>
   </article>
 
-  <!-- 02 · WordyChain -->
-  <article class="chapter chapter--acid" id={chapters[1].id} aria-labelledby="wc-h" data-section>
-    <div class="wc-copy">
-      <div class="chapter-head">
-        <small>{chapters[1].num}</small>
-        <h2 id="wc-h" class="x2-line"><span class="x2-line" data-line>{chapters[1].name}</span></h2>
+  <article class="chapter chapter--guard" id={chapters[1].id} aria-labelledby="guard-h" data-section>
+    <div class="guard-grid">
+      <div class="guard-copy">
+        <h2 id="guard-h" class="x2-line">
+          <span class="x2-line" data-line>dsh-turn-<wbr />guard</span>
+        </h2>
+        <p class="band-meta">{turnGuard.meta}</p>
+        <p class="band-summary">{turnGuard.summary}</p>
+        <p class="band-detail">{turnGuard.detail}</p>
+        <p class="refs">
+          {turnGuard.links.map(link => (
+            <a href={link.href} target="_blank" rel="noopener">{link.label}</a>
+          ))}
+        </p>
       </div>
-      {wordychain.intro.map((p) => (
-        <p>{p}</p>
-      ))}
+      <div class="decision" data-demo>
+        <p>Try closing the last task</p>
+        <label>
+          <input type="checkbox" />
+          <span>Run the tests</span>
+        </label>
+        <svg viewBox="0 0 440 100" fill="none" aria-hidden="true">
+          <path class="branch branch-open" pathLength="1" d="M220 0V25Q220 48 197 48H82Q59 48 59 71V93m-10-10 10 10 10-10"/>
+          <path class="branch branch-closed" pathLength="1" d="M220 0V25Q220 48 243 48H358Q381 48 381 71V93m-10-10 10 10 10-10"/>
+        </svg>
+        <div class="outcomes">
+          <div class="open-task"><span>Task open</span><strong>Steer</strong></div>
+          <div class="done-task"><span>All done</span><strong>Stop</strong></div>
+        </div>
+      </div>
+    </div>
+  </article>
 
-      <h3>{wordychain.example.heading}</h3>
-      <!--
-        The chain, generated from examples.ts. Each join is marked on both sides:
-        `data-join="n"` appears on the word that hands the letters over and on
-        the word that receives them, so the styles key on the join, not on a
-        position that changes when a mark is missing. A mark only exists when it
-        holds letters, and the visible word is the whole word once (head, mark,
-        middle, mark); screen readers get the words as running text from the
-        list's label, so no copy of the words is printed twice.
-      -->
-      <ol class="chain" data-mode={wc.mode} aria-label={`${wc.words.join(" → ")}`}>
-        {cells.map((cell, i) => (
-          <li>
-            <span class="chain-word" aria-hidden="true">
-              {cell.joinIn !== null && <mark class="chain-in" data-join={String(cell.joinIn)}>{cell.inLetters}</mark>}
-              <span class="chain-head">{cell.middle}</span>
-              {cell.joinOut !== null && <mark class="chain-out" data-join={String(cell.joinOut)}>{cell.outLetters}</mark>}
-            </span>
-            {i < cells.length - 1 && <span class="chain-arrow" aria-hidden="true">→</span>}
-          </li>
-        ))}
-      </ol>
-      <!--
-        ONE caption, at body size. The words the game worked from are emphasis;
-        the letters are plain text. Glued parts, so no space is added around an
-        emphasised word: the paragraph reads exactly as the template says.
-      -->
-      <p class="chain-caption">
-        {caption.parts.map((part) => (part.em ? <em>{part.text}</em> : part.text))}
-      </p>
-
-      {wordychain.rest.map((p) => (
-        <p>{p}</p>
-      ))}
+  <article class="chapter chapter--mcp" id={chapters[2].id} aria-labelledby="discord-h" data-section>
+    <div class="mcp-copy">
+      <h2 id="discord-h"><span class="x2-line" data-line>discord-<wbr />mcp</span></h2>
+      <p class="band-meta">{discordMcp.meta}</p>
+      <p class="band-summary">{discordMcp.summary}</p>
+      <p class="band-detail">{discordMcp.detail}</p>
       <p class="refs">
-        {wordychain.links.map((link, i) => (
-          <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={link.href} target="_blank" rel="noopener">{link.label}</a></>
-        ))}
+        {discordMcp.links.map(link => <a href={link.href} target="_blank" rel="noopener">{link.label}</a>)}
       </p>
+    </div>
+    <div class="cache" data-demo>
+      <h3>Local cache limits</h3>
+      <dl class="mcp-limits">
+        {discordMcp.cacheStats.map((stat, i) => (
+          <div style={`--stat-delay: ${i * 100}ms`}>
+            <dt>{stat.label}</dt><dd>{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>{discordMcp.flowLine}</p>
     </div>
   </article>
 
-  <!-- 03 · Caption Translator -->
-  <article class="chapter" id={chapters[2].id} aria-labelledby="tr-h" data-section>
-    <div class="chapter-open">
-      <div class="chapter-head">
-        <small>{chapters[2].num}</small>
-        <h2 id="tr-h" class="x2-line"><span class="x2-line" data-line>Caption</span> <span class="x2-line" data-line>Translator</span></h2>
-      </div>
-      <div>
-        {translator.intro.map((p) => (
-          <p>{p}</p>
+  <article class="chapter chapter--translator" id={chapters[3].id} aria-labelledby="tr-h" data-section>
+    <div class="tr-left" data-demo>
+      <div class="tr-samples" aria-label="Example incoming Japanese messages with translated English captions underneath">
+        {translator.sample.map((pair, i) => (
+          <div class="tr-pair" style={`--cap-delay: ${i * 240}ms`}>
+            <p class="tr-orig" lang="ja">{pair.original}</p>
+            <p class="tr-cap">{pair.caption}</p>
+          </div>
         ))}
       </div>
+
     </div>
 
-    <div class="chapter-body">
-      <!--
-        The runtime path, from docs/ARCHITECTURE.md: the content script observes
-        and gates, the service worker routes, the offscreen document owns both
-        engines, and the caption returns as text. The struck `server` is the
-        claim the architecture exists to keep: no request carries chat text.
-      -->
-      <figure class="route" data-in>
+    <div class="tr-right" data-demo>
+      <h2 id="tr-h" class="x2-line">
+        <span class="x2-line" data-line>Caption</span>{" "}
+        <span class="x2-line" data-line>Translator</span>
+      </h2>
+      <p class="band-meta">{translator.meta}</p>
+      <p class="band-summary">{translator.summary}</p>
+      <p class="band-detail">{translator.detail}</p>
+      <p class="band-note">{translator.note}</p>
+
+      <figure class="route">
         <figcaption class="route-label">{translator.path.label}</figcaption>
         <ol class="route-steps">
           {translator.path.steps.map((step) => (
@@ -174,29 +194,85 @@ const caption = chainSentences(wc, wordychain.example);
           ))}
         </ol>
         <p class="route-end">
-          <s>server</s>
+          <s class="tr-server">server</s>
           <span>{translator.path.end}</span>
         </p>
       </figure>
 
-      <div>
-        <h3>{translator.local.heading}</h3>
-        {translator.local.paragraphs.map((p) => (
-          <p>{p}</p>
+      <p class="refs">
+        {translator.links.map(link => (
+          <a href={link.href} target={link.href.startsWith("https:") ? "_blank" : undefined} rel={link.href.startsWith("https:") ? "noopener" : undefined}>{link.label}</a>
         ))}
-        <h3>{translator.intact.heading}</h3>
-        {translator.intact.paragraphs.map((p) => (
-          <p>{p}</p>
-        ))}
-        <p>{translator.limit}</p>
+      </p>
+    </div>
+  </article>
+
+  <!-- 05 · WordyChain · Full-width Acid room -->
+  <article class="chapter chapter--acid" id={chapters[4].id} aria-labelledby="wc-h" data-section>
+    <div class="wc-copy">
+      <div class="wc-top">
+        <div>
+          <h2 id="wc-h" class="x2-line"><span class="x2-line" data-line>{chapters[4].name}</span></h2>
+        </div>
+        <div class="wc-top-right">
+          <p class="band-summary">{wordychain.summary}</p>
+          <p class="band-meta">{wordychain.meta}</p>
+        </div>
+      </div>
+
+      <div class="wc-stage">
+        <h3 class="wc-chain-head" data-chain-heading>{wordychain.example.heading}</h3>
+        <ol class="chain" data-mode={wc.mode} aria-label={`${wc.words.join(" → ")}`}>
+          {cells.map((cell, i) => (
+            <li>
+              <span class="chain-word" aria-hidden="true">
+                {cell.joinIn !== null && <mark class="chain-in" data-join={String(cell.joinIn)}>{cell.inLetters}</mark>}
+                <span class="chain-head">{cell.middle}</span>
+                {cell.joinOut !== null && <mark class="chain-out" data-join={String(cell.joinOut)}>{cell.outLetters}</mark>}
+              </span>
+              {i < cells.length - 1 && <span class="chain-arrow" aria-hidden="true">→</span>}
+            </li>
+          ))}
+        </ol>
+        <p class="chain-caption">
+          {caption.parts.map((part) => (part.em ? <em>{part.text}</em> : part.text))}
+        </p>
+      </div>
+
+      <div class="wc-foot">
+        <p class="band-detail">{wordychain.detail}</p>
+
         <p class="refs">
-          {translator.links.map((link, i) => (
-            <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={link.href} target="_blank" rel="noopener">{link.label}</a></>
+          {wordychain.links.map(link => (
+            <a href={link.href} target="_blank" rel="noopener">{link.label}</a>
           ))}
         </p>
       </div>
     </div>
   </article>
+
+  <!-- 06 · Tools & archive · Paper 4/8 split -->
+  <section class="more-work" id="more" aria-labelledby="more-h" data-section>
+    <h2 id="more-h" class="x2-line">
+      <span class="x2-line" data-line>Tools &amp;</span>{" "}
+      <span class="x2-line" data-line>archive</span>
+    </h2>
+    <ul class="more-list">
+      {more.items.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            target={item.external ? "_blank" : undefined}
+            rel={item.external ? "noopener" : undefined}
+          >
+            <strong class="more-name">{item.name}</strong>
+            <span class="more-meta">{item.meta}</span>
+            <span class="more-tag">{item.tag}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </Shell>
 
 <style>
@@ -209,189 +285,607 @@ const caption = chainSentences(wc, wordychain.example);
     white-space: nowrap;
   }
 
-  /* ---- page title and index ---- */
   .title {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
     gap: 5vw;
     align-items: center;
-    padding: var(--x2-space) var(--x2-pad);
+    padding: clamp(2.5rem, 4.4vw, 5rem) var(--x2-pad);
+    overflow: hidden;
   }
-
-  .index {
-    display: grid;
-    gap: 0;
-    font-family: var(--x2-mono);
-    font-size: clamp(0.85rem, 1.1vw, 1.15rem);
-    font-weight: 500;
+  .title h1 {
+    font-size: min(8.65vw, 11.2rem);
+    line-height: .9;
+    font-weight: 640;
+    letter-spacing: -.052em;
+    text-wrap: initial;
   }
-
+  .title h1 span + span { color: var(--x2-blue); padding-left: 17%; }
+  .underline {
+    display: block;
+    width: 68%;
+    margin: .3em 0 0 15%;
+    fill: none;
+    stroke: var(--x2-blue);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
   .index a {
-    padding: 0.55em 0;
+    display: grid;
+    grid-template-columns: 2ch minmax(0, 1fr) auto 1.6rem;
+    gap: .14rem 1.4vw;
+    align-items: center;
+    padding: clamp(.85rem, 1.55vw, 1.85rem) .45rem;
     border-bottom: var(--x2-line);
     text-decoration: none;
   }
-
-  .index a:first-child {
-    border-top: var(--x2-line);
+  .index a:first-child { border-top: var(--x2-line); }
+  .idx-num, .idx-kind { font: 500 clamp(.8rem, 1vw, 1rem)/1.35 var(--x2-mono); }
+  .idx-num { color: var(--x2-blue); }
+  .idx-name { overflow-wrap: anywhere; font-size: clamp(1.4rem, 2.55vw, 3rem); font-weight: 590; letter-spacing: -.035em; line-height: 1.06; }
+  .index svg { width: 100%; stroke: var(--x2-blue); stroke-width: 1.75; fill: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .underline path { stroke-dasharray: 1; animation: elbow-draw 560ms ease-out 340ms backwards; }
+    .index svg { transition: transform .22s ease-out; }
+    .index a:is(:hover,:focus-visible) svg { transform: translate(.15em,.15em); }
   }
 
-  /* ---- a chapter ---- */
   .chapter {
-    padding: var(--x2-space) var(--x2-pad);
+    border-top: var(--x2-line);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .chapter h2 {
+    font-size: clamp(2.55rem, 6.3vw, 8rem);
+    line-height: .94;
+    letter-spacing: -.045em;
+  }
+  .chapter .band-summary { margin-top: 1.4rem; }
+  .chapter .band-detail { margin-top: .9rem; }
+  .band-summary {
+    font-size: clamp(1.16rem, 1.48vw, 1.6rem);
+    line-height: 1.42;
+    letter-spacing: -0.015em;
+    max-width: 48ch;
+  }
+
+  .band-detail {
+    font-size: clamp(1rem, 1.1vw, 1.16rem);
+    line-height: 1.5;
+    max-width: 50ch;
+  }
+
+  .band-meta {
+    margin-top: 0.9rem;
+    max-width: 54ch;
+    font-family: var(--x2-mono);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .band-note {
+    font-family: var(--x2-mono);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: color-mix(in srgb, var(--x2-ink) 76%, transparent);
+    max-width: 50ch;
+  }
+
+  .chapter .refs {
+    display: flex;
+    gap: .4rem 1.25rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+    max-width: none;
+    font: 600 .9rem/1.8 var(--x2-mono);
+    letter-spacing: 0;
+  }
+  .refs a { text-decoration: underline; text-underline-offset: .24em; }
+
+  .chapter-open, .guard-grid, .chapter--mcp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2.5rem 7vw;
+    padding: min(4.6vw, 4.75rem) var(--x2-pad);
+  }
+
+  .chapter--bingung { color: white; background: var(--x2-blue); }
+  .chapter--bingung .refs a:hover { color: var(--x2-acid); }
+  .typo-diff { min-width: 0; }
+  .diff-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.6rem;
+    font-family: var(--x2-mono);
+    font-size: 0.94rem;
+    font-weight: 600;
+  }
+
+  .word-tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: white;
+    font: inherit;
+    min-height: 44px;
+    padding: 0.25rem 0.15rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+
+  .word-tab:hover,
+  .word-tab:focus-visible {
+    color: var(--x2-acid);
+  }
+
+  .word-tab.is-active {
+    color: var(--x2-acid);
+    border-bottom-color: currentColor;
+  }
+
+  .word-tab:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .tab-sep {
+    color: color-mix(in srgb, white 40%, transparent);
+  }
+
+  .typo-diff:not([data-enhanced]) .diff-controls {
+    display: none;
+  }
+
+  .typo-diff:not([data-enhanced]) .diff-kicker-hidden {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--x2-acid);
+    font: 600 .95rem/2 var(--x2-mono);
+  }
+
+  .diff-panel[hidden] {
+    display: none;
+  }
+
+  .typo-diff:not([data-enhanced]) .diff-panel + .diff-panel {
+    margin-top: 2.6rem;
+    padding-top: 2rem;
     border-top: var(--x2-line);
   }
 
-  .chapter-open,
-  .chapter-body {
+  .sql-demo {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.08fr);
-    gap: 5vw;
-    align-items: start;
+    gap: 0.18em;
+    font-size: clamp(2rem, 5vw, 6rem);
+    font-weight: 650;
+    line-height: 0.98;
+    letter-spacing: -0.055em;
   }
 
-  .chapter-body {
-    margin-top: 3rem;
+  .sql-line {
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+    flex-wrap: nowrap;
   }
 
-  .chapter-head small {
+  .sql-op {
+    color: color-mix(in srgb, white 85%, transparent);
+    font-weight: 500;
+  }
+
+  .sql-term--struck {
+    position: relative;
+    display: inline-block;
+  }
+
+  .sql-term--struck::after {
+    content: "";
+    position: absolute;
+    left: -0.04em;
+    right: -0.04em;
+    top: 52%;
+    height: clamp(4px, 0.45vw, 7px);
+    background: var(--x2-acid);
+    transform-origin: left center;
+  }
+
+  .sql-line--after {
+    padding-left: 0.28em;
+  }
+
+  .sql-elbow {
+    width: clamp(28px, 3vw, 44px);
+    height: clamp(34px, 3.6vw, 54px);
+    flex: none;
+    overflow: visible;
+    transform: translateY(-0.22em);
+  }
+
+  .sql-elbow path {
+    fill: none;
+    stroke: white;
+    stroke-width: 4;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .sql-elbow .sql-elbow-head {
+    stroke-dasharray: none;
+  }
+
+  .sql-term--sub {
+    color: var(--x2-acid);
+  }
+
+  .diff-caption {
+    margin-top: 1.4rem;
+    max-width: 52ch;
+    font-family: var(--x2-mono);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: white;
+  }
+
+  .diff-caption--after {
+    color: var(--x2-acid);
+  }
+
+  .diff-subnote {
+    margin-top: 0.6rem;
+    max-width: 48ch;
+    font-size: 0.98rem;
+    line-height: 1.48;
+    color: color-mix(in srgb, white 92%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .typo-diff[data-demo-inview][data-state="before"] .sql-term--struck::after {
+      animation: strike-in 240ms cubic-bezier(0.22, 0.72, 0.2, 1) both;
+    }
+
+    html:not(.motion-off) .typo-diff[data-demo-inview][data-state="after"] .sql-term--sub {
+      animation: shift-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    html:not(.motion-off) .typo-diff[data-demo-inview][data-state="after"] .sql-elbow path:first-child {
+      animation: elbow-draw 300ms cubic-bezier(0.22, 0.72, 0.2, 1) 180ms backwards;
+    }
+
+    @keyframes strike-in {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @keyframes shift-in {
+      from { opacity: 0.2; transform: translate(-0.28em, -0.22em); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes elbow-draw {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+  }
+
+  .chapter--guard { background: var(--x2-ink); color: white; }
+  .guard-grid { align-items: center; }
+  .guard-copy { order: 2; }
+  .guard-copy h2 { font-size: clamp(2.35rem, 5.5vw, 7rem); }
+  .guard-copy .refs a:hover { color: var(--x2-acid); }
+  .decision { width: 100%; max-width: 38rem; align-self: center; }
+  .decision p, .outcomes span, .cache h3, .cache p {
+    font: 500 clamp(.8125rem, 1.05vw, 1rem)/1.4 var(--x2-mono);
+    letter-spacing: 0;
+  }
+  .decision label {
+    margin-top: .7rem;
+    padding-block: .7rem;
+    display: flex;
+    align-items: center;
+    gap: .45em;
+    font-size: clamp(1.9rem, 3.8vw, 4.4rem);
+    line-height: 1.1;
+    letter-spacing: -.04em;
+    font-weight: 560;
+    cursor: pointer;
+    border-block: 1px solid #ffffff70;
+  }
+  .decision input {
+    margin: 0;
+    flex-shrink: 0;
+    font: inherit;
+    appearance: none;
+    width: .92em;
+    height: .92em;
+    border: .055em solid var(--x2-acid);
+    cursor: pointer;
+  }
+  .decision input:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+  .decision input:checked {
+    background: var(--x2-acid) url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m3 12 6 6L21 5' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E") center/95% no-repeat;
+  }
+  .decision input:checked + span { text-decoration: line-through; }
+  .decision svg { width: 100%; display: block; margin-bottom: .8rem; }
+  .branch { stroke: #ffffff50; stroke-width: 2; }
+  .outcomes { display: flex; justify-content: space-between; gap: 1rem; }
+  .outcomes div { min-width: 0; display: grid; gap: .35rem; color: #b3b3af; }
+  .outcomes strong { font-size: min(clamp(2.65rem, 6vw, 7rem), 14vw); line-height: .94; font-weight: 610; letter-spacing: -.045em; }
+  .decision:not(:has(:checked)) .open-task, .decision:has(:checked) .done-task {
+    color: var(--x2-acid);
+  }
+  .decision:not(:has(:checked)) .branch-open, .decision:has(:checked) .branch-closed {
+    stroke: var(--x2-acid);
+    stroke-width: 4;
+  }
+
+  .cache { align-self: center; }
+  .mcp-limits { margin: 1rem 0; border-top: var(--x2-line); }
+  .mcp-limits div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem 1rem;
+    flex-wrap: wrap;
+    border-bottom: var(--x2-line);
+    padding: .8rem 0;
+  }
+  .mcp-limits dt { font-size: clamp(1rem,1.4vw,1.4rem); }
+  .mcp-limits dd {
+    margin: 0;
+    font-size: clamp(2.5rem, 4.8vw, 5rem);
+    font-weight: 610;
+    line-height: .95;
+    letter-spacing: -.04em;
     color: var(--x2-blue);
   }
 
-  .chapter h2 {
-    font-size: clamp(3.4rem, 7vw, 9rem);
-    line-height: 0.86;
-    letter-spacing: -0.06em;
+  @media (prefers-reduced-motion: no-preference) {
+    .decision[data-demo-inview]:not(:has(:checked)) .branch-open,
+    .decision[data-demo-inview]:has(:checked) .branch-closed {
+      stroke-dasharray: 1;
+      animation: elbow-draw 440ms ease-out backwards;
+    }
+    .outcomes div { transition: color .2s ease-out; }
+    .cache[data-demo-inview] .mcp-limits dd {
+      animation: stat-in 420ms cubic-bezier(.16,1,.3,1) var(--stat-delay) backwards;
+    }
+    @keyframes stat-in { from { opacity: 0; transform: translateY(12px); } }
   }
 
-  .chapter h3 {
-    margin-bottom: 1rem;
+  /* ---- 04 · Caption Translator (Vertical 54/46 split) ---- */
+  .chapter--translator {
+    display: grid;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
   }
 
-  .chapter p + h3 {
-    margin-top: 2em;
+  .tr-left {
+    background: var(--x2-blue);
+    color: white;
+    padding: calc(var(--x2-space) * 1.15) var(--x2-pad);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.7rem;
+    min-width: 0;
   }
 
-  /* the opening panel of the first chapter carries the cobalt field */
-  .chapter-open {
-    padding: 0;
+  .tr-samples {
+    display: grid;
+    gap: 1.7rem;
   }
 
-  /* the opening of the first chapter is the cobalt field itself */
-  #bingung {
-    padding-top: 0;
+  .tr-pair {
+    display: grid;
+    gap: 0.45rem;
   }
 
-  #bingung .chapter-open {
-    padding: var(--x2-space) var(--x2-pad);
-    margin: 0 calc(var(--x2-pad) * -1) 0;
+  .tr-orig {
+    font-size: clamp(2.4rem, 4.5vw, 5.4rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: white;
+    font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Inter Tight", sans-serif;
+    max-width: none;
+  }
+
+  .tr-pair .tr-cap {
+    margin-top: 0;
+    font-size: clamp(1.7rem, 3.2vw, 3.8rem);
+    font-weight: 620;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: var(--x2-acid);
+    max-width: none;
+  }
+
+  .tr-right {
+    background: var(--x2-paper);
+    color: var(--x2-ink);
+    padding: clamp(2.25rem, 4vw, 4.5rem) var(--x2-pad);
+    min-width: 0;
+  }
+
+  .tr-right h2 {
+    font-size: clamp(2.6rem, 4.8vw, 5.4rem);
+  }
+
+  .tr-right .band-meta {
+    color: color-mix(in srgb, var(--x2-ink) 74%, transparent);
+  }
+
+  .tr-right .band-note {
+    margin-top: 0.9rem;
+  }
+
+  .route {
+    margin: 2rem 0 0;
+  }
+
+  .route-label {
+    margin-bottom: 0.8rem;
+    font-family: var(--x2-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .route-steps {
+    border-top: var(--x2-line);
+  }
+
+  .route-step {
+    display: grid;
+    grid-template-columns: minmax(7rem, 0.38fr) minmax(0, 1fr);
+    gap: 0.3rem 1rem;
+    align-items: baseline;
+    padding: 0.65rem 0;
+    border-bottom: var(--x2-line);
+  }
+
+  .route-name {
+    justify-self: start;
+    font-family: var(--x2-mono);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .route-note {
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .route-step--engine .route-name {
+    padding: 0 0.35em;
     background: var(--x2-blue);
     color: white;
   }
 
-  #bingung .chapter-open small {
-    color: var(--x2-acid);
-  }
-
-  /* the JOIN / INNER JOIN drawing */
-  .diagram {
-    font-size: clamp(2rem, 4vw, 6rem);
-    font-weight: 650;
-    line-height: 1.1;
-    letter-spacing: -0.055em;
-    max-width: none;
-  }
-
-  .diagram-sub {
-    display: block;
-    margin-left: 0.45em;
-    color: var(--x2-blue);
-  }
-
-  .refs {
-    margin-top: 2rem;
-    font-family: var(--x2-mono);
-    font-size: 0.94rem;
-    font-weight: 500;
-    letter-spacing: 0;
-  }
-
-  /* ---- WordyChain, on the acid field ---- */
-  #wordychain {
+  .route-step--caption .route-name {
+    padding: 0 0.35em;
     background: var(--x2-acid);
   }
 
-  /* WordyChain opens like a chapter, not a column: name in the left column,
-     the story in the reading column, the two turns full width under them */
-  .wc-copy {
+  .route-end {
     display: grid;
-    gap: 0 clamp(1.6rem, 4vw, 4rem);
-  }
-
-  .wc-copy > * {
-    max-width: 54ch;
-  }
-
-  .wc-copy > .chapter-head,
-  .wc-copy > h3,
-  .wc-copy > .chain,
-  .wc-copy > .chain-caption,
-  .wc-copy > .refs {
+    gap: 0.45rem;
+    margin-top: 1.5rem;
     max-width: none;
   }
 
-  @media (min-width: 701px) {
-    .wc-copy {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.08fr);
+  .route-end s {
+    justify-self: start;
+    font-family: var(--x2-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    position: relative;
+  }
+
+  .route-end s::after {
+    content: "";
+    position: absolute;
+    left: -0.1em;
+    right: -0.1em;
+    top: 52%;
+    height: 2px;
+    background: var(--x2-ink);
+    transform-origin: left center;
+  }
+
+  .route-end span {
+    max-width: 14ch;
+    font-size: clamp(1.7rem, 2.5vw, 2.7rem);
+    font-weight: 620;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .tr-left[data-demo-inview] .tr-cap {
+      animation: cap-wipe 380ms cubic-bezier(0.22, 0.72, 0.2, 1) var(--cap-delay, 0ms) backwards;
     }
 
-    .wc-copy > .chapter-head {
-      grid-row: 1 / span 2;
+    html:not(.motion-off) .tr-right[data-demo-inview] .route-end s::after {
+      animation: strike-in 260ms cubic-bezier(0.22, 0.72, 0.2, 1) 660ms backwards;
     }
 
-    .wc-copy > h3,
-    .wc-copy > .chain,
-    .wc-copy > p,
-    .wc-copy > .refs {
-      grid-column: 2;
+    @keyframes cap-wipe {
+      from { clip-path: inset(-10% 100% -10% 0); }
+      to { clip-path: inset(-10% 0 -10% 0); }
     }
+  }
+
+  /* ---- 05 · WordyChain (Full-width Acid) ---- */
+  .chapter--acid {
+    background: var(--x2-acid);
+    color: var(--x2-ink);
+    padding: calc(var(--x2-space) * 1.1) var(--x2-pad);
+  }
+
+  .wc-copy {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.6rem);
+  }
+
+  .wc-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem 5vw;
+    align-items: end;
+  }
+
+  .wc-top-right .band-meta {
+    color: color-mix(in srgb, var(--x2-ink) 78%, transparent);
+  }
+
+  .wc-stage {
+    padding-block: clamp(1rem, 2.5vw, 2.4rem);
+    border-block: var(--x2-line);
+  }
+
+  .wc-chain-head {
+    font-family: var(--x2-mono);
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   .chain {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.2em 0.45em;
-    margin: 0.65em 0;
-    font-size: clamp(1.5rem, 3.25vw, 4.5rem);
-    font-weight: 600;
-    line-height: 1.3;
+    gap: 0.15em 0.35em;
+    margin: 0.35em 0;
+    font-size: clamp(2.4rem, 6.8vw, 9rem);
+    font-weight: 640;
+    line-height: 1.15;
     letter-spacing: -0.055em;
   }
 
   .chain li {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.45em;
+    gap: 0.35em;
   }
 
   .chain-word {
     display: inline-flex;
     align-items: baseline;
     position: relative;
-    /* the two marks of one word must not split across lines mid-join */
     white-space: nowrap;
   }
 
-  /*
-    The letters the server asked for, marked on both sides of each join.
-    - One piece of a join always looks the same, wherever it appears: "u" is
-      cobalt in biru and cobalt in uang, "ang" is ink in uang and ink in angpau.
-    - The two pieces of one word are the two different styles, so the eye can
-      see where one word stops handing letters over and the other starts.
-    The caption names both colours, so colour is never the only clue. Keyed on
-    `data-join`, never on the position of a mark inside its word.
-  */
   .chain .chain-out[data-join="0"],
   .chain .chain-in[data-join="0"] {
     background: var(--x2-blue);
@@ -405,179 +899,156 @@ const caption = chainSentences(wc, wordychain.example);
   }
 
   .chain-arrow {
-    font-weight: 500;
+    font-weight: 480;
   }
 
-  /*
-    The caption is a reading line, not a label: body size and the page's own
-    body colour. The emphasised words are set in the display face's heavier
-    weight, which is emphasis inside the same sentence, not a new style.
-  */
   .chain-caption {
-    font-size: inherit;
-    line-height: 1.46;
-    letter-spacing: inherit;
-    color: var(--x2-ink);
+    margin-top: 0.6rem;
+    font-family: var(--x2-mono);
+    font-size: 0.88rem;
+    color: color-mix(in srgb, var(--x2-ink) 80%, transparent);
+    max-width: none;
   }
 
   .chain-caption em {
     font-style: normal;
-    font-weight: 580;
-  }
-
-  /* ---- Caption Translator ---- */
-  .route {
-    margin: 0;
-    font-size: 0.95rem;
-  }
-
-  .route-label {
-    margin-bottom: 0.9rem;
-    font-family: var(--x2-mono);
-    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    color: var(--x2-ink);
   }
 
-  .route-steps {
+  .wc-foot {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .wc-foot .refs {
+    margin-top: 0.6rem;
+  }
+
+  /* ---- 06 · Tools & archive (Paper 4/8) ---- */
+  .more-work {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 2rem 5vw;
+    padding: var(--x2-space) var(--x2-pad);
+    border-top: var(--x2-line);
+    background: var(--x2-paper);
+  }
+
+  .more-work h2 {
+    font-size: clamp(2.5rem, 5.2vw, 5.4rem);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+
+  .more-list {
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
     border-top: var(--x2-line);
   }
 
-  .route-step {
+  .more-list a {
     display: grid;
-    grid-template-columns: minmax(6.6rem, 0.38fr) 1fr;
-    gap: 0.3rem 1rem;
-    padding: 0.58rem 0;
+    grid-template-columns: minmax(9rem, 0.42fr) minmax(0, 1fr) auto;
+    gap: 0.4rem 1.2rem;
+    align-items: baseline;
+    padding: 1.05rem 0.35rem;
     border-bottom: var(--x2-line);
+    text-decoration: none;
+    min-height: 48px;
   }
 
-  .route-name {
-    justify-self: start;
+  .more-name {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .more-meta {
     font-family: var(--x2-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.8125rem;
+    color: color-mix(in srgb, var(--x2-ink) 76%, transparent);
   }
 
-  .route-note {
-    font-size: 0.95rem;
-    line-height: 1.35;
-  }
-
-  /*
-    Two steps are filled because they are the ones that handle the message: the
-    engine in cobalt, the caption in acid. The rest stay as rules, so the figure
-    reads as a ledger rather than a row of buttons.
-  */
-  .route-step--engine .route-name {
-    padding: 0 0.35em;
-    background: var(--x2-blue);
-    color: white;
-  }
-
-  .route-step--caption .route-name {
-    padding: 0 0.35em;
-    background: var(--x2-acid);
-  }
-
-  /*
-    The claim is set as display type, not fine print: it is the invariant the
-    whole architecture is arranged around. The struck `server` is its label.
-  */
-  .route-end {
-    display: grid;
-    gap: 0.45rem;
-    margin-top: 1.3rem;
-  }
-
-  .route-end s {
-    justify-self: start;
+  .more-tag {
     font-family: var(--x2-mono);
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    color: var(--x2-blue);
+    text-align: right;
   }
 
-  .route-end span {
-    max-width: 12ch;
-    font-size: clamp(1.7rem, 2.4vw, 2.7rem);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.045em;
+  .more-list a:is(:hover, :focus-visible) {
+    color: var(--x2-ink);
   }
 
-  /* ---- tablet ---- */
-  @media (max-width: 930px) {
-    .chapter-open,
-    .chapter-body,
-    .title {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  .more-list a:is(:hover, :focus-visible) .more-tag {
+    color: var(--x2-ink);
+  }
+
+  @media (max-width: 1000px) {
+    .index a { grid-template-columns: 2ch minmax(0, 1fr) 1.1rem; column-gap: .75rem; }
+    .idx-kind { grid-column: 2; }
+    .index svg { grid-area: 1 / 3 / 3 / 4; }
+    .more-work { grid-template-columns: minmax(0, 1fr); }
+    .route-step { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+  }
+  @media (max-width: 800px) {
+    .chapter-open, .guard-grid, .chapter--mcp, .chapter--translator, .wc-top {
+      grid-template-columns: minmax(0, 1fr);
     }
+    .guard-copy, .tr-right { order: -1; }
+    .chapter-open, .guard-grid, .chapter--mcp { padding-block: 2.5rem; }
+    .decision { min-width: 0; max-width: 30rem; justify-self: center; }
+    .tr-left { padding-block: 2.5rem; }
+    .tr-samples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .tr-pair .tr-cap { font-size: clamp(1.15rem, 4.8vw, 2rem); }
+    .tr-orig { font-size: 6.1vw; }
+    .chapter h2, .guard-copy h2, .tr-right h2 { font-size: clamp(2.3rem, 12vw, 3.8rem); }
+    .sql-demo { font-size: clamp(2rem, 11vw, 3.5rem); }
   }
 
-  /* ---- phone ---- */
   @media (max-width: 700px) {
-    .title,
-    .chapter-open,
-    .chapter-body {
-      grid-template-columns: 100%;
-      gap: 1.5rem;
-    }
-
-    .chapter-body {
-      margin-top: 2rem;
-    }
-
-    .chapter h2 {
-      font-size: clamp(2.8rem, 14vw, 4.6rem);
-    }
-
-    /* the drawing is decoration in a margin; on a phone it only takes space */
-    .diagram {
-      display: none;
-    }
-
-    /*
-      On a phone the WordyChain chapter is one column, so every block would sit
-      0 px from the next. Measured: the name, the opening paragraph, the chain
-      heading and its first paragraph each get 20 px, and the two text blocks
-      around the chain get 24 px.
-    */
-    .wc-copy {
-      row-gap: 20px;
-    }
-
-    /* the name hands over to the opening paragraph at 20px */
-    .wc-copy > .chapter-head + p,
-    .wc-copy > .chapter-head + p + p,
-    .chain-caption + p {
-      margin-top: 0;
-    }
-
-    /*
-      The chain and its caption sit in the grid's own rows (20px apart), and the
-      chain keeps 16px between its glyphs and the rows around it. `.chain` is a
-      flex container whose single line is taller than the frame the font asks
-      for, so the measured gap is 20px + 16px + 0.25em of line box: 52px above
-      and 36px below at 390, which is the spacing the eye reads.
-    */
-    .wc-copy > .chapter-head + p + p + h3 {
-      margin-top: 40px;
-    }
+    .title { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-block: 2rem; }
+    .title h1 { font-size: 13.8vw; display: flex; gap: .2em; }
+    .title h1 span + span { padding-left: 0; }
+    .underline { width: 34%; margin: .15rem 0 0 54%; }
+    .index a { padding: .85rem .2rem; }
+    .idx-kind { display: none; }
+    .index svg { grid-area: 1 / 3; }
 
     .chain {
-      margin: 16px 0 0;
-      font-size: 7vw;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.12em;
+      font-size: clamp(2.8rem, 14vw, 4.4rem);
     }
 
-    .chain-caption {
-      margin: 0;
+    .chain li {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.05em;
     }
 
-    .route-step {
-      grid-template-columns: 100%;
-      gap: 0.15rem;
+    .chain-arrow {
+      transform: rotate(90deg);
+      font-size: 0.55em;
+      margin-left: 0.25em;
+      line-height: 0.9;
+    }
+
+  }
+
+  @container (max-width: 38rem) {
+    .more-list a {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.2rem 0.8rem;
+    }
+
+    .more-meta {
+      grid-column: 1 / -1;
+      grid-row: 2;
     }
   }
 </style>

@@ -1,316 +1,1035 @@
 ---
 import Shell from "../layouts/Shell.astro";
-import { about } from "../data/copy";
+import { about, person } from "../data/copy";
+import { archive, summary } from "../data/challenges";
 
-const BASE = "/";
-const { name, team, agents, outside } = about;
-const differs = name.pair.differs;
+const { name, experience, recognition, credentials, workflow, outside } = about;
+
+/** Live tally groups from the challenge archive so counts and marks stay truthful. */
+const totalChallenges = archive.length;
+const categoryGroups = [
+  { label: "Reverse", tone: "cobalt", items: archive.filter((c) => /^Reverse/i.test(c.category)) },
+  { label: "Pwn", tone: "acid", items: archive.filter((c) => c.category === "Binary Exploitation") },
+  { label: "Web", tone: "white", items: archive.filter((c) => c.category === "Web") },
+  { label: "Blockchain", tone: "tint", items: archive.filter((c) => c.category === "Blockchain") },
+].filter((g) => g.items.length > 0);
+
+const difficultySummary = [
+  { label: "Hard", count: archive.filter((c) => c.difficulty === "Hard").length },
+  { label: "Medium", count: archive.filter((c) => c.difficulty === "Medium").length },
+  { label: "Easy", count: archive.filter((c) => c.difficulty === "Easy").length },
+  { label: "Beginner", count: archive.filter((c) => c.difficulty === "Beginner").length },
+]
+  .filter((d) => d.count > 0)
+  .map((d) => `${d.count} ${d.label}`)
+  .join(" · ");
+
+const pct = (n: number, total: number) => `${((n / total) * 100).toFixed(2)}%`;
+const [leadAward, ...otherAwards] = recognition.awards;
 ---
 
-<Shell doc="about" title={`About — Fikri Muhammad Abdillah`} description={name.body}>
-  <!-- 01 · the name -->
-  <section class="alias" id={name.id} aria-labelledby="name-h" data-section>
-    <div class="alias-type">
-      <h1 id="name-h" class="x2-line"><span class="x2-line" data-line>{name.heading}</span></h1>
-      <p class="alias-body" data-in>{name.body}</p>
+<Shell
+  doc="about"
+  title="About — Fikri Muhammad Abdillah"
+  description={about.metaDescription}
+>
+  <section class="identity alias" id={name.id} aria-labelledby="name-h" data-section>
+    <div class="identity-copy">
+      <h1 id="name-h">
+        <span class="x2-line" data-line><span class="initials">FI</span>kri Muhammad</span>{" "}
+        <span class="x2-line" data-line><span class="initials">Ab</span>dillah</span>
+      </h1>
       <p class="elevator" data-in>{name.intro}</p>
     </div>
-    <!--
-      FIaB → FlaB, set in the mono so the two glyphs stand on one width. The
-      letter that changes is marked once in each word; the arrows are decoration.
-    -->
-    <p class="glyph">
-      <span class="glyph-word" role="img" aria-label="F, capital I, a, B">
-        {name.pair.typed.slice(0, differs)}<b>{name.pair.typed[differs]}</b>{name.pair.typed.slice(differs + 1)}
-      </span>
-      <span class="glyph-arrow" aria-hidden="true">→</span>
-      <span class="glyph-word" role="img" aria-label="F, lowercase l, a, B">
-        {name.pair.read.slice(0, differs)}<b>{name.pair.read[differs]}</b>{name.pair.read.slice(differs + 1)}
-      </span>
-    </p>
-  </section>
-
-  <!-- 02 · the team -->
-  <section class="tamu" id={team.id} aria-labelledby="team-h" data-section>
-    <div class="tamu-copy">
-      <h2 id="team-h" class="x2-line"><span class="x2-line" data-line>{team.heading}</span></h2>
-      {team.paragraphs.map((p) => (
-        <p>{p}</p>
-      ))}
-    </div>
-    <figure class="tamu-art">
-      <img src="/art/x/garden-wide.webp" alt="A printed garden in cobalt, acid and magenta, cropped by the edge of the field." loading="lazy" decoding="async" />
+    <figure class="alias-origin">
+      <div class="alias-flow">
+        <span class="alias-first" data-in>F<mark>I</mark>aB</span>
+        <svg class="alias-arrow" viewBox="0 0 140 90" fill="none" aria-hidden="true">
+          <path pathLength="1" d="M5 10C52 1 104 10 122 79M91 62Q111 71 123 81L133 47" />
+        </svg>
+        <span class="alias-stamp">{name.alias}<svg viewBox="0 0 230 25" fill="none" aria-hidden="true">
+          <path pathLength="1" d="M4 19Q85 3 226 8Q171 12 127 21" />
+        </svg></span>
+      </div>
+      <figcaption data-in>{name.aliasNote}</figcaption>
     </figure>
   </section>
 
-  <!-- 03 · working with an agent -->
-  <section class="x2-spread" id={agents.id} aria-labelledby="agents-h" data-section>
-    <h2 id="agents-h" class="x2-line"><span class="x2-line" data-line>When an agent</span> <span class="x2-line" data-line>gets stuck</span></h2>
-    <div>
-      {agents.paragraphs.map((p) => (
-        <p>{p}</p>
+  <section class="exp" id={experience.id} aria-labelledby="exp-h" data-section>
+    <div class="exp-top">
+      <h2 id="exp-h"><span class="x2-line" data-line>{experience.heading}</span></h2>
+      <span>{person.location}</span>
+    </div>
+    <div class="timeline" data-timeline data-demo>
+      <div class="tl-axis" aria-hidden="true">
+        <span>Role &amp; team</span>
+        <div>{experience.years.map(y => <span>{y.label}</span>)}</div>
+        <span>Period</span>
+      </div>
+      <ul class="tl-rows">
+        {experience.items.map((item, idx) => (
+          <li style={`--row-delay: ${idx * 55}ms`}>
+            <button type="button" class="tl-row" disabled data-tl-row data-role={item.role}
+              data-org={item.org} data-mode={item.mode}
+              data-note={item.note ?? ""} aria-pressed="false">
+              <span class="tl-head">
+                <strong>{item.org}</strong>
+                <span>{item.role}</span>
+                <span class="tl-meta-inline">{item.mode}{item.note ? ` · ${item.note}` : ""}</span>
+              </span>
+              <span class="tl-axis-row" aria-hidden="true">
+                {experience.years.map(y => <i style={`left: ${pct(y.offset, experience.totalMonths)}`}></i>)}
+                <span class={`tl-span tl-span--${item.kind}`}
+                  style={`left:${pct(item.start, experience.totalMonths)};width:${pct(item.end-item.start, experience.totalMonths)}`}></span>
+              </span>
+              <span class="tl-period">{item.period}</span>
+            </button>
+            <div data-tl-slot>
+              {idx === 0 && <p class="tl-detail" data-tl-detail aria-live="polite"><strong class="visually-hidden"></strong><span></span></p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 03 · Competitions & CTF (Ink 5/7 + 22 Printed Tally Marks) -->
+  <section class="rec" id={recognition.id} aria-labelledby="rec-h" data-section>
+    <div class="rec-top" data-demo>
+      <div class="rec-hero-award">
+        <h2 id="rec-h" class="visually-hidden">{recognition.heading}</h2>
+        <p class="mega-rank">{leadAward.rank}</p>
+        <p class="lead-award-name">
+          {leadAward.event}
+        </p>
+        <p class="lead-award-meta">{leadAward.meta}</p>
+        <ul class="lead-proof">
+          {recognition.proofs.map((proof) => (
+            <li><a href={proof.href}>{proof.label} — {proof.caption}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="rec-list-col">
+        <p class="rec-col-label" aria-hidden="true">{recognition.heading}</p>
+        <ul class="awards">
+          {otherAwards.map((award) => (
+            <li class="award">
+              <span class="award-rank">{award.rank}</span>
+              <div class="award-body">
+                <strong>{award.event}</strong>
+                <span>{award.meta}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="rec-foot">{recognition.footnote}</p>
+      </div>
+    </div>
+
+    <div class="tally-band" data-demo>
+      <div class="tally-head">
+        <div class="tally-total">
+          <span class="tally-num">{totalChallenges}</span>
+          <span class="tally-word">authored CTF challenges across {summary.events} events</span>
+        </div>
+        <a class="rec-cta" href="/challenges/">Browse challenges <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="tally-groups" role="img" aria-label={`${totalChallenges} authored challenges: ${categoryGroups.map((g) => `${g.items.length} ${g.label}`).join(", ")}`}>
+        {categoryGroups.map((group, gIdx) => (
+          <div class="tally-group" style={`--g-delay: ${gIdx * 70}ms`}>
+            <div class="tally-marks" aria-hidden="true">
+              {group.items.map(() => (
+                <i class={`mark mark--${group.tone}`}></i>
+              ))}
+            </div>
+            <p class="tally-caption"><b>{group.items.length}</b> {group.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <p class="tally-diff">{difficultySummary}</p>
+    </div>
+  </section>
+
+  <!-- 04 · Education & Cert (Calm Paper 4/8) -->
+  <section class="creds" id={credentials.id} aria-labelledby="edu-h" data-section>
+    <h2 id="edu-h" class="x2-line">
+      <span class="x2-line" data-line>Education</span>{" "}
+      <span class="x2-line" data-line>&amp; cert</span>
+    </h2>
+    <ul class="creds-list">
+      {credentials.items.map((item) => (
+        <li class="cred-row">
+          <div class="cred-main">
+            {item.kind === "Certification" && <span class="cred-cert-tag">{item.kind}</span>}
+            <strong>{item.title}</strong>
+            <span class="cred-detail">{item.detail}</span>
+          </div>
+          <span class="cred-period">{item.period}</span>
+        </li>
       ))}
-      <p class="refs">
-        <a href={`${BASE}work/#${agents.link.hash}`}>{agents.link.label}</a>
+    </ul>
+  </section>
+
+  <!-- 05 · Stack & How I Work (Cobalt 7/5) -->
+  <section class="workflow" id={workflow.id} aria-labelledby="workstyle-h" data-section>
+    <div class="wf-stack">
+      <h2 id="workstyle-h" class="x2-line"><span class="x2-line" data-line>{workflow.heading}</span></h2>
+      <div class="stack-rows">
+        {workflow.groups.map((group) => (
+          <div class="stack-row">
+            <h3>{group.label}</h3>
+            <p class="stack-primary">{group.primary}</p>
+            <p class="stack-secondary">{group.secondary}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="wf-method" data-demo>
+      <p class="wf-note">{workflow.note}</p>
+
+      <div class="wf-typeloop" aria-label="Spec, Agent, Verify, then feedback from real inputs">
+        <div class="wf-words">
+          {workflow.loop.map((word, i) => (
+            <>
+              <span class="wf-word" style={`--w-i: ${i}`}>{word}</span>
+              {i < workflow.loop.length - 1 && <span class="wf-arr" aria-hidden="true">→</span>}
+            </>
+          ))}
+        </div>
+        <svg class="wf-return-svg" viewBox="0 0 360 36" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="wf-ret-path" pathLength="1" d="M322 2 V22 H34 V6" />
+          <path class="wf-ret-head" d="M29 12 L34 5 L39 12" />
+        </svg>
+        <span class="wf-return-label">Real inputs</span>
+      </div>
+
+      <p class="wf-link-row">
+        <a class="x2-cta" href={workflow.link.href}>{workflow.link.label}</a>
       </p>
     </div>
   </section>
 
-  <!-- 04 · outside work -->
+  <!-- 06 · Outside work (Paper 5/7 + Editorial Layered Collage) -->
   <section class="outside" id={outside.id} aria-labelledby="outside-h" data-section>
-    <h2 id="outside-h" class="x2-line"><span class="x2-line" data-line>Outside work</span></h2>
-
-    <div class="outside-teaser">
-      <p class="outside-lede" data-in>{outside.teaser.lede}</p>
-      <p class="outside-body" data-in>{outside.teaser.body}</p>
-      <p class="outside-more" data-in>
-        <a class="x2-cta" href={outside.teaser.link.href}>{outside.teaser.link.label}</a>
-      </p>
+    <div class="outside-copy">
+      <h2 id="outside-h" class="x2-line"><span class="x2-line" data-line>Outside work</span></h2>
+      <div class="outside-teaser">
+        <p class="outside-lede" data-in>{outside.teaser.lede}</p>
+        <p class="outside-body" data-in>{outside.teaser.body}</p>
+        <p class="outside-more" data-in>
+          <a class="x2-cta" href={outside.teaser.link.href}>{outside.teaser.link.label}</a>
+        </p>
+      </div>
     </div>
+
+    <a class="collage" href={outside.teaser.link.href} aria-label="Open music, books and games">
+      {outside.thumbs.music.map((cover) => (
+        <img class="sleeve" src={cover.src} alt={cover.alt} width="680" height="680" loading="lazy" decoding="async" />
+      ))}
+      {outside.thumbs.books.map((cover) => (
+        <img class="book" src={cover.src} alt={cover.alt} width={cover.w} height={cover.h} loading="lazy" decoding="async" />
+      ))}
+    </a>
   </section>
 </Shell>
 
 <style>
-  /* ---- 01 name ---- */
-  .alias {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5vw;
-    align-items: center;
-    padding: var(--x2-space) var(--x2-pad);
-  }
-
-  .alias h1 {
-    font-family: var(--font-hand);
-    font-size: clamp(5rem, 9vw, 12rem);
-    font-weight: 600;
-    line-height: 0.85;
-    letter-spacing: 0;
-    color: var(--x2-blue);
-  }
-
-  .elevator {
-    margin-top: 1.6rem;
-    max-width: 44ch;
-    font-size: clamp(1.05rem, 1.12vw, 1.3rem);
-    line-height: 1.5;
-    letter-spacing: -0.012em;
-  }
-
-  .alias-body {
-    margin-top: 1.4rem;
-    font-size: clamp(1.25rem, 1.87vw, 2.65rem);
-    line-height: 1.25;
-    letter-spacing: -0.027em;
-    max-width: 34ch;
-  }
-
-  /*
-    The pair. The mono face gives every glyph the same advance, so the two words
-    hold one box and the only difference the eye finds is I against l.
-  */
-  .glyph {
-    margin: 0;
-    font-family: var(--x2-mono);
-    font-size: 6.6vw;
-    font-weight: 500;
-    line-height: 1;
-    /* the glyphs are not tracked in: I and l must keep their full width here */
-    letter-spacing: 0.01em;
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
     white-space: nowrap;
-    text-align: center;
-    transform: rotate(-6deg);
-    max-width: none;
   }
 
-  .glyph-word {
-    display: inline-block;
+  .identity {
+    display: grid;
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+    align-items: stretch;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--x2-paper);
   }
 
-  .glyph b {
-    font-weight: 600;
+  .identity-copy {
+    padding: clamp(2.7rem, 4vw, 5rem) 0 clamp(2rem, 3.4vw, 4.5rem) var(--x2-pad);
+    align-self: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .identity h1 {
+    font-size: min(7vw, 9.2rem);
+    line-height: .91;
+    font-weight: 630;
+    letter-spacing: -.052em;
+    text-wrap: initial;
+  }
+
+  .initials { color: var(--x2-blue); }
+
+  .identity .elevator {
+    font-size: clamp(1.12rem, 1.58vw, 1.75rem);
+    margin-top: 1.25em;
+    line-height: 1.36;
+    max-width: 45ch;
+  }
+
+  .alias-origin {
+    align-self: center;
+    justify-self: center;
+    width: min(84%, 44rem);
+    margin: 2rem var(--x2-pad) 2rem 0;
+    container-type: inline-size;
+  }
+
+  .alias-flow {
+    position: relative;
     color: var(--x2-blue);
-    border-bottom: 3px solid currentColor;
+    padding-bottom: 3cqw;
   }
 
-  .glyph-arrow {
-    margin: 0 0.4em;
-    font-size: 0.62em;
-    vertical-align: 0.1em;
+  .alias-first {
+    display: block;
+    width: fit-content;
+    font: 600 17cqw/1 var(--x2-mono);
+    letter-spacing: -.055em;
     color: var(--x2-ink);
   }
 
-  /* ---- 02 the team, on the acid field ---- */
-  .tamu {
-    display: grid;
-    grid-template-columns: 1.22fr 1fr;
-    gap: 5vw;
-    align-items: stretch;
+  .alias-first mark {
     background: var(--x2-acid);
+    color: inherit;
+  }
+
+  .alias-flow svg {
+    position: absolute;
+    stroke: currentColor;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .alias-arrow { width: 30%; left: 46%; top: 3%; }
+
+  .alias-stamp {
+    display: block;
+    position: relative;
+    width: fit-content;
+    margin: -1cqw 5% 0 auto;
+    font: 700 28cqw/1 var(--font-hand);
+    transform: rotate(-6deg);
+  }
+
+  .alias-stamp svg { width: 106%; left: -1%; bottom: -10%; }
+
+  .alias-origin figcaption {
+    max-width: 42ch;
+    margin: 1.4rem auto 0;
+    text-align: center;
+    text-wrap: balance;
+    font: 500 clamp(.8rem, 1vw, 1.05rem)/1.45 var(--x2-mono);
+  }
+
+  .exp {
+    container-type: inline-size;
+    --columns: minmax(0, 4.6fr) minmax(0, 5fr) minmax(12rem, 2.4fr);
+    border-top: var(--x2-line);
+    padding: clamp(1.6rem, 3vw, 3.75rem) var(--x2-pad) var(--x2-space);
+  }
+
+  .exp-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .exp h2, .creds h2 {
+    font-size: clamp(2.5rem, 5.2vw, 5.4rem);
+    line-height: .96;
+  }
+
+  .exp-top > span, .tl-axis, .tl-period, .tl-meta-inline, .tl-detail {
+    font: 500 clamp(.8125rem, .99vw, .94rem)/1.5 var(--x2-mono);
+  }
+
+  .tl-axis, .tl-row {
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: .55rem 2.5vw;
+    align-items: center;
+  }
+
+  .tl-axis { padding-bottom: .6rem; color: var(--x2-blue); border-bottom: var(--x2-line); }
+  .tl-axis div { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .tl-axis > :last-child, .tl-period { text-align: right; }
+  .tl-head, .tl-period, .tl-detail { overflow-wrap: anywhere; }
+  /* Keep the right end of the date column clear of the parked mini player. */
+  .tl-axis, .tl-row { padding-right: max(0px, 94px - var(--x2-pad)); }
+  .tl-row { scroll-margin-bottom: var(--dock-space, 0px); }
+  .tl-rows li { border-bottom: 1px solid #12111050; }
+  .tl-row {
+    width: 100%;
+    padding-block: 1.05rem;
+    padding-left: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .tl-row:disabled { cursor: default; opacity: 1; }
+  .tl-row:focus-visible { outline: 3px solid var(--x2-blue); outline-offset: 2px; }
+  .tl-head { display: grid; gap: .2rem; line-height: 1.3; font-size: clamp(.95rem, 1.12vw, 1.15rem); }
+  .tl-head strong { font-size: clamp(1.25rem, 1.78vw, 1.9rem); letter-spacing: -.025em; line-height: 1.1; font-weight: 610; }
+  .tl-axis-row { position: relative; display: flex; align-items: center; height: 1.5rem; }
+  .tl-axis-row i { position: absolute; width: 1px; height: 100%; background: #12111035; }
+  .tl-span {
+    position: absolute;
+    height: .5rem;
+    background: currentColor;
+    transform-origin: left;
+  }
+
+  .tl-span--mentor { border-block: 2px solid; background: transparent; }
+  .tl-span--ctf { border-top: .33rem dashed; height: 0; background: transparent; }
+  .tl-detail, .timeline[data-enhanced] .tl-meta-inline { display: none; }
+  .timeline[data-enhanced] .tl-detail:not([hidden]) {
+    display: block;
+    margin: -.6rem 0 .95rem;
+    color: var(--x2-blue);
+  }
+
+  .tl-row:enabled:is(:hover,:focus-visible,[aria-pressed="true"]) :is(strong,.tl-axis-row) { color: var(--x2-blue); }
+  .timeline[data-enhanced] .tl-period::after {
+    content: "+";
+    display: inline-block;
+    margin-left: .7rem;
+    color: var(--x2-blue);
+  }
+  .timeline[data-enhanced] [aria-pressed="true"] .tl-period::after { content: "−"; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline[data-demo-inview] .tl-span { animation: span-draw 560ms cubic-bezier(.16,1,.3,1) var(--row-delay) backwards; }
+    .tl-row strong, .tl-axis-row { transition: color 160ms; }
+    .tl-row[aria-pressed="true"] .tl-span { transform: scaleY(1.35); }
+    .alias-flow path {
+      stroke-dasharray: 1;
+      animation: draw-ink 460ms cubic-bezier(.16,1,.3,1) 380ms backwards;
+    }
+    .alias-stamp path { animation-delay: 730ms; }
+    @keyframes draw-ink { from { stroke-dashoffset: 1; } }
+    @keyframes span-draw { from { transform: scaleX(0); } }
+  }
+
+  /* ---- 03 · Competitions & CTF (Ink Room) ---- */
+  .rec {
+    padding: calc(var(--x2-space) * 1.15) var(--x2-pad);
+    background: var(--x2-ink);
+    color: white;
+    border-top: var(--x2-line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rec-top {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem 5vw;
+    align-items: start;
+  }
+
+  .mega-rank {
+    font-size: clamp(8.5rem, 16vw, 21rem);
+    font-weight: 660;
+    line-height: 0.78;
+    letter-spacing: -0.065em;
+    color: var(--x2-acid);
+    max-width: none;
+  }
+
+  .lead-award-name {
+    margin-top: 1.4rem;
+    font-size: clamp(1.5rem, 2.3vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .lead-award-meta {
+    margin-top: 0.5rem;
+    font-family: var(--x2-mono);
+    font-size: 0.88rem;
+    color: color-mix(in srgb, white 82%, transparent);
+  }
+
+  .lead-proof {
+    margin-top: 1.4rem;
+    display: grid;
+    gap: 0.5rem;
+    max-width: 46ch;
+    font-family: var(--x2-mono);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: color-mix(in srgb, white 82%, transparent);
+  }
+
+  .lead-proof a {
+    display: inline-block;
+    padding-block: .25rem;
+    color: var(--x2-acid);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .lead-proof a:hover {
+    color: white;
+  }
+
+  .rec-col-label {
+    font-family: var(--x2-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--x2-acid);
+    margin-bottom: 0.8rem;
+  }
+
+  .awards {
+    border-top: 1px solid color-mix(in srgb, white 30%, transparent);
+  }
+
+  .award {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, 0.34fr) minmax(0, 1fr);
+    gap: 0.4rem 1.2rem;
+    align-items: baseline;
+    padding: 1.15rem 0;
+    border-bottom: 1px solid color-mix(in srgb, white 24%, transparent);
+  }
+
+  .award-rank {
+    font-family: var(--x2-mono);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--x2-acid);
+  }
+
+  .award-body {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .award-body strong {
+    font-size: clamp(1.18rem, 1.6vw, 1.5rem);
+    font-weight: 590;
+    line-height: 1.2;
+  }
+
+  .award-body span {
+    font-family: var(--x2-mono);
+    font-size: 0.8125rem;
+    color: color-mix(in srgb, white 78%, transparent);
+  }
+
+  .rec-foot {
+    margin-top: 1.2rem;
+    font-family: var(--x2-mono);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: color-mix(in srgb, white 74%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .rec-top[data-demo-inview] .mega-rank {
+      animation: rank-rise 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    @keyframes rank-rise {
+      from { opacity: 0; transform: translateY(0.22em); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+
+  /* 22 printed tally marks */
+  .tally-band {
+    margin-top: clamp(3rem, 5vw, 5rem);
+    padding-top: clamp(2rem, 3.5vw, 3.2rem);
+    border-top: 1px solid color-mix(in srgb, white 28%, transparent);
+  }
+
+  .tally-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem 2rem;
+  }
+
+  .tally-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem 1.2rem;
+  }
+
+  .tally-num {
+    font-size: clamp(3.6rem, 6.2vw, 6.5rem);
+    font-weight: 640;
+    line-height: 0.85;
+    letter-spacing: -0.055em;
+  }
+
+  .tally-word {
+    font-size: clamp(1.1rem, 1.45vw, 1.4rem);
+    color: color-mix(in srgb, white 88%, transparent);
+  }
+
+  .rec-cta {
+    font-family: var(--x2-mono);
+    font-size: 0.88rem;
+    color: var(--x2-acid);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .rec-cta:hover {
+    color: white;
+  }
+
+  .tally-groups {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem clamp(2rem, 4vw, 4rem);
+    align-items: end;
+  }
+
+  .tally-group {
+    display: grid;
+    gap: 0.65rem;
+    transform-origin: left bottom;
+  }
+
+  .tally-marks {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: clamp(5px, 0.55vw, 9px);
+  }
+
+  .mark {
+    display: block;
+    width: clamp(10px, 1vw, 16px);
+    height: clamp(34px, 4vw, 58px);
+  }
+
+  .mark--cobalt { background: var(--x2-blue); }
+  .mark--acid { background: var(--x2-acid); }
+  .mark--white { background: white; }
+  .mark--tint { background: color-mix(in srgb, white 46%, transparent); }
+
+  .tally-caption {
+    font-family: var(--x2-mono);
+    font-size: 0.84rem;
+    color: color-mix(in srgb, white 86%, transparent);
+  }
+
+  .tally-caption b {
+    color: white;
+    font-weight: 600;
+  }
+
+  .tally-diff {
+    margin-top: 1.4rem;
+    font-family: var(--x2-mono);
+    font-size: 0.8125rem;
+    color: color-mix(in srgb, white 74%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .tally-band[data-demo-inview] .tally-group {
+      animation: tally-in 420ms cubic-bezier(0.16, 1, 0.3, 1) var(--g-delay, 0ms) backwards;
+    }
+
+    @keyframes tally-in {
+      from { opacity: 0; transform: scaleY(0.15); }
+      to { opacity: 1; transform: scaleY(1); }
+    }
+  }
+
+  /* ---- 04 · Education & Cert (Calm Paper 4/8) ---- */
+  .creds {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 2rem 5vw;
+    padding: var(--x2-space) var(--x2-pad);
+    border-top: var(--x2-line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .creds-list {
+    border-top: var(--x2-line);
+  }
+
+  .cred-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 1.5rem;
+    align-items: baseline;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--x2-ink) 32%, transparent);
+  }
+
+  .cred-main {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .cred-cert-tag {
+    font-family: var(--x2-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--x2-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .cred-main strong {
+    font-size: clamp(1.45rem, 2.2vw, 2rem);
+    font-weight: 590;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .cred-detail {
+    font-size: 1.05rem;
+    color: color-mix(in srgb, var(--x2-ink) 80%, transparent);
+  }
+
+  .cred-period {
+    font-family: var(--x2-mono);
+    font-size: 0.84rem;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--x2-ink) 78%, transparent);
+  }
+
+  /* ---- 05 · Stack & How I Work (Cobalt 7/5) ---- */
+  .workflow {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3rem 5vw;
+    padding: calc(var(--x2-space) * 1.1) var(--x2-pad);
+    background: var(--x2-blue);
+    color: white;
+    --x2-line: 1px solid #ffffff88;
+    border-top: var(--x2-line);
+    align-items: start;
+  }
+
+  .workflow h2 {
+    font-size: clamp(2.5rem, 5.2vw, 5.6rem);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+
+  .stack-rows {
+    margin-top: 2rem;
+    border-top: var(--x2-line);
+  }
+
+  .stack-row {
+    padding: 1.35rem 0;
+    border-bottom: var(--x2-line);
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .stack-row h3 {
+    font-family: var(--x2-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .stack-primary {
+    font-size: clamp(1.85rem, 3vw, 2.75rem);
+    font-weight: 610;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    max-width: none;
+  }
+
+  .workflow .stack-row h3 { color: var(--x2-acid); }
+  .workflow .x2-cta:is(:hover, :focus-visible), .workflow .x2-cta::after { color: var(--x2-acid); }
+  .workflow .x2-cta::before { background: var(--x2-acid); }
+  .stack-row .stack-secondary {
+    margin-top: .2rem;
+    font-family: var(--x2-mono);
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: white;
+    max-width: none;
+  }
+
+  .wf-method {
+    padding-top: 0.6rem;
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .wf-note {
+    font-size: clamp(1.08rem, 1.25vw, 1.28rem);
+    line-height: 1.5;
+    max-width: 44ch;
+  }
+
+  .wf-typeloop {
+    display: grid;
+    justify-items: start;
+    container-type: inline-size;
+    max-width: 35rem;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .wf-words {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 8.3cqi;
+    font-weight: 630;
+    letter-spacing: -.04em;
+    line-height: 1.1;
+  }
+
+  .wf-word {
+    position: relative;
+    padding-bottom: 0.08em;
+    border-bottom: 3px solid var(--x2-acid);
+  }
+
+  .wf-arr {
+    font-weight: 450;
+    font-size: 0.72em;
+  }
+
+  .wf-return-svg {
+    width: 100%;
+    height: 36px;
+    overflow: visible;
+    margin-top: 0.25rem;
+  }
+
+  .wf-ret-path {
+    fill: none;
+    stroke: var(--x2-acid);
+    stroke-width: 2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .wf-ret-head {
+    fill: none;
+    stroke: var(--x2-acid);
+    stroke-width: 2;
+  }
+
+  .wf-return-label {
+    margin-top: 0.15rem;
+    justify-self: center;
+    font-family: var(--x2-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .wf-method[data-demo-inview] .wf-word {
+      animation: wf-underline 420ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--w-i, 0) * 180ms) backwards;
+    }
+
+    html:not(.motion-off) .wf-method[data-demo-inview] .wf-ret-path {
+      animation: wf-ret-draw 560ms cubic-bezier(0.22, 0.72, 0.2, 1) 520ms backwards;
+    }
+
+    @keyframes wf-underline {
+      from { border-bottom-color: transparent; transform: translateY(6px); opacity: 0.2; }
+      to { border-bottom-color: var(--x2-acid); transform: none; opacity: 1; }
+    }
+
+    @keyframes wf-ret-draw {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+  }
+
+  .wf-link-row .x2-cta {
+    max-width: 20rem;
+  }
+
+  /* ---- 06 · Outside work (Paper 5/7 + Layered Collage) ---- */
+  .outside {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2.5rem 4vw;
+    align-items: end;
+    padding: var(--x2-space) var(--x2-pad) 0;
     border-top: var(--x2-line);
     overflow: hidden;
   }
 
-  .tamu-copy {
-    padding: var(--x2-space) 0 var(--x2-space) var(--x2-pad);
-  }
-
-  .tamu h2 {
-    font-size: clamp(2.6rem, 5.2vw, 7rem);
-    line-height: 0.9;
-    margin-bottom: 1.2rem;
-    max-width: 14ch;
-  }
-
-  .tamu p {
-    max-width: 48ch;
-  }
-
-  /* the plate keeps its own colours and is clipped to the right-hand column */
-  .tamu-art {
-    margin: 0;
-    min-height: 0;
-    max-height: 650px;
-    align-self: center;
-  }
-
-  .tamu-art img {
-    width: 100%;
-    height: 100%;
-    max-height: 650px;
-    object-fit: cover;
-    object-position: right;
-    mix-blend-mode: multiply;
-    clip-path: polygon(27% 0, 100% 0, 100% 100%, 0 100%);
-  }
-
-  /* ---- 03 the agent spread ---- */
-  /* "bingung.id" is one long unbreakable token; at doubled text it must wrap */
-  .x2-spread {
+  .outside-copy {
+    padding-bottom: var(--x2-space);
     min-width: 0;
-  }
-
-  .x2-spread > * {
-    min-width: 0;
-  }
-
-  .x2-spread .refs a {
-    overflow-wrap: anywhere;
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-  }
-
-  .refs {
-    margin-top: 2rem;
-    font-family: var(--x2-mono);
-    font-size: 0.94rem;
-    font-weight: 500;
-    letter-spacing: 0;
-  }
-
-  /* ---- 04 outside work ---- */
-  .outside {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
-    gap: 2.4rem 5vw;
-    align-items: start;
-    padding: var(--x2-space) var(--x2-pad);
-    border-top: var(--x2-line);
   }
 
   .outside h2 {
-    font-size: clamp(4.4rem, 8.3vw, 11rem);
+    font-size: clamp(3.6rem, 8.3vw, 10rem);
     line-height: 0.86;
+    letter-spacing: -0.055em;
     overflow-wrap: anywhere;
   }
 
   .outside-teaser {
+    margin-top: 1.4rem;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    align-content: start;
     overflow-wrap: anywhere;
   }
 
   .outside-lede {
-    max-width: 46ch;
-    font-size: clamp(1.15rem, 1.5vw, 1.55rem);
-    line-height: 1.35;
-    letter-spacing: -0.022em;
+    max-width: 38ch;
+    font-size: clamp(1.15rem, 1.45vw, 1.5rem);
+    line-height: 1.38;
+    letter-spacing: -0.02em;
   }
 
-  .outside-body {
-    max-width: 46ch;
-    margin-top: 1rem;
+  .outside-teaser .outside-body {
+    max-width: 40ch;
+    margin-top: 0.8rem;
+    color: color-mix(in srgb, var(--x2-ink) 78%, transparent);
   }
 
   .outside-more {
-    margin-top: 1.6rem;
+    margin-top: 1.5rem;
   }
 
   .outside-more .x2-cta {
-    max-width: 26rem;
+    max-width: 24rem;
   }
 
-  /* ---- tablet ---- */
+  .collage {
+    align-self: center;
+    justify-self: center;
+    position: relative;
+    display: block;
+    width: min(100%, 62rem);
+    margin-bottom: var(--x2-space);
+    aspect-ratio: 2.12;
+  }
+
+  .collage img {
+    position: absolute;
+    height: auto;
+    border: var(--x2-line);
+    box-shadow: 1px 5px 10px #1211101a;
+    transform: rotate(var(--tilt));
+  }
+
+  .sleeve { width: 34%; }
+  .book { width: 27%; }
+  .sleeve:nth-child(1) { left: 3%; top: 10%; --tilt: -10deg; }
+  .sleeve:nth-child(2) { left: 14%; top: 6%; --tilt: 2deg; }
+  .sleeve:nth-child(3) { left: 23%; top: 19%; --tilt: 9deg; }
+  .book:nth-child(4) { right: 17%; top: 6%; --tilt: -8deg; }
+  .book:nth-child(5) { right: 3%; top: 13%; --tilt: 6deg; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .collage img { transition: transform 360ms cubic-bezier(.16,1,.3,1); }
+    .collage:is(:hover, :focus-visible) img {
+      transform: translateY(-3%) rotate(calc(var(--tilt) * 1.35));
+    }
+  }
+
+  @media (max-width: 960px) {
+    .rec-top, .workflow { grid-template-columns: minmax(0, 1fr); }
+    .identity h1 { font-size: 7.1vw; }
+    .tl-axis, .tl-row { column-gap: 1rem; }
+  }
+
+  @container (max-width: 53rem) {
+    .timeline { --columns: minmax(0, 1fr); }
+    .tl-axis > span { display: none; }
+    .tl-axis, .tl-row { padding-right: 0; }
+    .tl-row { position: relative; }
+    .tl-head { padding-right: 1.5rem; }
+    .tl-period { grid-row: 2; text-align: left; }
+    .timeline[data-enhanced] .tl-period::after {
+      position: absolute;
+      top: .8rem;
+      right: .2rem;
+      font-size: 1.25rem;
+    }
+    .tl-axis-row { height: 1rem; }
+    .timeline[data-enhanced] .tl-detail { margin-top: -.2rem; }
+  }
+
+  /* ---- Responsive (primary break at 700px) ---- */
   @media (max-width: 930px) {
-    .tamu {
-      grid-template-columns: 1.7fr 1fr;
-    }
-
-    .glyph {
-      font-size: 9vw;
-    }
-  }
-
-  /* ---- phone ----
-     One block, placed after every room rule on this page, so it wins on order
-     as well as specificity. The shared shell rule (x2c.css) turns `.x2-spread`
-     and the contact into one column with `!important`; the page never repeats
-     that, and this block never uses `!important` itself. */
-  @media (max-width: 700px) {
-    .alias,
-    .tamu,
-    .x2-spread {
+    .cred-row {
       grid-template-columns: minmax(0, 1fr);
-      gap: 1.5rem;
     }
 
-    .alias {
-      gap: 3rem;
+    .cred-period {
+      justify-self: start;
     }
 
-    .alias h1 {
-      font-size: 5.6rem;
-    }
-
-    /* 21 characters on the narrowest phone; measured, not guessed */
-    .glyph {
-      font-size: 6.6vw;
-      transform: rotate(-4deg);
-    }
-
-    .tamu-copy {
-      padding: var(--x2-space) var(--x2-pad) 0;
-    }
-
-    .tamu h2 {
-      font-size: 2.6rem;
-    }
-
-    .tamu-art {
-      max-height: none;
-    }
-
-    .tamu-art img {
-      height: 48vw;
-      max-height: none;
-      object-position: center 81%;
-      clip-path: none;
+    .tally-marks {
+      flex-wrap: wrap;
     }
   }
 
-  /* Leave enough room for each word when the reader doubles the root size. */
+  @media (max-width: 700px) {
+    .identity,
+    .exp,
+    .rec-top,
+    .creds,
+    .workflow,
+    .outside {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.8rem;
+    }
+
+    .identity { gap: 0; }
+    .identity-copy { padding: 2rem var(--x2-pad) 0; }
+    .identity h1 { font-size: 12.3vw; }
+    .alias-origin { width: min(78%, 23rem); margin: 1.8rem auto; }
+    .alias-origin figcaption { margin-top: 1rem; }
+    .mega-rank {
+      font-size: min(7.4rem, 65vw);
+    }
+
+    .award {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+    }
+
+    .outside-copy { padding-bottom: 0; }
+  }
+
   @media (max-width: 499px) {
     .outside h2 {
       font-size: 3.6rem;
@@ -326,10 +1045,6 @@ const differs = name.pair.differs;
   @media (max-width: 354px) {
     .outside h2 {
       font-size: 2.6rem;
-    }
-
-    .glyph {
-      font-size: 6.2vw;
     }
   }
 </style>

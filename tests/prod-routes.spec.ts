@@ -92,8 +92,8 @@ test.describe("routes and anchors", () => {
   test("the required ids exist once per page", async ({ page }) => {
     const ids: Record<string, string[]> = {
       "/": ["main", "contact"],
-      "/about/": ["main", "contact", "name", "team", "agents", "outside"],
-      "/work/": ["main", "contact", "bingung", "wordychain", "translator", "jmc"],
+      "/about/": ["main", "contact", "name", "experience", "recognition", "education", "how-i-work", "outside"],
+      "/work/": ["main", "contact", "bingung", "turn-guard", "discord-mcp", "translator", "wordychain", "more", "jmc"],
       "/challenges/": ["main", "contact"],
       "/writing/": ["main", "contact"],
     };
@@ -103,19 +103,13 @@ test.describe("routes and anchors", () => {
     }
   });
 
-  test("the Home and About calls to action land on /work/#bingung", async ({ page }) => {
-    for (const path of ["/", "/about/"]) {
-      await page.goto(path, { waitUntil: "load" });
-      const href = await page.locator('a[href="/work/#bingung"]').first().getAttribute("href");
-      expect(href, path).toBe("/work/#bingung");
-      await page.goto("/work/#bingung", { waitUntil: "load" });
-      /*
-        8C geometry, restored with the layout: the chapter's own top edge lands
-        at the top of the viewport, exactly as it did before the gallery.
-      */
-      const top = await page.locator("#bingung").evaluate((el) => el.getBoundingClientRect().top);
-      expect(Math.abs(top - 12), "deep link lands at the chapter head").toBeLessThanOrEqual(40);
-    }
+  test("the Home call to action lands on /work/#bingung", async ({ page }) => {
+    await page.goto("/", { waitUntil: "load" });
+    const href = await page.locator('a[href="/work/#bingung"]').first().getAttribute("href");
+    expect(href).toBe("/work/#bingung");
+    await page.goto("/work/#bingung", { waitUntil: "load" });
+    const top = await page.locator("#bingung").evaluate((el) => el.getBoundingClientRect().top);
+    expect(Math.abs(top - 12), "deep link lands at the chapter head").toBeLessThanOrEqual(40);
   });
 
   test("the old writeup article still renders under its own route", async ({ page }) => {
