@@ -110,14 +110,14 @@ export const about = {
     items: [
       {
         id: "intelix",
-        role: "Cybersecurity Intern",
+        role: "Fullstack Engineer Intern",
         org: "PT Intelix Global Crossing",
         kind: "eng",
         mode: "Internship · Malang",
         period: "Jan 2026 – Present",
         start: 24,
         end: 36,
-        note: "Audited and remediated a live resource-management platform (23 attack cases reproduced, 18 findings fixed, 34/34 SQLi probes clean after verification). Built full-stack payment, licensing, and tenant-provisioning features and verified the Telephony API suite (31/31).",
+        note: "Built full-stack payment, licensing, and tenant-provisioning features and verified the Telephony API suite (31/31). Audited and remediated a live resource-management platform (23 attack cases reproduced, 18 findings fixed, 34/34 SQLi probes clean after verification).",
       },
       {
         id: "six-zenith",
