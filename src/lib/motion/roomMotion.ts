@@ -236,23 +236,41 @@ function followRows(list: HTMLElement, signal: AbortSignal) {
     height: a.height + (b.height - a.height) * t,
   });
 
+  const readTranslate = (el: Element): [number, number] | null => {
+    const tf = getComputedStyle(el).transform;
+    if (!tf || tf === "none" || typeof DOMMatrixReadOnly === "undefined") return [0, 0];
+    const m = new DOMMatrixReadOnly(tf);
+    // Only pure 2D translation can be subtracted without distorting box size.
+    if (m.a !== 1 || m.b !== 0 || m.c !== 0 || m.d !== 1) return null;
+    return [m.m41, m.m42];
+  };
+
   const measure = () => {
-    dirty = false;
     const style = getComputedStyle(list);
     borderLeft = parseFloat(style.borderLeftWidth) || 0;
     borderTop = parseFloat(style.borderTopWidth) || 0;
+    const listShift = readTranslate(list);
+    const linkShifts = links.map(readTranslate);
     const listBox = list.getBoundingClientRect();
     const linkBoxes = links.map((link) => link.getBoundingClientRect());
+    const [listTx, listTy] = listShift ?? [0, 0];
+    let hasNonTranslation = listShift === null;
     boxes = new Map();
     links.forEach((link, i) => {
       const r = linkBoxes[i]!;
+      const shift = linkShifts[i];
+      if (!shift) hasNonTranslation = true;
+      const [tx, ty] = shift ?? [0, 0];
+      // Subtract active entrance transforms (e.g. rise()) so hovering mid-entrance
+      // never caches a shifted row rect that persists until the next resize/zoom.
       boxes.set(link, {
-        left: r.left - listBox.left - borderLeft,
-        top: r.top - listBox.top - borderTop,
+        left: r.left - tx - (listBox.left - listTx) - borderLeft,
+        top: r.top - ty - (listBox.top - listTy) - borderTop,
         width: r.width,
         height: r.height,
       });
     });
+    dirty = hasNonTranslation;
     if (current) {
       const updated = boxes.get(current) ?? null;
       if (updated) {
@@ -328,17 +346,18 @@ function followRows(list: HTMLElement, signal: AbortSignal) {
     if (!list.contains(e.relatedTarget as Node | null)) aim(null);
   }, { signal });
 
-  document.fonts?.ready?.then(() => {
-    if (signal.aborted) return;
+  const markDirty = () => {
     dirty = true;
     if (current) aim(current, true);
+  };
+
+  document.fonts?.ready?.then(() => {
+    if (!signal.aborted) markDirty();
   });
+  document.fonts?.addEventListener?.("loadingdone", markDirty, { signal });
 
   if (typeof ResizeObserver !== "undefined") {
-    const observer = new ResizeObserver(() => {
-      dirty = true;
-      if (current) aim(current, true);
-    });
+    const observer = new ResizeObserver(markDirty);
     observer.observe(list);
     signal.addEventListener("abort", () => observer.disconnect(), { once: true });
   }

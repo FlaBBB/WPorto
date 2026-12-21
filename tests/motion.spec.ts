@@ -124,6 +124,43 @@ test("the Writing highlight fits each row without stretching a one-pixel strip",
   }
 });
 
+test("the Challenges highlight ignores active entrance transforms on hover", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/challenges/");
+  await page.evaluate(() => document.fonts.ready);
+
+  const row = page.locator(".archive a", { hasText: "OhNoo" });
+  const band = page.locator(".archive .row-ink");
+
+  // Trigger the section entrance and hover immediately before rise() settles.
+  await row.evaluate((el) => {
+    el.scrollIntoView({ block: "center" });
+  });
+  await page.waitForTimeout(40);
+  const midTransform = await row.evaluate((el) => {
+    const tf = getComputedStyle(el).transform;
+    el.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse", bubbles: false }));
+    return tf;
+  });
+  expect(midTransform).not.toBe("none");
+
+  await expect(band).toHaveCSS("opacity", "1");
+  await expect.poll(() => row.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+
+  for (const label of ["OhNoo", "wleee"]) {
+    const target = page.locator(".archive a", { hasText: label });
+    await target.evaluate((el) => {
+      el.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse", bubbles: false }));
+    });
+    const box = await target.boundingBox();
+    if (!box) throw new Error(`Missing archive row ${label}`);
+    await expect.poll(async () => {
+      const ink = await band.boundingBox();
+      return ink ? Math.max(Math.abs(ink.y - box.y), Math.abs(ink.height - box.height)) : Infinity;
+    }).toBeLessThan(0.5);
+  }
+});
+
 test.describe("the page-change cover", () => {
   test("a link to another document arrives with the page visible", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
