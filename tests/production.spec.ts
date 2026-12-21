@@ -199,6 +199,8 @@ test.describe("About", () => {
     await smkn4.press("Space");
     await expect(smkn4).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("[data-tl-detail]")).toBeHidden();
+    // Move the pointer off the timeline so scrolling to the last row does not trigger a hover preview.
+    await page.mouse.move(0, 0);
     await rows.last().press("Enter");
     await expect(detail).toContainText("PT. Retgoo Sentris Informa");
     await expect(detail).toBeInViewport();

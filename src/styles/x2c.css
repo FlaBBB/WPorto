@@ -898,34 +898,3 @@ html.motion-off .pc-cover {
 @media (prefers-reduced-motion: reduce) {
   .x2 .row-ink, .x2 .join-flight { display: none; }
 }
-
-.x2 .loop-toggle:not([hidden]) {
-  display: inline-grid;
-  place-items: center;
-  margin-inline-start: 9px;
-  vertical-align: middle;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.x2 .loop-toggle::before {
-  content: "";
-  box-sizing: content-box;
-  width: 4px;
-  height: 10px;
-  border-inline: 2px solid currentColor;
-}
-.x2 .loop-toggle[data-paused]::before {
-  width: 0;
-  height: 0;
-  margin-left: 2px;
-  border: 5px solid transparent;
-  border-left: 8px solid currentColor;
-  border-right: 0;
-}
-.x2 .loop-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

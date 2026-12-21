@@ -146,43 +146,28 @@ function createRelay(chain: HTMLElement) {
   };
 }
 
-// The letter demo repeats while visible. User pause survives scrolling,
-// a hidden tab, and restoration of the same document from the history cache.
+// The letter demo repeats while visible and pauses when off-screen, hidden,
+// or under reduced motion.
 function loopInView(
   signal: AbortSignal,
   el: HTMLElement,
-  heading: HTMLElement,
-  label: string,
   start: () => () => void,
 ) {
   if (!("IntersectionObserver" in window)) return;
   const quiet = matchMedia("(prefers-reduced-motion: reduce)");
-  const button = document.createElement("button");
-  button.className = "loop-toggle";
-  button.type = "button";
   let visible = false;
-  let paused = false;
   let away = false;
   let stop: (() => void) | undefined;
   const sync = () => {
-    button.hidden = quiet.matches;
-    button.title = (paused ? "Play " : "Pause ") + label;
-    button.setAttribute("aria-label", button.title);
-    button.toggleAttribute("data-paused", paused);
     const run =
-      !signal.aborted && visible && !paused && !document.hidden && !away && !quiet.matches && motionAllowed();
+      !signal.aborted && visible && !document.hidden && !away && !quiet.matches && motionAllowed();
     if (run && !stop) stop = start();
     if (!run && stop) {
       stop();
       stop = undefined;
     }
   };
-  button.addEventListener("click", () => {
-    paused = !paused;
-    sync();
-  }, { signal });
   sync();
-  heading.append(button);
   const observer = new IntersectionObserver(
     ([entry]) => {
       visible = entry.isIntersecting && entry.intersectionRatio >= 0.2;
@@ -541,10 +526,7 @@ export function startRooms(delay: number, animateVisible: boolean, signal: Abort
   } else {
     for (const demo of demos) demo.setAttribute("data-demo-inview", "");
   }
-  // The letter demo lives in the WordyChain room: its heading is the room's
-  // real h3, and the chain is the room's own list, not a copy elsewhere.
-  const room = document.querySelector<HTMLElement>("#wordychain");
-  const chain = room?.querySelector<HTMLElement>(".chain");
-  const turns = room?.querySelector<HTMLElement>("[data-chain-heading], .wc-chain-head");
-  if (chain && turns) loopInView(signal, chain, turns, "letter animation", () => createRelay(chain));
+  // The letter demo lives in the WordyChain room, using the room's own list.
+  const chain = document.querySelector<HTMLElement>("#wordychain .chain");
+  if (chain) loopInView(signal, chain, () => createRelay(chain));
 }

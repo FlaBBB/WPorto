@@ -219,6 +219,7 @@ export const about = {
       {
         year: "2026",
         items: [
+          { rank: "1st", event: "KMIPN VIII", meta: "Cyber Security" },
           { rank: "Best Attacker", event: "GEMASTIK XIX", meta: "Cyber Security, national" },
         ],
       },
@@ -240,15 +241,15 @@ export const about = {
             event: "Cyber Jawara International",
             meta: "CSIRT ID · TCP1P × SNI × Mager · 6 solves, 4 first bloods",
           },
-          { rank: "Champion", event: "COMPFEST 16 CTF", meta: "University of Indonesia" },
+          { rank: "1st", event: "COMPFEST 16 CTF", meta: "University of Indonesia" },
           { rank: "Best Defender", event: "GEMASTIK XVII CTF", meta: "Puspresnas" },
           { rank: "2nd", event: "Shakti CTF" },
           { rank: "2nd", event: "Space Heroes CTF" },
           { rank: "6th", event: "SECCON CTF" },
           {
-            rank: "Nat’l Selection",
+            rank: "4/5th",
             event: "14th WorldSkills ASEAN",
-            meta: "Kemnaker · 2nd in Regional Selection",
+            meta: "Kemnaker · National Selection · 2nd in Regional Selection",
           },
         ],
       },

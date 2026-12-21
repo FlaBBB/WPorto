@@ -212,29 +212,19 @@ test.describe("Work, the reading flow", () => {
     await expect(page.locator("#wordychain .chain-caption")).toHaveText("biru → u → uang → ang");
   });
 
-  test("the WordyChain letter animation can be paused and resumed", async ({ page }) => {
+  test("the WordyChain letter animation runs without a pause toggle", async ({ page }) => {
     await page.goto("/work/#wordychain");
-    const toggle = page.locator("#wordychain .wc-chain-head .loop-toggle");
-    /* the control exists only beside the demo it pauses */
-    await expect(page.getByRole("button", { name: "Pause letter animation" })).toBeVisible();
-    await toggle.click();
-    await expect(page.getByRole("button", { name: "Play letter animation" })).toBeVisible();
-    await expect(toggle).toHaveAttribute("aria-label", "Play letter animation");
+    await expect(page.locator("#wordychain .loop-toggle")).toHaveCount(0);
     const join = page.locator("#wordychain .chain");
-    await expect.poll(() => join.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
-    await toggle.click();
-    await expect(page.getByRole("button", { name: "Pause letter animation" })).toBeVisible();
-    await expect(toggle).toHaveAttribute("aria-label", "Pause letter animation");
     await expect.poll(() => join.evaluate(el => el.getAnimations({ subtree: true }).length)).toBeGreaterThan(0);
   });
 
-  test("reduced motion leaves the WordyChain words readable and the control hidden", async ({ page }) => {
+  test("reduced motion leaves the WordyChain words readable with no control", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/work/#wordychain");
-    /* the motion mount has run, so this is a hide, not a not-yet-mounted absence */
+    /* the motion mount has run, so no control is mounted and no animation hides the chain */
     await expect(page.locator("html")).toHaveClass(/night-motion/);
-    /* the toggle is hidden or never mounted, and no animation hides the chain */
-    await expect(page.locator("#wordychain .wc-chain-head .loop-toggle")).toBeHidden();
+    await expect(page.locator("#wordychain .loop-toggle")).toHaveCount(0);
     const chain = page.locator("#wordychain .chain");
     await expect(chain).toHaveAttribute("aria-label", "biru → uang → angpau");
     const words = chain.locator(".chain-word");
