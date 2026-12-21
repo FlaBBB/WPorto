@@ -75,7 +75,7 @@ const initialRange = `${
               aria-label={`Play ${song.title} by ${song.artist}`}
             >
               <span class="num" aria-hidden="true">{String(i + 1).padStart(digits, "0")}</span>
-              <span class="thumb"><img src={song.cover} alt="" width="72" height="72" /></span>
+              <span class="thumb"><img src={song.cover} alt="" width="72" height="72" loading="lazy" decoding="async" /></span>
               <span class="track">
                 <strong class="name">{song.title}</strong>
                 <span>{song.artist}</span>
@@ -511,7 +511,7 @@ const initialRange = `${
     height: 24vw;
     object-fit: contain;
     object-position: bottom left;
-    transition: transform 0.25s;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .rail a:hover img {
     transform: translateY(-5px);
@@ -606,13 +606,13 @@ const initialRange = `${
       transform: scaleY(1);
     }
   }
-  [data-playing="true"] .song[data-current] .eq i {
+  [data-playing="true"][data-music-visible="true"] .song[data-current] .eq i {
     animation: eq-bar 0.8s ease-in-out infinite alternate;
   }
-  [data-playing="true"] .song[data-current] .eq i:nth-child(2) {
+  [data-playing="true"][data-music-visible="true"] .song[data-current] .eq i:nth-child(2) {
     animation-delay: 0.18s;
   }
-  [data-playing="true"] .song[data-current] .eq i:nth-child(3) {
+  [data-playing="true"][data-music-visible="true"] .song[data-current] .eq i:nth-child(3) {
     animation-delay: 0.36s;
   }
 

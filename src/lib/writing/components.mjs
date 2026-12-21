@@ -285,6 +285,7 @@ const figurePlugin = () => {
       alt,
       ...(width ? { width } : {}),
       ...(height ? { height } : {}),
+      ...(width && height ? { style: `aspect-ratio:${width}/${height}` } : {}),
       loading: "lazy",
       decoding: "async",
       "data-figured": "true",

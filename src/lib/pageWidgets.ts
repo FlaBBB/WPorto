@@ -102,11 +102,24 @@ function mountWritingSearch(signal: AbortSignal) {
     };
 
     let closing = 0;
+    let onCloseEnd: ((event: TransitionEvent) => void) | null = null;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+    const cancelClose = () => {
+      if (closing) {
+        window.clearTimeout(closing);
+        closing = 0;
+      }
+      if (onCloseEnd) {
+        dialog.removeEventListener("transitionend", onCloseEnd);
+        onCloseEnd = null;
+      }
+    };
+
     /**
-     * Close with the reverse wipe. The dialog stays open while it plays, so the
-     * backdrop fades with it; a native close() would drop both in one frame.
+     * Close with the reverse wipe. The dialog stays open until clip-path
+     * finishes so the backdrop fades with it; transitionend ends the wait as
+     * soon as the frame completes (with a fallback timer if skipped).
      */
     const close = () => {
       if (!dialog.open || closing) return;
@@ -114,17 +127,21 @@ function mountWritingSearch(signal: AbortSignal) {
         dialog.close();
         return;
       }
+      const finish = () => {
+        cancelClose();
+        if (dialog.open) dialog.close();
+      };
+      onCloseEnd = (event: TransitionEvent) => {
+        if (event.target === dialog && event.propertyName === "clip-path") finish();
+      };
+      dialog.addEventListener("transitionend", onCloseEnd);
       dialog.classList.add("is-closing");
-      closing = window.setTimeout(() => {
-        closing = 0;
-        dialog.close();
-      }, 160);
+      closing = window.setTimeout(finish, 220);
     };
 
     const open = () => {
-      if (closing) {
-        window.clearTimeout(closing);
-        closing = 0;
+      if (closing || onCloseEnd) {
+        cancelClose();
         dialog.classList.remove("is-closing");
       }
       if (!dialog.open) dialog.showModal();
@@ -151,7 +168,7 @@ function mountWritingSearch(signal: AbortSignal) {
       close();
     }, { signal });
     signal.addEventListener("abort", () => {
-      if (closing) window.clearTimeout(closing);
+      cancelClose();
     }, { once: true });
 
     input.addEventListener("input", () => render(input.value), { signal });
@@ -209,8 +226,12 @@ function initSidenoteRail(article: HTMLElement, signal: AbortSignal) {
   const SEGMENT_GAP = 750;
   const lastY = new WeakMap<HTMLElement, number>();
   let frame = 0;
+  let dirty = true;
 
   type Span = { start: number; end: number; anchorY: number };
+  type CachedNote = { note: HTMLElement; h: number; maxNoteY: number; segments: Span[] };
+  let cachedProseTop = 0;
+  let cachedNotes: CachedNote[] = [];
 
   const collectSpans = (note: HTMLElement, proseTop: number, scrollY: number): Span[] => {
     const spans: Span[] = [];
@@ -263,6 +284,23 @@ function initSidenoteRail(article: HTMLElement, signal: AbortSignal) {
     return merged;
   };
 
+  // Measure target spans and note heights only when layout changes, so scroll
+  // frames perform pure arithmetic with zero DOM queries or forced layouts.
+  const measure = () => {
+    dirty = false;
+    prose.setAttribute("data-sn-rail", "true");
+    const scrollY = window.scrollY;
+    cachedProseTop = prose.getBoundingClientRect().top + scrollY;
+    const proseH = prose.offsetHeight;
+    cachedNotes = [];
+    for (const note of notes) {
+      const h = note.offsetHeight;
+      const segments = collectSpans(note, cachedProseTop, scrollY);
+      if (!segments.length || h === 0) continue;
+      cachedNotes.push({ note, h, maxNoteY: Math.max(0, proseH - h), segments });
+    }
+  };
+
   const update = () => {
     frame = 0;
     if (!desktopMQ.matches) {
@@ -276,35 +314,27 @@ function initSidenoteRail(article: HTMLElement, signal: AbortSignal) {
       return;
     }
 
-    prose.setAttribute("data-sn-rail", "true");
+    if (dirty) measure();
     const scrollY = window.scrollY;
-    const proseTop = prose.getBoundingClientRect().top + scrollY;
-    const proseH = prose.offsetHeight;
-    const stickyRel = scrollY + STICKY_TOP - proseTop;
-    const viewCenterRel = scrollY + window.innerHeight * 0.5 - proseTop;
+    const stickyRel = scrollY + STICKY_TOP - cachedProseTop;
+    const viewCenterRel = scrollY + window.innerHeight * 0.5 - cachedProseTop;
 
-    const layoutItems = notes
-      .map((note) => {
-        const h = note.offsetHeight;
-        const segments = collectSpans(note, proseTop, scrollY);
-        if (!segments.length || h === 0) return null;
-        let seg = segments[segments.length - 1]!;
-        for (let k = 0; k < segments.length - 1; k++) {
-          const cur = segments[k]!;
-          const next = segments[k + 1]!;
-          if (viewCenterRel <= (cur.end + next.start) * 0.5) {
-            seg = cur;
-            break;
-          }
+    const layoutItems = cachedNotes.map(({ note, h, maxNoteY, segments }) => {
+      let seg = segments[segments.length - 1]!;
+      for (let k = 0; k < segments.length - 1; k++) {
+        const cur = segments[k]!;
+        const next = segments[k + 1]!;
+        if (viewCenterRel <= (cur.end + next.start) * 0.5) {
+          seg = cur;
+          break;
         }
-        const maxNoteY = Math.max(0, proseH - h);
-        const segStart = Math.max(0, Math.min(seg.start, maxNoteY));
-        const rawEnd = Math.max(seg.anchorY, seg.end - Math.min(h, 68), seg.end - h);
-        const segEnd = Math.max(segStart, Math.min(rawEnd, maxNoteY));
-        const y = Math.max(segStart, Math.min(stickyRel, segEnd));
-        return { note, h, segStart, maxNoteY, y };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
+      }
+      const segStart = Math.max(0, Math.min(seg.start, maxNoteY));
+      const rawEnd = Math.max(seg.anchorY, seg.end - Math.min(h, 68), seg.end - h);
+      const segEnd = Math.max(segStart, Math.min(rawEnd, maxNoteY));
+      const y = Math.max(segStart, Math.min(stickyRel, segEnd));
+      return { note, h, segStart, maxNoteY, y };
+    });
 
     layoutItems.sort((a, b) => a.segStart - b.segStart);
 
@@ -337,21 +367,23 @@ function initSidenoteRail(article: HTMLElement, signal: AbortSignal) {
     }
   };
 
-  const schedule = () => {
+  const schedule = (remeasure = false) => {
+    if (remeasure) dirty = true;
     if (!frame) frame = requestAnimationFrame(update);
   };
+  const invalidate = () => schedule(true);
 
-  window.addEventListener("scroll", schedule, { passive: true, signal });
-  window.addEventListener("resize", schedule, { passive: true, signal });
-  desktopMQ.addEventListener("change", schedule, { signal });
+  window.addEventListener("scroll", () => schedule(false), { passive: true, signal });
+  window.addEventListener("resize", invalidate, { passive: true, signal });
+  desktopMQ.addEventListener("change", invalidate, { signal });
   if (typeof ResizeObserver !== "undefined") {
-    const ro = new ResizeObserver(schedule);
+    const ro = new ResizeObserver(invalidate);
     ro.observe(prose);
     signal.addEventListener("abort", () => ro.disconnect(), { once: true });
   }
   if (document.fonts?.ready) {
     void document.fonts.ready.then(() => {
-      if (!signal.aborted) schedule();
+      if (!signal.aborted) invalidate();
     });
   }
   signal.addEventListener("abort", () => {
@@ -360,7 +392,7 @@ function initSidenoteRail(article: HTMLElement, signal: AbortSignal) {
 
   update();
   return {
-    schedule,
+    schedule: invalidate,
     isRailActive: () => desktopMQ.matches && prose.dataset.snRail === "true",
   };
 }
@@ -380,8 +412,22 @@ function mountWritingArticle(signal: AbortSignal) {
 
   if (headings.length) {
     let frame = 0;
+    let dirty = true;
+    let lastActive: string | null = null;
+    let positions: { id: string; top: number }[] = [];
+
+    const measure = () => {
+      dirty = false;
+      const scrollY = window.scrollY;
+      positions = headings.map((item) => ({
+        id: item.id,
+        top: item.heading.getBoundingClientRect().top + scrollY,
+      }));
+    };
 
     const mark = (id: string) => {
+      if (id === lastActive) return;
+      lastActive = id;
       for (const [key, link] of linksById) {
         const active = key === id;
         link.classList.toggle("is-current", active);
@@ -392,10 +438,11 @@ function mountWritingArticle(signal: AbortSignal) {
 
     const update = () => {
       frame = 0;
-      const cutoff = window.innerHeight * 0.6;
+      if (dirty) measure();
+      const cutoff = window.scrollY + window.innerHeight * 0.6;
       let active = "";
-      for (const item of headings) {
-        if (item.heading.getBoundingClientRect().top <= cutoff) active = item.id;
+      for (const item of positions) {
+        if (item.top <= cutoff) active = item.id;
       }
       mark(active);
     };
@@ -403,9 +450,23 @@ function mountWritingArticle(signal: AbortSignal) {
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    const invalidate = () => {
+      dirty = true;
+      schedule();
+    };
 
     window.addEventListener("scroll", schedule, { passive: true, signal });
-    window.addEventListener("resize", schedule, { signal });
+    window.addEventListener("resize", invalidate, { passive: true, signal });
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(invalidate);
+      ro.observe(article);
+      signal.addEventListener("abort", () => ro.disconnect(), { once: true });
+    }
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!signal.aborted) invalidate();
+      });
+    }
     signal.addEventListener("abort", () => {
       if (frame) cancelAnimationFrame(frame);
     }, { once: true });
@@ -704,18 +765,16 @@ function mountAboutTimeline(signal: AbortSignal) {
     if (!buttons.length || !detail || !title || !meta) continue;
 
     let selected: HTMLButtonElement | null = null;
-    const select = (target: HTMLButtonElement) => {
-      if (target === selected) {
-        selected.setAttribute("aria-pressed", "false");
+    let previewed: HTMLButtonElement | null = null;
+    let hoverTimer = 0;
+
+    const showDetail = (target: HTMLButtonElement | null) => {
+      if (!target) {
         detail.hidden = true;
-        selected = null;
         return;
       }
       const slot = target.nextElementSibling;
       if (!slot?.matches("[data-tl-slot]")) return;
-      selected?.setAttribute("aria-pressed", "false");
-      target.setAttribute("aria-pressed", "true");
-      selected = target;
       const { role, org, mode, note } = target.dataset;
       title.textContent = `${role} · ${org}`;
       meta.textContent = [mode, note].filter(Boolean).join(" — ");
@@ -723,13 +782,58 @@ function mountAboutTimeline(signal: AbortSignal) {
       detail.hidden = false;
     };
 
-    // Native buttons turn Enter and Space into a click, so activation is the
-    // only way to select; focus alone would move the summary under the pointer.
+    const setPreview = (target: HTMLButtonElement | null) => {
+      if (previewed === target) return;
+      previewed?.removeAttribute("data-preview");
+      previewed = target;
+      if (previewed) previewed.setAttribute("data-preview", "true");
+      root.toggleAttribute("data-previewing", Boolean(previewed));
+      showDetail(previewed ?? selected);
+    };
+
+    const select = (target: HTMLButtonElement) => {
+      window.clearTimeout(hoverTimer);
+      hoverTimer = 0;
+      if (target === selected) {
+        selected.setAttribute("aria-pressed", "false");
+        selected = null;
+        if (previewed === target) {
+          previewed.removeAttribute("data-preview");
+          previewed = null;
+        }
+        root.toggleAttribute("data-previewing", Boolean(previewed));
+        showDetail(previewed);
+        return;
+      }
+      selected?.setAttribute("aria-pressed", "false");
+      target.setAttribute("aria-pressed", "true");
+      selected = target;
+      previewed?.removeAttribute("data-preview");
+      previewed = null;
+      root.removeAttribute("data-previewing");
+      showDetail(selected);
+    };
+
     for (const btn of buttons) {
       btn.disabled = false;
       btn.addEventListener("click", () => select(btn), { signal });
+      btn.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "touch") return;
+        window.clearTimeout(hoverTimer);
+        hoverTimer = window.setTimeout(() => setPreview(btn), 40);
+      }, { signal });
     }
-    select(buttons[0]);
+    root.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "touch") return;
+      window.clearTimeout(hoverTimer);
+      hoverTimer = 0;
+      setPreview(null);
+    }, { signal });
+    signal.addEventListener("abort", () => {
+      window.clearTimeout(hoverTimer);
+    }, { once: true });
+    // Start neutral: rows expand on hover preview or explicit activation.
+    detail.hidden = true;
     root.setAttribute("data-enhanced", "true");
   }
 }

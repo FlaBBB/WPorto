@@ -326,7 +326,7 @@ const caption = chainSentences(wc, wordychain.example);
   .idx-name { overflow-wrap: anywhere; font-size: clamp(1.4rem, 2.55vw, 3rem); font-weight: 590; letter-spacing: -.035em; line-height: 1.06; }
   .index svg { width: 100%; stroke: var(--x2-blue); stroke-width: 1.75; fill: none; }
   @media (prefers-reduced-motion: no-preference) {
-    .underline path { stroke-dasharray: 1; animation: elbow-draw 560ms ease-out 340ms backwards; }
+    :global(html[data-entrance]:not(.motion-off)) .underline path { stroke-dasharray: 1; animation: elbow-draw 560ms ease-out 340ms backwards; }
     .index svg { transition: transform .22s ease-out; }
     .index a:is(:hover,:focus-visible) svg { transform: translate(.15em,.15em); }
   }
@@ -335,6 +335,7 @@ const caption = chainSentences(wc, wordychain.example);
     border-top: var(--x2-line);
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+    contain: layout style;
   }
   .chapter h2 {
     font-size: clamp(2.55rem, 6.3vw, 8rem);

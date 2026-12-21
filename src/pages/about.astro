@@ -410,24 +410,32 @@ const [leadAward, ...otherAwards] = recognition.awards;
     color: var(--x2-blue);
   }
 
-  .tl-row:enabled:is(:hover,:focus-visible,[aria-pressed="true"]) :is(strong,.tl-axis-row) { color: var(--x2-blue); }
+  .timeline:not([data-previewing]) .tl-row:enabled:is(:focus-visible,[aria-pressed="true"]) :is(strong,.tl-axis-row),
+  .tl-row:enabled:is(:hover,[data-preview="true"]) :is(strong,.tl-axis-row) { color: var(--x2-blue); }
   .timeline[data-enhanced] .tl-period::after {
     content: "+";
     display: inline-block;
     margin-left: .7rem;
     color: var(--x2-blue);
   }
-  .timeline[data-enhanced] [aria-pressed="true"] .tl-period::after { content: "−"; }
+  .timeline[data-enhanced]:not([data-previewing]) [aria-pressed="true"] .tl-period::after,
+  .timeline[data-enhanced] [data-preview="true"] .tl-period::after { content: "−"; }
 
   @media (prefers-reduced-motion: no-preference) {
     .timeline[data-demo-inview] .tl-span { animation: span-draw 560ms cubic-bezier(.16,1,.3,1) var(--row-delay) backwards; }
     .tl-row strong, .tl-axis-row { transition: color 160ms; }
-    .tl-row[aria-pressed="true"] .tl-span { transform: scaleY(1.35); }
-    .alias-flow path {
+    .tl-span { transition: transform 220ms cubic-bezier(.16,1,.3,1); }
+    .timeline:not([data-previewing]) .tl-row[aria-pressed="true"] .tl-span,
+    .tl-row[data-preview="true"] .tl-span { transform: scaleY(1.35); }
+    .timeline[data-enhanced] .tl-detail:not([hidden]) {
+      animation: tl-detail-in 180ms cubic-bezier(.16,1,.3,1) both;
+    }
+    :global(html[data-entrance]:not(.motion-off)) .alias-flow path {
       stroke-dasharray: 1;
       animation: draw-ink 460ms cubic-bezier(.16,1,.3,1) 380ms backwards;
     }
-    .alias-stamp path { animation-delay: 730ms; }
+    :global(html[data-entrance]:not(.motion-off)) .alias-stamp path { animation-delay: 730ms; }
+    @keyframes tl-detail-in { from { opacity: 0; transform: translate3d(0, -4px, 0); } }
     @keyframes draw-ink { from { stroke-dashoffset: 1; } }
     @keyframes span-draw { from { transform: scaleX(0); } }
   }
@@ -867,7 +875,7 @@ const [leadAward, ...otherAwards] = recognition.awards;
     }
 
     @keyframes wf-underline {
-      from { border-bottom-color: transparent; transform: translateY(6px); opacity: 0.2; }
+      from { border-bottom-color: transparent; transform: translate3d(0, 6px, 0); opacity: 0.2; }
       to { border-bottom-color: var(--x2-acid); transform: none; opacity: 1; }
     }
 
@@ -939,6 +947,7 @@ const [leadAward, ...otherAwards] = recognition.awards;
     width: min(100%, 62rem);
     margin-bottom: var(--x2-space);
     aspect-ratio: 2.12;
+    contain: layout style;
   }
 
   .collage img {

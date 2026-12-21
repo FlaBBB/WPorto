@@ -412,6 +412,9 @@ html.has-player-dock .x2-contact {
   display: grid;
   place-items: center;
   pointer-events: none;
+  contain: strict;
+  background: var(--x2-acid);
+  isolation: isolate;
   clip-path: circle(0% at var(--ox, 50%) var(--oy, 50%));
 }
 
@@ -421,10 +424,6 @@ html.has-player-dock .x2-contact {
 }
 
 /* The narrow lime edge follows the same centre on both sides of a swap. */
-.pc-cover {
-  background: var(--x2-acid);
-  isolation: isolate;
-}
 .pc-cover::before {
   content: "";
   position: absolute;
@@ -447,7 +446,7 @@ html.has-player-dock .x2-contact {
   transition: clip-path 460ms cubic-bezier(.26,.58,.24,1);
 }
 .pc-cover[data-animate][data-state="idle"]::before {
-  transition-duration: 436ms;
+  transition-duration: 446ms;
 }
 
 .pc-cover-sheet {
@@ -455,7 +454,14 @@ html.has-player-dock .x2-contact {
   justify-items: center;
   gap: 1.1rem;
   opacity: 0;
-  transition: opacity 0.16s ease;
+  transition: opacity 0.2s ease 0.05s;
+}
+
+/* Hold the registration mark solid when a new document arrives covered so it
+   never blinks to 0 and fades back in across the swap. */
+.pc-cover[data-state="covered"]:not([data-animate]) .pc-cover-sheet {
+  opacity: 1;
+  transition: none;
 }
 
 .pc-cover[data-state="covered"] .pc-cover-sheet {
@@ -526,7 +532,27 @@ html.has-player-dock .x2-contact {
   background: var(--x2-blue);
   transform: scaleX(0);
   transform-origin: 0 50%;
-  will-change: transform;
+}
+
+/* Compositor-locked scroll progress: zero JS scroll listeners where supported.
+   Keep animation-timeline in its own rule so the minifier cannot fold it into
+   the `animation` shorthand (which browsers reject). */
+@keyframes x2-progress-scale {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@supports (animation-timeline: scroll(root)) {
+  .x2-progress span {
+    animation-name: x2-progress-scale;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  .x2-progress [data-progress] {
+    animation-timeline: scroll(root);
+  }
 }
 
 /* ==========================================================================
@@ -640,7 +666,8 @@ html.has-player-dock .x2-contact {
   .x2-cta::after,
   .x2-cta::before,
   .x2-nav a::after {
-    transition: none;
+    transition: color 120ms ease;
+    transform: none;
   }
 
   [data-section][data-inview] .x2-draw {

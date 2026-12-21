@@ -17,21 +17,29 @@ const ROOT_CLASS = "night-motion";
 function coverage(): void {
   const bar = document.querySelector<HTMLElement>("[data-progress]");
   if (!bar) return;
+  // Scroll-driven animation handles progress off-main-thread where supported.
+  if (typeof CSS !== "undefined" && CSS.supports?.("animation-timeline: scroll(root)")) return;
 
   let frame = 0;
+  let max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const update = () => {
     frame = 0;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
     const value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
     bar.style.transform = `scaleX(${value.toFixed(4)})`;
   };
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(update);
   };
+  const measure = () => {
+    max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    schedule();
+  };
 
   window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule);
-  new ResizeObserver(schedule).observe(document.body);
+  window.addEventListener("resize", measure, { passive: true });
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(measure).observe(document.body);
+  }
   update();
 }
 
@@ -58,13 +66,15 @@ function settleImage(image: HTMLImageElement): Promise<void> {
  * too — a missing plate must not strand the page.
  */
 function settleArtwork(): Promise<void> {
-  const inView = (element: Element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0;
-  };
+  const vh = window.innerHeight;
+  const images = Array.from(document.querySelectorAll<HTMLImageElement>("img"));
+  const rects = images.map((img) => img.getBoundingClientRect());
   const loads: Promise<void>[] = [];
-  for (const image of Array.from(document.querySelectorAll<HTMLImageElement>("img"))) {
-    if (inView(image)) loads.push(settleImage(image));
+  for (let i = 0; i < images.length; i++) {
+    const rect = rects[i]!;
+    if (rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < vh && rect.right > 0) {
+      loads.push(settleImage(images[i]!));
+    }
   }
   return Promise.all(loads).then(() => undefined);
 }
@@ -118,11 +128,16 @@ function cover(usingSwup: () => boolean): Promise<void> {
     window.clearTimeout(recoveryTimer);
   };
 
+  const scheduleCleanup = (delay: number) => {
+    window.clearTimeout(cleanupTimer);
+    cleanupTimer = window.setTimeout(() => overlay.removeAttribute("data-animate"), delay);
+  };
+
   const open = () => {
     overlay.setAttribute("data-animate", "");
     void overlay.offsetWidth;
     overlay.setAttribute("data-state", "idle");
-    cleanupTimer = window.setTimeout(() => overlay.removeAttribute("data-animate"), REVEAL_MS + 80);
+    scheduleCleanup(REVEAL_MS + 100);
     done();
   };
 
@@ -155,7 +170,7 @@ function cover(usingSwup: () => boolean): Promise<void> {
     const painted = new Promise<void>(resolve =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     const ready = Promise.all([painted, fonts, settleArtwork()]);
-    Promise.race([ready, after(650)]).then(once(open));
+    Promise.race([ready, after(320)]).then(once(open));
   } else {
     once(snap)();
   }
@@ -288,8 +303,17 @@ export function initShellMotion(signal: AbortSignal, usingSwup: () => boolean): 
     const opening = cover(usingSwup);
     store.ready = true;
     opening.then(() => {
-      if (arriving && motionAllowed()) document.documentElement.dataset.entrance = "covered";
-      startRooms(arriving ? 68 : 0, arriving || store.firstFrame === false, signal);
+      if (arriving && motionAllowed()) {
+        // Yield one frame so the iris reveal commits its first shrinking step
+        // before entrance animations start allocating layers.
+        requestAnimationFrame(() => {
+          if (signal.aborted) return;
+          document.documentElement.dataset.entrance = "covered";
+          startRooms(68, true, signal);
+        });
+        return;
+      }
+      startRooms(0, store.firstFrame === false, signal);
     });
   } catch {
     document.documentElement.classList.remove(ROOT_CLASS);
@@ -304,7 +328,7 @@ export function attachVisitMotion(swup: Swup) {
   const release = () => {
     overlay.dataset.state = "idle";
     clearTimeout(cleanup);
-    cleanup = window.setTimeout(() => overlay.removeAttribute("data-animate"), REVEAL_MS + 80);
+    cleanup = window.setTimeout(() => overlay.removeAttribute("data-animate"), REVEAL_MS + 100);
   };
   swup.hooks.on("animation:out:await", (visit) => {
     if (!motionAllowed()) return;
@@ -318,7 +342,7 @@ export function attachVisitMotion(swup: Swup) {
   });
   swup.hooks.on("page:view", async () => {
     if (overlay.dataset.state !== "covered") return;
-    await Promise.race([settleArtwork(), after(650)]);
+    await Promise.race([settleArtwork(), after(320)]);
     if (motionAllowed()) document.documentElement.dataset.entrance = "covered";
     release();
   });

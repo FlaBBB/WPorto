@@ -106,7 +106,10 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
   let currentTrack: SavedTrack | null = null;
   let durationValue = 0;
   let lastTime = 0;
+  let lastPosition = 0;
+  let lastPercent = 0;
   let seekHeld = false;
+  let resizeFrame = 0;
 
   function saveLayout() {
     writeLayout({ right, bottom, minimized });
@@ -146,6 +149,13 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
     minimized = next;
     root.dataset.minimized = String(next);
     document.documentElement.classList.toggle("dock-minimized", next);
+    if (next) {
+      miniFill.classList.remove("advancing");
+      miniFill.style.strokeDashoffset = String(100 - lastPercent);
+    } else {
+      fill.style.transform = `scaleX(${lastPosition})`;
+      dot.style.transform = `translate3d(${lastPercent}%, 0, 0)`;
+    }
     saveLayout();
     if (!root.hidden) clampPosition();
     if (focus) (next ? miniCover : fullPlay).focus({ preventScroll: true });
@@ -190,19 +200,24 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
     seek.disabled = !durationValue || nextState === "error";
     const position = total > 0 ? clamp(current / total, 0, 1) : 0;
     const percent = position * 100;
+    lastPosition = position;
+    lastPercent = percent;
     const elapsed = clock(current);
     const durationText = total > 0 ? clock(total) : "—:—";
     const valueText = total > 0 ? `${elapsed} of ${durationText}` : "No audio";
 
-    fill.style.transform = `scaleX(${position})`;
-    dot.style.left = `${percent}%`;
-    // Interpolate ordinary playback ticks only. Seeks and new songs snap into place.
-    miniFill.classList.toggle(
-      "advancing",
-      !changed && nextState === "playing" && current > lastTime && current - lastTime < 0.5,
-    );
+    if (!minimized) {
+      fill.style.transform = `scaleX(${position})`;
+      dot.style.transform = `translate3d(${percent}%, 0, 0)`;
+    } else {
+      // Interpolate ordinary playback ticks only. Seeks and new songs snap into place.
+      miniFill.classList.toggle(
+        "advancing",
+        !changed && nextState === "playing" && current > lastTime && current - lastTime < 0.5,
+      );
+      miniFill.style.strokeDashoffset = String(100 - percent);
+    }
     lastTime = current;
-    miniFill.style.strokeDashoffset = String(100 - percent);
     miniProgress.setAttribute("aria-valuenow", String(Math.round(percent)));
     if (!seekHeld) seek.value = String(Math.round(position * 1000));
     if (time.textContent !== elapsed) time.textContent = elapsed;
@@ -225,6 +240,9 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
     let height = 0;
     let dragging = false;
     let suppressClick = false;
+    let moveFrame = 0;
+    let pendingX = 0;
+    let pendingY = 0;
 
     handle.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary || event.button !== 0) return;
@@ -242,7 +260,6 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
         handle.setPointerCapture(pointer);
       } catch {}
       focusTarget.focus({ preventScroll: true });
-      root.style.willChange = "transform";
     });
 
     handle.addEventListener("pointermove", (event) => {
@@ -250,18 +267,32 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
       const dx = event.clientX - startX;
       const dy = event.clientY - startY;
       if (!dragging && Math.hypot(dx, dy) < 3) return;
-      dragging = true;
-      root.dataset.dragging = "";
-      const maxRight = Math.max(8, innerWidth - width - 8);
-      const maxBottom = Math.max(8, innerHeight - height - 8);
-      const visualX = rubberBand(dx, startRight - maxRight, startRight - 8);
-      const visualY = rubberBand(dy, startBottom - maxBottom, startBottom - 8);
-      root.style.transform = `translate3d(${visualX}px, ${visualY}px, 0)`;
+      if (!dragging) {
+        dragging = true;
+        root.dataset.dragging = "";
+        root.style.willChange = "transform";
+      }
+      pendingX = dx;
+      pendingY = dy;
+      if (!moveFrame) {
+        moveFrame = requestAnimationFrame(() => {
+          moveFrame = 0;
+          const maxRight = Math.max(8, innerWidth - width - 8);
+          const maxBottom = Math.max(8, innerHeight - height - 8);
+          const visualX = rubberBand(pendingX, startRight - maxRight, startRight - 8);
+          const visualY = rubberBand(pendingY, startBottom - maxBottom, startBottom - 8);
+          root.style.transform = `translate3d(${visualX}px, ${visualY}px, 0)`;
+        });
+      }
     });
 
     const finish = (event: PointerEvent, cancel: boolean) => {
       if (event.pointerId !== pointer) return;
       pointer = -1;
+      if (moveFrame) {
+        cancelAnimationFrame(moveFrame);
+        moveFrame = 0;
+      }
       root.style.willChange = "";
       if (!dragging) return;
       dragging = false;
@@ -283,6 +314,7 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
 
     handle.addEventListener("pointerup", (event) => finish(event, false));
     handle.addEventListener("pointercancel", (event) => finish(event, true));
+    handle.addEventListener("lostpointercapture", (event) => finish(event, true));
     handle.addEventListener("click", (event) => {
       if (suppressClick) {
         suppressClick = false;
@@ -355,8 +387,12 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
   });
 
   window.addEventListener("resize", () => {
-    if (!root.hidden) clampPosition();
-  });
+    if (root.hidden || resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      clampPosition();
+    });
+  }, { passive: true });
 
   api.subscribe((snapshot: PlayerSnapshot) => {
     paint(snapshot.state, snapshot.track, snapshot.time, snapshot.duration, snapshot.queueLength);

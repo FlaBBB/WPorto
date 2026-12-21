@@ -38,26 +38,16 @@ function countWord(n: number) {
   description={home.intro}
 >
   <section class="hero" aria-labelledby="home-title">
-    <!-- the ink ramp that maps the plate's three primaries onto cobalt + ink -->
-    <svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false">
-      <filter id="hero-ink" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
-        <feColorMatrix type="saturate" values="0" result="lum"/>
-        <feComponentTransfer in="lum" result="ramp">
-          <feFuncR type="table" tableValues="0.070 0.070 0.070 0.082 0.082 0.082 0.957 0.957 0.957 0.957 0.957"/>
-          <feFuncG type="table" tableValues="0.066 0.066 0.066 0.227 0.227 0.227 0.953 0.953 0.953 0.953 0.953"/>
-          <feFuncB type="table" tableValues="0.063 0.063 0.063 1.000 1.000 1.000 0.929 0.929 0.929 0.929 0.929"/>
-          <feFuncA type="table" tableValues="1 1 1 1 1 1 1 1 1 1 1"/>
-        </feComponentTransfer>
-        <feComposite in="ramp" in2="SourceAlpha" operator="in"/>
-      </filter>
-    </svg>
     <img
       class="garden"
       data-plate
-      src="/art/x/garden-wide.webp"
+      src="/art/x/garden-hero-1050.webp"
+      srcset="/art/x/garden-hero-720.webp 720w, /art/x/garden-hero-1050.webp 1050w, /art/x/garden-hero-1400.webp 1400w"
+      sizes="(max-width: 700px) 74vw, (max-width: 1150px) 100vw, 44vw"
+      width="1400"
+      height="1615"
       alt="Fan-shaped leaves in cobalt and black ink on warm paper."
       fetchpriority="high"
-      decoding="async"
     />
     <h1 id="home-title"><span class="x2-line" data-line>Fikri Muhammad</span> <span class="x2-line" data-line>Abdillah</span></h1>
     <p class="hero-sub" data-in>You can call me <em>flab</em>.</p>
@@ -161,15 +151,7 @@ function countWord(n: number) {
     height: 100%;
     object-fit: cover;
     object-position: 100% 6%;
-    filter: url(#hero-ink);
     clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
-  }
-
-  .ink-defs {
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
   }
 
   .hero h1 {

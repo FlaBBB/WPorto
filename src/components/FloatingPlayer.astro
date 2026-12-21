@@ -78,7 +78,7 @@ const artist = first?.artist ?? "Outside";
     <div class="dock-progress">
       <input type="range" min="0" max="1000" step="1" value="0" data-dock-seek aria-label="Seek" />
       <span class="dock-fill" data-dock-fill></span>
-      <span class="dock-dot" data-dock-dot></span>
+      <span class="dock-dot-rail" data-dock-dot><span class="dock-dot"></span></span>
     </div>
   </div>
 
@@ -362,6 +362,12 @@ const artist = first?.artist ?? "Outside";
     transform-origin: left;
     pointer-events: none;
   }
+  .dock-dot-rail {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform: translate3d(0%, 0, 0);
+  }
   .dock-dot {
     position: absolute;
     top: 50%;
@@ -381,7 +387,7 @@ const artist = first?.artist ?? "Outside";
     opacity: 0;
     cursor: pointer;
   }
-  .dock-progress input:focus-visible ~ .dock-dot {
+  .dock-progress input:focus-visible ~ .dock-dot-rail .dock-dot {
     width: 11px;
     height: 11px;
   }
