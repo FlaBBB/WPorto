@@ -8,6 +8,8 @@
  * route (the Outside lab) is left alone.
  */
 
+import { mountFigureViewer } from "./writing/figureViewer";
+
 type SearchEntry = { title: string; meta: string; href: string; kind: string };
 
 /** Roots wired by the current mount cycle. A repeat mount call must not double-wire. */
@@ -221,7 +223,6 @@ function initSidenoteRail(article: HTMLElement, signal: AbortSignal) {
   }
 
   const desktopMQ = window.matchMedia("(min-width: 1200px)");
-  const STICKY_TOP = 20;
   const NOTE_GAP = 14;
   const SEGMENT_GAP = 750;
   const lastY = new WeakMap<HTMLElement, number>();
@@ -316,7 +317,8 @@ function initSidenoteRail(article: HTMLElement, signal: AbortSignal) {
 
     if (dirty) measure();
     const scrollY = window.scrollY;
-    const stickyRel = scrollY + STICKY_TOP - cachedProseTop;
+    const stickyTop = Math.min(120, Math.max(64, window.innerHeight * 0.12));
+    const stickyRel = scrollY + stickyTop - cachedProseTop;
     const viewCenterRel = scrollY + window.innerHeight * 0.5 - cachedProseTop;
 
     const layoutItems = cachedNotes.map(({ note, h, maxNoteY, segments }) => {
@@ -508,20 +510,7 @@ function mountWritingArticle(signal: AbortSignal) {
     void copyText(text, button);
   };
 
-  const figureDialog = article.querySelector<HTMLDialogElement>("#figure-dialog");
-  const figureImage = figureDialog?.querySelector<HTMLImageElement>("img");
-  const figureCaption = figureDialog?.querySelector<HTMLParagraphElement>("p");
-
-  const openFigure = (source: HTMLElement) => {
-    if (!figureDialog || !figureImage || !figureCaption) return false;
-    const src = source.dataset.zoom || source.getAttribute("href") || "";
-    if (!src) return false;
-    figureImage.src = src;
-    figureImage.alt = source.dataset.zoomCaption || "";
-    figureCaption.textContent = source.dataset.zoomCaption || "";
-    if (!figureDialog.open) figureDialog.showModal();
-    return true;
-  };
+  mountFigureViewer(article, signal);
 
   article.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
@@ -621,23 +610,6 @@ function mountWritingArticle(signal: AbortSignal) {
       }
       return;
     }
-
-    const pin = target.closest<HTMLButtonElement>("[data-pin], [data-pin-trigger]");
-    if (pin) {
-      const id = pin.dataset.pin || pin.dataset.pinTrigger;
-      if (id) togglePin(id);
-      return;
-    }
-
-    const zoom = target.closest<HTMLElement>("[data-zoom]");
-    if (zoom && openFigure(zoom)) {
-      event.preventDefault();
-      return;
-    }
-
-    if (target.closest("[data-close-dialog]")) {
-      figureDialog?.close();
-    }
   }, { signal });
 
   let pulseTimer: number | null = null;
@@ -669,27 +641,6 @@ function mountWritingArticle(signal: AbortSignal) {
     }, 1600);
   };
 
-  const togglePin = (id: string) => {
-    const esc = CSS.escape(id);
-    const label = article.querySelector<HTMLElement>(`[data-pin-for="${esc}"]`);
-    if (!label) return;
-    const nextVisible = Boolean(label.hidden);
-    label.hidden = !nextVisible;
-    for (const el of article.querySelectorAll<HTMLElement>(`[data-pin="${esc}"], [data-pin-trigger="${esc}"]`)) {
-      el.classList.toggle("is-pin-active", nextVisible);
-      el.setAttribute("aria-pressed", nextVisible ? "true" : "false");
-    }
-  };
-
-  const setPinHover = (id: string | null) => {
-    for (const el of article.querySelectorAll(".is-pin-hover")) el.classList.remove("is-pin-hover");
-    if (!id) return;
-    const esc = CSS.escape(id);
-    for (const el of article.querySelectorAll(`[data-pin="${esc}"], [data-pin-trigger="${esc}"]`)) {
-      el.classList.add("is-pin-hover");
-    }
-  };
-
   const sidenoteKeyOf = (target: EventTarget | null): string => {
     if (!(target instanceof Element)) return "";
     const host = target.closest<HTMLElement>("[data-sn-ref], [data-sn-back], [data-sn-key], [data-sn-target]");
@@ -697,39 +648,25 @@ function mountWritingArticle(signal: AbortSignal) {
     return host.dataset.snRef || host.dataset.snBack || host.dataset.snKey || host.dataset.snTarget || "";
   };
 
-  const pinIdOf = (target: EventTarget | null): string | null => {
-    if (!(target instanceof Element)) return null;
-    const host = target.closest<HTMLElement>("[data-pin], [data-pin-trigger]");
-    return host ? host.dataset.pin || host.dataset.pinTrigger || null : null;
-  };
-
   const syncHover = (target: EventTarget | null) => {
     clearSidenote("is-sn-active");
     const key = sidenoteKeyOf(target) || pulseKey;
     if (key) applySidenote(key, "is-sn-active");
-    setPinHover(pinIdOf(target));
   };
 
   article.addEventListener("pointerover", (event) => syncHover(event.target), { signal });
   article.addEventListener("focusin", (event) => syncHover(event.target), { signal });
   article.addEventListener("pointerleave", () => {
     clearSidenote("is-sn-active");
-    setPinHover(null);
   }, { signal });
   article.addEventListener("focusout", (event) => {
     if (!article.contains(event.relatedTarget as Node | null)) {
       clearSidenote("is-sn-active");
-      setPinHover(null);
     }
   }, { signal });
   signal.addEventListener("abort", () => {
     if (pulseTimer !== null) window.clearTimeout(pulseTimer);
   }, { once: true });
-
-  figureDialog?.addEventListener("click", (event) => {
-    if (event.target === figureDialog) figureDialog.close();
-  }, { signal });
-  if (figureDialog) closeOnAbort(figureDialog, signal);
 
   for (const group of article.querySelectorAll<HTMLElement>(".tabs")) {
     group.setAttribute("data-ready", "true");

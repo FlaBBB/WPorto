@@ -252,15 +252,25 @@ const headingPlugin = () => {
   };
 };
 
+// Each annotation has one label and one or more image-relative targets.
+const parseTarget = (raw) => {
+  const coords = raw.split(",").map((v) => v.trim());
+  if (![2, 4].includes(coords.length) || coords.some((v) => !/^\d+(?:\.\d+)?$/.test(v))) return null;
+  const [x, y, w = 0, h = 0] = coords.map(Number);
+  if (x + w > 100 || y + h > 100 || (coords.length === 4 && (!w || !h))) return null;
+  return { x, y, w, h };
+};
+
 const parsePins = (rawPins) => {
-  if (!rawPins) return [];
-  const out = [];
-  for (const part of String(rawPins).split(";")) {
-    const match = part.match(/^\s*([\d.]+)\s*,\s*([\d.]+)\s*:\s*(.+?)\s*$/);
-    if (!match) continue;
-    out.push({ x: Number(match[1]), y: Number(match[2]), label: match[3] });
+  const pins = [];
+  for (const part of String(rawPins ?? "").split(";")) {
+    const separator = part.indexOf(":");
+    if (separator < 0) continue;
+    const label = part.slice(separator + 1).trim();
+    const targets = part.slice(0, separator).split("+").map(parseTarget);
+    if (label && targets.every(Boolean)) pins.push({ label, targets });
   }
-  return out;
+  return pins;
 };
 
 const figurePlugin = () => {
@@ -273,6 +283,7 @@ const figurePlugin = () => {
     const caption = attrs.caption || attrs.title || alt;
     const credit = attrs.credit || "";
     const pins = parsePins(attrs.pins);
+    const countLabel = `${pins.length} annotation${pins.length === 1 ? "" : "s"}`;
     const width = Number(attrs.width) || undefined;
     const height = Number(attrs.height) || undefined;
     const wide = attrs.wide === "true" || (width && width > 900);
@@ -291,69 +302,24 @@ const figurePlugin = () => {
       "data-figured": "true",
     });
 
-    const pinNodes = pins.map((pin, index) => {
-      const pinId = `${id}-pin-${index + 1}`;
-      return [
-        h("button", {
-          className: ["fig-pin"],
-          type: "button",
-          style: `left:${pin.x}%;top:${pin.y}%`,
-          "data-pin": pinId,
-          "data-pin-label": pin.label,
-          "aria-label": `Pin ${index + 1}: ${pin.label}`,
-          "aria-pressed": "false",
-          title: `${index + 1}: ${pin.label}`,
-        }, [h("span", { className: ["fig-pin-dot"], "aria-hidden": "true" })]),
-        h("span", {
-          className: ["fig-pin-label"],
-          "data-pin-for": pinId,
-          style: `left:${pin.x}%;top:${pin.y}%`,
-          hidden: true,
-        }, [t(pin.label)]),
-      ];
-    });
-
-    const pinLegend =
-      pins.length > 0
-        ? h(
-            "ol",
-            { className: ["fig-pins"], "aria-label": `Figure ${n} callouts` },
-            pins.map((pin, index) => {
-              const pinId = `${id}-pin-${index + 1}`;
-              return h("li", {}, [
-                h(
-                  "button",
-                  {
-                    className: ["fig-pin-item"],
-                    type: "button",
-                    "data-pin-trigger": pinId,
-                    "aria-pressed": "false",
-                  },
-                  [
-                    h("span", { className: ["fig-pin-num"] }, [t(String(index + 1).padStart(2, "0"))]),
-                    h("span", { className: ["fig-pin-text"] }, [t(pin.label)]),
-                  ],
-                ),
-              ]);
-            }),
-          )
-        : null;
-
-    const frame = h("div", { className: ["figure-frame"] }, [image, ...pinNodes.flat()]);
+    const frame = h("a", {
+      className: ["figure-frame"],
+      href: src,
+      target: "_blank",
+      rel: "noopener",
+      "data-no-swup": "",
+      "data-zoom": src,
+      ...(pins.length ? { "data-pins": JSON.stringify(pins) } : {}),
+      "aria-label": `Enlarge figure ${n}: ${alt || caption}${pins.length ? ` (${countLabel})` : ""}`,
+    }, [image]);
     const figcaption = h("figcaption", {}, [
       h("span", { className: ["fig-no"] }, [t(`Fig. ${String(n).padStart(2, "0")}`)]),
       h("span", { className: ["fig-cap"] }, [t(caption)]),
       h("span", { className: ["fig-actions"] }, [
         credit ? h("span", { className: ["credit"] }, [t(credit)]) : null,
-        h("a", {
-          className: ["fig-zoom"],
-          href: src,
-          target: "_blank",
-          rel: "noopener",
-          "data-zoom": src,
-          "data-zoom-caption": caption,
-          "aria-label": `Open figure ${n}: ${caption}`,
-        }, [t("Open ↗")]),
+        pins.length ? h("span", { className: ["fig-count"] }, [
+          t(countLabel),
+        ]) : null,
       ].filter(Boolean)),
     ]);
 
@@ -364,7 +330,7 @@ const figurePlugin = () => {
       ...(note ? { "data-note": note } : {}),
       "data-figure": String(n),
       "data-rendered": "true",
-    }, [frame, pinLegend, figcaption].filter(Boolean));
+    }, [frame, figcaption]);
   };
 
   return {

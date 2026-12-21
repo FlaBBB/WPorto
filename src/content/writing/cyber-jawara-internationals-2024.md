@@ -1322,7 +1322,7 @@ When checking `claimPoolReward`, it doesn't have a cap by itself, so you might t
 
 Comparing `contributeToPool` and `claimPoolReward`, both validate `poolId` with the same `if / else if` structure. During the CTF, I read an [article](https://metana.io/blog/common-solidity-security-vulnerabilities-how-to-avoid-them) mentioning [Uninitialized Storage Pointers](https://swcregistry.io/docs/SWC-109/) and initially assumed `_fortunePools` might bypass the `address(0)` check for a similar reason.
 
-:::figure{src="/images/writing/cyber-jawara/SyvHrR2ekx.webp" alt="Article screenshot claiming Solidity mappings can hold uninitialized non-zero values." caption="The Metana article snippet that led to my initial assumption during the CTF." credit="Source: Metana blog · 612×536" width=612 height=536 pins="58,20:Article warns on uninitialized mapping pointers;72,46:Behavior no longer applies in Solidity >= 0.5.0"}
+:::figure{src="/images/writing/cyber-jawara/SyvHrR2ekx.webp" alt="Article screenshot claiming Solidity mappings can hold uninitialized non-zero values." caption="The Metana article snippet that led to my initial assumption during the CTF." credit="Source: Metana blog · 612×536" width=612 height=536 pins="1,15,96,17:Article warns on uninitialized mapping pointers;2,76,95,23:Behavior no longer applies in Solidity >= 0.5.0"}
 :::
 
 :::warning{title="Author correction — not SWC-109"}

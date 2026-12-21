@@ -25,7 +25,8 @@ const difficultySummary = [
   .join(" · ");
 
 const pct = (n: number, total: number) => `${((n / total) * 100).toFixed(2)}%`;
-const [leadAward, ...otherAwards] = recognition.awards;
+const countLabel = (n: number) => `${n} ${n === 1 ? "achievement" : "achievements"}`;
+const leadAward = recognition.lead;
 ---
 
 <Shell
@@ -89,6 +90,22 @@ const [leadAward, ...otherAwards] = recognition.awards;
             </div>
           </li>
         ))}
+        {experience.earlier.map((item, idx) => (
+          <li class="tl-item-earlier" style={`--row-delay: ${(experience.items.length + idx) * 55}ms`}>
+            <button type="button" class="tl-row" disabled data-tl-row data-role={item.role}
+              data-org={item.org} data-mode={item.mode}
+              data-note={item.note ?? ""} aria-pressed="false">
+              <span class="tl-head">
+                <strong>{item.org}</strong>
+                <span>{item.role}</span>
+                <span class="tl-meta-inline">{item.mode}{item.note ? ` · ${item.note}` : ""}</span>
+              </span>
+              <span class="tl-earlier-mark" aria-hidden="true">Earlier</span>
+              <span class="tl-period">{item.period}</span>
+            </button>
+            <div data-tl-slot></div>
+          </li>
+        ))}
       </ul>
     </div>
   </section>
@@ -98,6 +115,7 @@ const [leadAward, ...otherAwards] = recognition.awards;
     <div class="rec-top" data-demo>
       <div class="rec-hero-award">
         <h2 id="rec-h" class="visually-hidden">{recognition.heading}</h2>
+        <p class="rec-lead-year">{leadAward.year}</p>
         <p class="mega-rank">{leadAward.rank}</p>
         <p class="lead-award-name">
           {leadAward.event}
@@ -113,13 +131,26 @@ const [leadAward, ...otherAwards] = recognition.awards;
       <div class="rec-list-col">
         <p class="rec-col-label" aria-hidden="true">{recognition.heading}</p>
         <ul class="awards">
-          {otherAwards.map((award) => (
-            <li class="award">
-              <span class="award-rank">{award.rank}</span>
-              <div class="award-body">
-                <strong>{award.event}</strong>
-                <span>{award.meta}</span>
-              </div>
+          {recognition.byYear.map((group, idx) => (
+            <li class="award award--year">
+              <details class="award-details" open={idx < 2}>
+                <summary class="award-summary">
+                  <span class="award-year">{group.year}</span>
+                  <span class="award-count">{countLabel(group.items.length)}</span>
+                  <span class="award-toggle" aria-hidden="true"></span>
+                </summary>
+                <ul class="award-items">
+                  {group.items.map((entry) => (
+                    <li class="award-item">
+                      <span class="award-rank">{entry.rank}</span>
+                      <span class="award-body">
+                        <strong>{entry.event}</strong>
+                        {entry.meta && <span class="award-meta">{entry.meta}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </li>
           ))}
         </ul>
@@ -153,24 +184,27 @@ const [leadAward, ...otherAwards] = recognition.awards;
     </div>
   </section>
 
-  <!-- 04 · Education & Cert (Calm Paper 4/8) -->
+  <!-- 04 · Education & Certs (Calm Paper 4/8) -->
   <section class="creds" id={credentials.id} aria-labelledby="edu-h" data-section>
     <h2 id="edu-h" class="x2-line">
       <span class="x2-line" data-line>Education</span>{" "}
-      <span class="x2-line" data-line>&amp; cert</span>
+      <span class="x2-line" data-line>&amp; certs</span>
     </h2>
-    <ul class="creds-list">
-      {credentials.items.map((item) => (
-        <li class="cred-row">
-          <div class="cred-main">
-            {item.kind === "Certification" && <span class="cred-cert-tag">{item.kind}</span>}
-            <strong>{item.title}</strong>
-            <span class="cred-detail">{item.detail}</span>
-          </div>
-          <span class="cred-period">{item.period}</span>
-        </li>
-      ))}
-    </ul>
+    <div class="creds-col">
+      <ul class="creds-list">
+        {credentials.items.map((item) => (
+          <li class="cred-row">
+            <div class="cred-main">
+              {item.kind === "Certification" && <span class="cred-cert-tag">{item.kind}</span>}
+              <strong>{item.title}</strong>
+              <span class="cred-detail">{item.detail}</span>
+            </div>
+            <span class="cred-period">{item.period}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="cred-langs">{credentials.languages}</p>
+    </div>
   </section>
 
   <!-- 05 · Stack & How I Work (Cobalt 7/5) -->
@@ -206,6 +240,21 @@ const [leadAward, ...otherAwards] = recognition.awards;
         </svg>
         <span class="wf-return-label">Real inputs</span>
       </div>
+
+      <figure class="wf-example">
+        <figcaption class="wf-example-cap">
+          <span class="wf-example-label">{workflow.example.label}</span>
+          <span class="wf-example-name">{workflow.example.name}</span>
+        </figcaption>
+        <ol class="wf-example-rows">
+          {workflow.example.rows.map((row) => (
+            <li class="wf-example-row">
+              <span class="wf-example-actor">{row.actor}</span>
+              <span class="wf-example-action">{row.action}</span>
+            </li>
+          ))}
+        </ol>
+      </figure>
 
       <p class="wf-link-row">
         <a class="x2-cta" href={workflow.link.href}>{workflow.link.label}</a>
@@ -408,6 +457,13 @@ const [leadAward, ...otherAwards] = recognition.awards;
 
   .tl-span--mentor { border-block: 2px solid; background: transparent; }
   .tl-span--ctf { border-top: .33rem dashed; height: 0; background: transparent; }
+  .tl-earlier-mark {
+    font: 500 clamp(.78rem, .9vw, .88rem)/1.4 var(--x2-mono);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--x2-ink) 62%, transparent);
+  }
+  .tl-item-earlier { border-top: 1px dashed #12111050; }
   .tl-detail, .timeline[data-enhanced] .tl-meta-inline { display: none; }
   .timeline[data-enhanced] .tl-detail:not([hidden]) {
     display: block;
@@ -465,6 +521,19 @@ const [leadAward, ...otherAwards] = recognition.awards;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 3rem 5vw;
     align-items: start;
+  }
+
+  .rec-lead-year {
+    font-family: var(--x2-mono);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: color-mix(in srgb, white 78%, transparent);
+    margin-bottom: 0.6rem;
+  }
+
+  .rec-hero-award .mega-rank {
+    margin-top: 1.5rem;
   }
 
   .mega-rank {
@@ -529,36 +598,124 @@ const [leadAward, ...otherAwards] = recognition.awards;
   }
 
   .award {
-    display: grid;
-    grid-template-columns: minmax(7.5rem, 0.34fr) minmax(0, 1fr);
-    gap: 0.4rem 1.2rem;
-    align-items: baseline;
-    padding: 1.15rem 0;
     border-bottom: 1px solid color-mix(in srgb, white 24%, transparent);
+  }
+
+  .award-details {
+    min-width: 0;
+  }
+
+  .award-summary {
+    display: grid;
+    grid-template-columns: minmax(4.2rem, auto) minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+    padding: 1.05rem 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .award-summary::-webkit-details-marker { display: none; }
+  .award-summary::marker { content: ""; }
+
+  .award-summary:focus-visible {
+    outline: 2px solid var(--x2-acid);
+    outline-offset: 3px;
+  }
+
+  .award-details[open] .award-summary {
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid color-mix(in srgb, white 24%, transparent);
+  }
+
+  .award-count {
+    justify-self: end;
+    font-family: var(--x2-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: color-mix(in srgb, white 64%, transparent);
+  }
+
+  .award-count, .wf-example-actor, .wf-example-name { overflow-wrap: anywhere; }
+
+  .award-toggle {
+    position: relative;
+    display: block;
+    width: 0.95rem;
+    height: 0.95rem;
+    align-self: center;
+    justify-self: end;
+    color: var(--x2-acid);
+    transition: color 160ms ease;
+  }
+
+  .award-toggle::before,
+  .award-toggle::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .award-toggle::after {
+    transform: rotate(90deg);
+    transition: opacity 160ms ease;
+  }
+
+  .award-summary:hover .award-toggle { color: white; }
+  .award-details[open] .award-toggle::after { opacity: 0; }
+
+  .award-year {
+    font-family: var(--x2-mono);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--x2-acid);
+    letter-spacing: 0.04em;
+  }
+
+  .award-items {
+    display: grid;
+    gap: 0.65rem;
+    min-width: 0;
+    padding: 0.9rem 0 1.15rem;
+  }
+
+  .award-item {
+    display: grid;
+    grid-template-columns: minmax(7.6rem, 0.34fr) minmax(0, 1fr);
+    gap: 0.15rem 1rem;
+    align-items: baseline;
+    min-width: 0;
   }
 
   .award-rank {
     font-family: var(--x2-mono);
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     font-weight: 600;
-    color: var(--x2-acid);
+    color: color-mix(in srgb, var(--x2-acid) 92%, white);
+    overflow-wrap: anywhere;
   }
 
   .award-body {
     display: grid;
-    gap: 0.2rem;
+    gap: 0.12rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .award-body strong {
-    font-size: clamp(1.18rem, 1.6vw, 1.5rem);
+    font-size: clamp(1.08rem, 1.38vw, 1.32rem);
     font-weight: 590;
     line-height: 1.2;
   }
 
-  .award-body span {
+  .award-meta {
     font-family: var(--x2-mono);
-    font-size: 0.8125rem;
-    color: color-mix(in srgb, white 78%, transparent);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: color-mix(in srgb, white 76%, transparent);
   }
 
   .rec-foot {
@@ -696,8 +853,28 @@ const [leadAward, ...otherAwards] = recognition.awards;
     font-variant-numeric: tabular-nums;
   }
 
+  @media (min-width: 701px) {
+    .creds h2 {
+      position: sticky;
+      top: clamp(64px, 12vh, 120px);
+      align-self: start;
+    }
+  }
+
+  .creds-col {
+    min-width: 0;
+  }
+
   .creds-list {
     border-top: var(--x2-line);
+  }
+
+  .cred-langs {
+    margin-top: 1.1rem;
+    font-family: var(--x2-mono);
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: color-mix(in srgb, var(--x2-ink) 78%, transparent);
   }
 
   .cred-row {
@@ -752,7 +929,7 @@ const [leadAward, ...otherAwards] = recognition.awards;
     color: white;
     --x2-line: 1px solid #ffffff88;
     border-top: var(--x2-line);
-    align-items: start;
+    align-items: stretch;
   }
 
   .workflow::selection,
@@ -808,10 +985,11 @@ const [leadAward, ...otherAwards] = recognition.awards;
   }
 
   .wf-method {
+    justify-content: space-between;
     padding-top: 0.6rem;
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 2rem;
-    align-content: start;
     min-width: 0;
   }
 
@@ -880,6 +1058,78 @@ const [leadAward, ...otherAwards] = recognition.awards;
     font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.03em;
+  }
+
+  .wf-example {
+    display: grid;
+    gap: 0.45rem;
+    width: 100%;
+    max-width: 35rem;
+    min-width: 0;
+    margin: 0;
+    font-family: var(--x2-mono);
+  }
+
+  .wf-example-cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  .wf-example-label {
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--x2-acid);
+  }
+
+  .wf-example-name {
+    color: color-mix(in srgb, white 82%, transparent);
+    letter-spacing: 0.04em;
+  }
+
+  .wf-example-rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wf-example-row {
+    display: grid;
+    grid-template-columns: 4.2rem minmax(0, 1fr);
+    gap: 0.1rem 0.9rem;
+    align-items: baseline;
+    min-width: 0;
+    padding: 0.8rem 0;
+    border-top: 1px solid color-mix(in srgb, white 40%, transparent);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .wf-example-row:last-child {
+    border-bottom: 1px solid color-mix(in srgb, white 40%, transparent);
+  }
+
+  .wf-example-actor {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--x2-acid);
+  }
+
+  .wf-example-action {
+    grid-column: 2;
+    grid-row: 1;
+    color: white;
+    overflow-wrap: anywhere;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -1010,6 +1260,7 @@ const [leadAward, ...otherAwards] = recognition.awards;
       font-size: 1.25rem;
     }
     .tl-axis-row { height: 1rem; }
+    .tl-earlier-mark { grid-row: 3; }
     .timeline[data-enhanced] .tl-detail { margin-top: -.2rem; }
   }
 
@@ -1021,6 +1272,8 @@ const [leadAward, ...otherAwards] = recognition.awards;
 
     .cred-period {
       justify-self: start;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .tally-marks {
@@ -1048,9 +1301,14 @@ const [leadAward, ...otherAwards] = recognition.awards;
       font-size: min(7.4rem, 65vw);
     }
 
-    .award {
+    .award-summary { grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem; }
+    .award-item {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.25rem;
+    }
+
+    .award-items {
+      gap: 0.8rem;
     }
 
     .outside-copy { padding-bottom: 0; }

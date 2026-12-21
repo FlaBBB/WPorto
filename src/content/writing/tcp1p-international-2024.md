@@ -77,10 +77,10 @@ Instead of digging through hundreds of C++/CLI wrappers manually, run the binary
 And just like that, we've got the real `WinMain()`, which initializes and launches `MainForm`.
 
 ::::figrow{cols=2}
-:::figure{src="/images/writing/tcp1p/serial-03.webp" alt="dnSpy Call Stack pointing back to WinMain() in Serial.exe." caption="Jumping from the Call Stack straight to WinMain() while the window awaits input." credit="dnSpy v6.1.8" width=1024 height=552 pins="57,26:WinMain() instantiating MainForm;93,76:Serial.exe!<Module>.WinMain() frame in Call Stack"}
+:::figure{src="/images/writing/tcp1p/serial-03.webp" alt="dnSpy Call Stack pointing back to WinMain() in Serial.exe." caption="Jumping from the Call Stack straight to WinMain() while the window awaits input." credit="dnSpy v6.1.8" width=1024 height=552 pins="32.6,28.85,19.8,3.2:WinMain() instantiating MainForm;95,80:Serial.exe!<Module>.WinMain() frame in Call Stack"}
 :::
 
-:::figure{src="/images/writing/tcp1p/serial-04.webp" alt="CheckLicenseButton_Click inside MainForm calling checkSerial and DecryptFlag." caption="Inside CheckLicenseButton_Click: validating checkSerial() and checking Administrator before DecryptFlag()." credit="dnSpy v6.1.8" width=1024 height=552 pins="57,14:Reads nameTextBox and serialTextBox;83,79:Calls checkSerial() on user input;89,87:Checks Administrator -> DecryptFlag()"}
+:::figure{src="/images/writing/tcp1p/serial-04.webp" alt="CheckLicenseButton_Click inside MainForm calling checkSerial and DecryptFlag." caption="Inside CheckLicenseButton_Click: validating checkSerial() and checking Administrator before DecryptFlag()." credit="dnSpy v6.1.8" width=1024 height=552 pins="32,13,21,7:Reads nameTextBox and serialTextBox;37,74,59,7:Calls checkSerial() on user input;37,84,58,10:Checks Administrator -> DecryptFlag()"}
 :::
 ::::
 
@@ -183,7 +183,7 @@ Looking at the disassembly, the binary's functions are lightly obfuscated. In `m
 
 When we debug it, right after hitting the first `retn`:ref[gadget-9-byte], execution just moves straight onto the very next instruction below it, all the way until the end. Basically `main` and the other routines were chopped up into fake separate chunks to break the decompiler.
 
-:::figure{src="/images/writing/tcp1p/ida-ghidra-me-02.webp" alt="IDA disassembly showing the lea rax, push rax, retn gadget breaking main into chunks." caption="Chunk main ending early at 0x401A84 right on lea rax, sub_401A85; push rax; retn." credit="IDA Pro" width=1024 height=546 wide="true" note="gadget-9-byte" pins="62,40:9-byte chunk separator (48 8D 05 02 00 00 00 50 C3);78,61:Following bytes parsed as separate function sub_401A85"}
+:::figure{src="/images/writing/tcp1p/ida-ghidra-me-02.webp" alt="IDA disassembly showing the lea rax, push rax, retn gadget breaking main into chunks." caption="Chunk main ending early at 0x401A84 right on lea rax, sub_401A85; push rax; retn." credit="IDA Pro" width=1024 height=546 wide="true" note="gadget-9-byte" pins="46,40,14,7:9-byte chunk separator (48 8D 05 02 00 00 00 50 C3);38,58,33,7:Following bytes parsed as separate function sub_401A85"}
 :::
 
 :::note{title="Why these 9 bytes can be patched with NOP"}
@@ -354,10 +354,10 @@ The problem is there's no `.n` file anywhere in the attachments—just one ELF b
 ### Finding the Embedded Bytecode
 
 ::::figrow{cols=2}
-:::figure{src="/images/writing/tcp1p/nyann-03.webp" alt="Pseudocode of main in IDA showing the NekoVM 2.3.0 Haxe Foundation banner." caption="main matches the standard neko (NekoVM 2.3.0) interpreter runtime." credit="IDA Pro" width=1024 height=546 pins="82,76:Returns after -version banner;82,91:NekoVM 2.3.0 usage string"}
+:::figure{src="/images/writing/tcp1p/nyann-03.webp" alt="Pseudocode of main in IDA showing the NekoVM 2.3.0 Haxe Foundation banner." caption="main matches the standard neko (NekoVM 2.3.0) interpreter runtime." credit="IDA Pro" width=1024 height=546 pins="24,33,27,14:Returns after -version banner;25,73,56,5:NekoVM 2.3.0 usage string"}
 :::
 
-:::figure{src="/images/writing/tcp1p/nyann-04.webp" alt="neko_has_embedded_module checking for NEKO magic bytes." caption="neko_has_embedded_module() scans the ELF for embedded .n bytecode via elf_find_embedded_bytecode()." credit="IDA Pro" width=1024 height=546 pins="75,33:elf_find_embedded_bytecode() lookup;56,45:Checks 4-byte 'NEKO' header"}
+:::figure{src="/images/writing/tcp1p/nyann-04.webp" alt="neko_has_embedded_module checking for NEKO magic bytes." caption="neko_has_embedded_module() scans the ELF for embedded .n bytecode via elf_find_embedded_bytecode()." credit="IDA Pro" width=1024 height=546 pins="76,33:elf_find_embedded_bytecode() lookup;24,54,24,10:Checks 4-byte 'NEKO' header"}
 :::
 ::::
 
@@ -365,7 +365,7 @@ After poking around in IDA, `main` looks identical to the standard `neko` interp
 
 We can find that `NEKO` header offset (`0x5890`) and carve the module out using [ImHex](https://github.com/WerWolv/ImHex), then dump the instructions with `nekoc -d`.
 
-:::figure{src="/images/writing/tcp1p/nyann-05.webp" alt="ImHex highlighting NEKO magic bytes 4E 45 4B 4F at offset 0x00005890." caption="Found the embedded NEKO bytecode header at 0x00005890 in ImHex." credit="ImHex" width=1024 height=546 wide="true" pins="15,62:Hex 4E 45 4B 4F (NEKO) at 0x5890;36,62:ASCII NEKO signature"}
+:::figure{src="/images/writing/tcp1p/nyann-05.webp" alt="ImHex highlighting NEKO magic bytes 4E 45 4B 4F at offset 0x00005890." caption="Found the embedded NEKO bytecode header at 0x00005890 in ImHex." credit="ImHex" width=1024 height=546 wide="true" pins="6,38,7,4:Hex 4E 45 4B 4F (NEKO) at 0x5890;35,40:ASCII NEKO signature"}
 :::
 
 ```console title="nekoc" caption="Using nekoc -d to dump bytecode from the extracted .n module."
@@ -434,7 +434,7 @@ We can break `main` down into 5 parts:
 4. Passing that giant array into a VM executor function (`vm`).
 5. Checking if one of the resulting values equals 1 at the end.
 
-:::figure{src="/images/writing/tcp1p/average-flag-checker-02.webp" alt="Disassembly of main calling vm and checking register 1 afterwards." caption="Calling vm right after filling the giant stack bytecode array in main." credit="IDA Pro" width=1024 height=546 wide="true" pins="63,34:call vm with rdi = bytecode"}
+:::figure{src="/images/writing/tcp1p/average-flag-checker-02.webp" alt="Disassembly of main calling vm and checking register 1 afterwards." caption="Calling vm right after filling the giant stack bytecode array in main." credit="IDA Pro" width=1024 height=546 wide="true" pins="46,46,16,7:call vm with rdi = bytecode"}
 :::
 
 ### Anti-Debug `ptrace` & VM Layout
@@ -1155,7 +1155,7 @@ Normally once you spot both layers you just write a quick solver and call it a d
 
 Scrolling further down the disassembly right past the last XOR loop shows a strange pattern: dozens of tiny blocks that set `ebx`, zero `ecx`, set `edx`, and execute `mov [ecx], ecx` before `retn`—similar to the chunking trick in `IDA Ghidra Me`, just without rewriting targets cleanly.
 
-:::figure{src="/images/writing/tcp1p/wannaflag-05.webp" alt="Repeated assembly chunks in IDA zeroing ecx and executing mov [ecx], ecx." caption="Chunks starting at 0x401850: each small block writes to null [ecx] before retn." credit="IDA Pro" width=1024 height=546 wide="true" pins="76,40:Sets ebx/edx, zeros ecx, then faults via mov [ecx], ecx;76,62:Repeated SEH chunks before retn"}
+:::figure{src="/images/writing/tcp1p/wannaflag-05.webp" alt="Repeated assembly chunks in IDA zeroing ecx and executing mov [ecx], ecx." caption="Chunks starting at 0x401850: each small block writes to null [ecx] before retn." credit="IDA Pro" width=1024 height=546 wide="true" pins="40,32,11,14:Sets ebx/edx, zeros ecx, then faults via mov [ecx], ecx;40,51,13,13+40,69,11,14:Repeated SEH chunks before retn"}
 :::
 
 ::::figrow{cols=2}

@@ -112,9 +112,15 @@ Invert the last round first.
 ## Figure
 
 ```markdown
-:::figure{src="/images/writing/event/scoreboard.png" alt="The event scoreboard at close." caption="The final board." credit="Source: event scoreboard" width=1325 height=664 pins="24,91:1st · with team;78,43:Team line"}
+:::figure{src="/images/writing/event/scoreboard.png" alt="The event scoreboard at close." caption="The final board." credit="Source: event scoreboard" width=1325 height=664 pins="24,91+65,40,30,6:1st · with team;78,55:Runner-up"}
 :::
 ```
+
+Pins: `x,y` (point) or `x,y,width,height` (box), in percent. Use `+` for more targets
+under the same number and `;` for a new annotation. The example has two labels and
+three targets. Click the image and select 01 to check the point and box together.
+In a figure row, put `pins` on each `:::figure` that needs them. Leave the buttons and
+numbering to the viewer.
 
 ## Margin / theorem / proof
 

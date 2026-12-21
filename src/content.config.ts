@@ -10,7 +10,13 @@ const chapter = z.object({
 });
 
 const writing = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/writing" }),
+  loader: glob({
+    pattern: "*.md",
+    base: "./src/content/writing",
+    // Render with the page's current Markdown plugins. Caching the HTML by
+    // article text alone can leave old figure controls paired with new CSS.
+    deferRender: true,
+  }),
   schema: z.object({
     title: z.string(),
     deck: z.string(),

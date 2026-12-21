@@ -2,7 +2,7 @@
  * Displayed copy and structured page data for flab.my.id.
  *
  * Grounded in public repositories (`github.com/FlaBBB`), published writeups,
- * and the owner's LinkedIn profile (`linkedin.com/in/fikri-flab`).
+ * the owner's LinkedIn profile (`linkedin.com/in/fikri-flab`), and CV.
  */
 
 export const person = {
@@ -27,10 +27,10 @@ export const contact = {
 export const home = {
   alias: "You can call me flab.",
   intro:
-    "I build web, backend, and CLI tools in TypeScript, Go, and Python — and play or author CTF challenges, mostly reverse engineering.",
+    "I work across application security, penetration testing, and full-stack engineering — building web, backend, and CLI tools in TypeScript, Go, and Python, and playing or authoring CTF challenges.",
   /** Two direct routes, same typographic weight. `to` is resolved against the build base. */
   doors: [
-    { label: "About me", note: "Experience, CTF results and stack", to: "about" },
+    { label: "About me", note: "Experience, awards and stack", to: "about" },
     { label: "Selected work", note: "Five projects, tools and archive", to: "work" },
   ],
   feature: {
@@ -68,14 +68,34 @@ export type ExperienceItem = {
   note?: string;
 };
 
+export type EarlierExperienceItem = {
+  id: string;
+  role: string;
+  org: string;
+  mode: string;
+  period: string;
+  note?: string;
+};
+
+export type AwardEntry = {
+  rank: string;
+  event: string;
+  meta?: string;
+};
+
+export type AwardYear = {
+  year: string;
+  items: AwardEntry[];
+};
+
 export const about = {
   metaDescription:
-    "Fikri Muhammad Abdillah (flab) — IT undergrad in Malang building software, agent tooling, and CTF challenges.",
+    "Fikri Muhammad Abdillah (flab) — IT student in Malang working across application security, penetration testing, full-stack engineering, and CTFs.",
   name: {
     id: "name",
     alias: "FlaB",
     intro:
-      "I study IT at Politeknik Negeri Malang. I build tools in TypeScript, Go and Python. I’m into systems security, mostly through reverse engineering and CTFs.",
+      "Final-year IT student at Politeknik Negeri Malang working across application security, penetration testing, and full-stack engineering. I build systems and tools in TypeScript, Go and Python, and play or author CTFs.",
     aliasNote: "In PUBG Mobile, people read the capital I as a lowercase L. It stuck.",
   },
   experience: {
@@ -89,6 +109,17 @@ export const about = {
     totalMonths: 36,
     items: [
       {
+        id: "intelix",
+        role: "Cybersecurity Intern",
+        org: "PT Intelix Global Crossing",
+        kind: "eng",
+        mode: "Internship · Malang",
+        period: "Jan 2026 – Present",
+        start: 24,
+        end: 36,
+        note: "Audited and remediated a live resource-management platform (23 attack cases reproduced, 18 findings fixed, 34/34 SQLi probes clean after verification). Built full-stack payment, licensing, and tenant-provisioning features and verified the Telephony API suite (31/31).",
+      },
+      {
         id: "six-zenith",
         role: "Engineer",
         org: "Six Zenith Digital",
@@ -97,6 +128,18 @@ export const about = {
         period: "Apr – Aug 2026",
         start: 27,
         end: 32,
+        note: "PT Langit Jaya Digital — built and released the SPMB admissions system (registration, selection, and announcement flows) for a junior high school in Mataram, now in production.",
+      },
+      {
+        id: "kavida",
+        role: "Penetration Tester",
+        org: "Kavida",
+        kind: "eng",
+        mode: "Part-time · Malang",
+        period: "Jun 2025 – Apr 2026",
+        start: 17,
+        end: 28,
+        note: "Tested public-sector web applications under NDA (recon, auth/authz, injection, business logic); delivered reproducible PoC reports, remediation guidance, and retests.",
       },
       {
         id: "smkn4",
@@ -107,7 +150,7 @@ export const about = {
         period: "Oct 2024 – Present",
         start: 9,
         end: 36,
-        note: "Preparing students for LKS cybersecurity competitions.",
+        note: "Mentored students to 2nd place at provincial LKS 2024 (Cyber Security) and 2nd place in JCC JATIM 2024.",
       },
       {
         id: "wri",
@@ -125,19 +168,21 @@ export const about = {
         org: "CYBER SPECTERS",
         kind: "ctf",
         mode: "Part-time · Remote",
-        period: "Jun 2024 – Aug 2025",
+        period: "Jun 2024 – Present",
         start: 5,
-        end: 20,
+        end: 36,
+        note: "Designed a C#/.NET reverse-engineering challenge (overlapping instructions, self-modifying code) and an ERC721 reentrancy challenge.",
       },
       {
         id: "sni",
         role: "CTF Player",
-        org: "Serikat Newbie Indonesia",
+        org: "SNI & Sembarang Wes",
         kind: "ctf",
-        mode: "Part-time · Remote",
-        period: "Jan 2024 – Aug 2025",
+        mode: "International & Malang",
+        period: "Jan 2024 – Present",
         start: 0,
-        end: 20,
+        end: 36,
+        note: "Serikat Newbie Indonesia & Sembarang Wes — 60+ solves across reverse engineering (IDA Pro, Ghidra) and Solidity auditing (Foundry), with public writeups.",
       },
       {
         id: "freelance",
@@ -150,42 +195,73 @@ export const about = {
         end: 13,
       },
     ] satisfies ExperienceItem[],
+    earlier: [
+      {
+        id: "retgoo",
+        role: "Web Developer",
+        org: "PT. Retgoo Sentris Informa",
+        mode: "Malang, Indonesia",
+        period: "Feb – Nov 2021",
+        note: "Developed a guest-reception website in PHP and CodeIgniter 4, delivering 80% of the required feature set.",
+      },
+    ] satisfies EarlierExperienceItem[],
   },
   recognition: {
     id: "recognition",
     heading: "Competitions & CTF",
-    awards: [
+    lead: {
+      year: "2026",
+      rank: "1st",
+      event: "KMIPN VIII 2026",
+      meta: "Cyber Security",
+    },
+    byYear: [
       {
-        rank: "1st",
-        tone: "acid" as const,
-        event: "Cyber Jawara International 2024",
-        meta: "CSIRT ID · TCP1P × SNI × Mager · 6 solves, 4 first bloods",
+        year: "2026",
+        items: [
+          { rank: "Best Attacker", event: "GEMASTIK XIX", meta: "Cyber Security, national" },
+        ],
       },
       {
-        rank: "1st",
-        tone: "cobalt" as const,
-        event: "COMPFEST 16 CTF 2024",
-        meta: "University of Indonesia",
+        year: "2025",
+        items: [
+          { rank: "1st", event: "TAMU CTF" },
+          { rank: "1st", event: "Breach CTF" },
+          { rank: "3rd", event: "KMIPN Cyber Security" },
+          { rank: "3rd", event: "NETCOMP 3.0 CTF", meta: "UGM" },
+          { rank: "9th", event: "Cyber Apocalypse CTF" },
+        ],
       },
       {
-        rank: "Best Defender",
-        tone: "ink" as const,
-        event: "GEMASTIK XVII CTF 2024",
-        meta: "Puspresnas",
+        year: "2024",
+        items: [
+          {
+            rank: "1st",
+            event: "Cyber Jawara International",
+            meta: "CSIRT ID · TCP1P × SNI × Mager · 6 solves, 4 first bloods",
+          },
+          { rank: "Champion", event: "COMPFEST 16 CTF", meta: "University of Indonesia" },
+          { rank: "Best Defender", event: "GEMASTIK XVII CTF", meta: "Puspresnas" },
+          { rank: "2nd", event: "Shakti CTF" },
+          { rank: "2nd", event: "Space Heroes CTF" },
+          { rank: "6th", event: "SECCON CTF" },
+          {
+            rank: "Nat’l Selection",
+            event: "14th WorldSkills ASEAN",
+            meta: "Kemnaker · 2nd in Regional Selection",
+          },
+        ],
       },
       {
-        rank: "3rd",
-        tone: "ink" as const,
-        event: "NETCOMP 3.0 CTF 2025",
-        meta: "UGM",
+        year: "2023",
+        items: [
+          { rank: "1st", event: "WRI Hackathon", meta: "Technical" },
+          { rank: "3rd", event: "Technology Euphoria" },
+          { rank: "2nd & 3rd", event: "LKS Cyber Security", meta: "City / Provincial" },
+          { rank: "Finalist", event: "Cyber Jawara National" },
+        ],
       },
-      {
-        rank: "Nat’l Selection",
-        tone: "ink" as const,
-        event: "14th WorldSkills ASEAN 2024",
-        meta: "Kemnaker · 2nd rank in Regional Selection",
-      },
-    ],
+    ] satisfies AwardYear[],
     proofs: [
       {
         label: "Cyber Jawara writeup",
@@ -199,23 +275,23 @@ export const about = {
       },
     ],
     footnote:
-      "Also: Polinema vulnerability report appreciation (2024) · Finalist at Hacktoday, ACE CTF, and Find-IT CTF (2024).",
+      "Finalists: Find-IT, ACE, Hacktoday & Techomfest CTF (2024). Recognition: Polinema vulnerability-disclosure appreciation (Jun 2024) · Kavida Cybersecurity Bootcamp (May 2025).",
   },
   credentials: {
     id: "education",
-    heading: "Education & cert",
+    heading: "Education & certs",
     items: [
       {
         kind: "Education",
         title: "Politeknik Negeri Malang",
-        detail: "Information Technology",
-        period: "Jun 2023 – Jul 2027",
+        detail: "Information Technology (Undergraduate)",
+        period: "Aug 2023 – Jul 2027 (Expected)",
       },
       {
         kind: "Education",
         title: "SMK Negeri 4 Malang",
         detail: "Software Engineering (RPL)",
-        period: "2020 – 2023",
+        period: "Aug 2020 – Jun 2023",
       },
       {
         kind: "Certification",
@@ -223,30 +299,61 @@ export const about = {
         detail: "Cybersecurity",
         period: "Aug 2026 – Aug 2031",
       },
+      {
+        kind: "Certification",
+        title: "Problem Solving (Intermediate)",
+        detail: "HackerRank",
+        period: "Aug 2023",
+      },
+      {
+        kind: "Certification",
+        title: "Problem Solving (Basic)",
+        detail: "HackerRank",
+        period: "Aug 2023",
+      },
+      {
+        kind: "Certification",
+        title: "Python (Basic)",
+        detail: "HackerRank",
+        period: "May 2023",
+      },
     ],
+    languages: "Languages: Indonesian (native) · English (intermediate).",
   },
   workflow: {
     id: "how-i-work",
     heading: "Stack & how I work",
     groups: [
       {
-        label: "Web & Backend",
-        primary: "TypeScript · Go · Python",
-        secondary: "Bun, Elysia, SolidJS, Node.js, SQLite, Drizzle",
-      },
-      {
         label: "Security & CTF",
-        primary: "Reverse engineering",
-        secondary: "Binary & VM bytecode, Solidity",
+        primary: "AppSec · Pentesting · Reverse engineering",
+        secondary:
+          "Secure code review, threat modeling, auth/authz design, IDA Pro, Ghidra, Solidity (Foundry), cryptography",
       },
       {
-        label: "Tooling",
-        primary: "MCP servers · Agent harnesses",
-        secondary: "Chrome MV3, Docker",
+        label: "Web & Full-Stack",
+        primary: "TypeScript · Go · Python · PHP",
+        secondary:
+          "Next.js/React, Node.js/Express, Bun, Elysia, SolidJS, Laravel, CodeIgniter 4, Astro, Flutter, C, Dart, SQL",
+      },
+      {
+        label: "Data & Tooling",
+        primary: "PostgreSQL · SQLite · Docker · MCP",
+        secondary:
+          "MySQL, Prisma, Drizzle, GitHub Actions, Linux, Selenium, Chrome MV3, agent harnesses, Figma",
       },
     ],
     note:
       "I decide how the pieces fit, hand most of the coding to agents, then check the result with real inputs. Lately I’ve been working on what happens when an agent stops too early.",
+    example: {
+      label: "Example",
+      name: "dsh-turn-guard",
+      rows: [
+        { actor: "Agent", action: "Tries to end the turn" },
+        { actor: "Guard", action: "Sends a reminder → 2 tasks still open" },
+        { actor: "Agent", action: "Resumes the next task" },
+      ],
+    },
     link: { label: "See dsh-turn-guard", href: "/work/#turn-guard" },
     loop: ["Spec", "Agent", "Verify"],
   },

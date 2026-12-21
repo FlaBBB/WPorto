@@ -134,9 +134,24 @@ const next = position >= 0 && position < all.length - 1 ? all[position + 1] : nu
 
     <dialog class="figure-dialog" id="figure-dialog" aria-label="Figure preview">
       <div class="figure-dialog-inner">
-        <button class="figure-dialog-close" type="button" data-close-dialog aria-label="Close figure">Close</button>
-        <img alt="" />
-        <p></p>
+        <div class="viewer-tools">
+          <span class="viewer-number"></span>
+          <button type="button" data-annotations aria-pressed="true">Annotations</button>
+          <button type="button" data-step="-1" aria-label="Zoom out">−</button>
+          <button type="button" data-fit aria-label="Fit image">Fit</button>
+          <button type="button" data-step="1" aria-label="Zoom in">+</button>
+          <button type="button" data-close-dialog aria-label="Close figure" autofocus>×</button>
+        </div>
+        <div class="viewer-viewport" tabindex="0" role="region" aria-label="Image, scroll to pan when enlarged">
+          <div class="viewer-image">
+            <img alt="" draggable="false" />
+            <div class="viewer-overlay"></div>
+          </div>
+        </div>
+        <div class="viewer-details">
+          <ol class="viewer-key" aria-label="Image annotations"></ol>
+          <p class="viewer-caption"></p>
+        </div>
       </div>
     </dialog>
   </article>
@@ -403,65 +418,6 @@ const next = position >= 0 && position < all.length - 1 ? all[position + 1] : nu
     font-size: clamp(0.95rem, 1.25vw, 1.2rem);
     font-weight: 600;
     line-height: 1.2;
-  }
-
-  .figure-dialog {
-    width: min(92vw, 80rem);
-    max-width: none;
-    max-height: 92vh;
-    margin: auto;
-    padding: 0;
-    border: var(--x2-line);
-    background: var(--x2-paper);
-    color: var(--x2-ink);
-  }
-
-  .figure-dialog::backdrop {
-    background: color-mix(in srgb, var(--x2-ink) 72%, transparent);
-  }
-
-  .figure-dialog-inner {
-    position: relative;
-    display: grid;
-    gap: 0.4rem;
-    max-height: 92vh;
-    padding: 0.7rem;
-    overflow: auto;
-  }
-
-  .figure-dialog img {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 78vh;
-    object-fit: contain;
-    border: var(--x2-line);
-  }
-
-  .figure-dialog p {
-    margin: 0;
-    color: color-mix(in srgb, var(--x2-ink) 72%, transparent);
-    font-family: var(--x2-mono);
-    font-size: 0.62rem;
-    line-height: 1.5;
-  }
-
-  .figure-dialog-close {
-    justify-self: end;
-    border: 1px solid var(--x2-ink);
-    background: var(--x2-paper);
-    color: var(--x2-ink);
-    padding: 0.18rem 0.4rem;
-    font: 500 0.56rem/1.3 var(--x2-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-
-  .figure-dialog-close:hover,
-  .figure-dialog-close:focus-visible {
-    background: var(--x2-ink);
-    color: var(--x2-paper);
   }
 
   @media (max-width: 700px) {

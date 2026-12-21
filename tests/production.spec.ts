@@ -109,6 +109,7 @@ test.describe("calls to action", () => {
   test("About · clicking “See dsh-turn-guard” lands on /work/#turn-guard with the case head in view", async ({ page }) => {
     await page.goto("/about/");
     // the recognition list names the current edition, not the superseded one
+    await expect(page.locator("#recognition")).toContainText("GEMASTIK XIX");
     await expect(page.locator("#recognition")).toContainText("GEMASTIK XVII");
     await expect(page.locator("#recognition")).not.toContainText("GEMASTIK XII");
     await page.getByRole("link", { name: "See dsh-turn-guard" }).click();
@@ -184,9 +185,10 @@ test.describe("About", () => {
   test("experience timeline selects a role and updates the detail bar", async ({ page }) => {
     await page.goto("/about/");
     const rows = page.locator("[data-tl-row]");
-    await expect(rows).toHaveCount(6);
-    await rows.nth(1).click();
-    await expect(rows.nth(1)).toHaveAttribute("aria-pressed", "true");
+    await expect(rows).toHaveCount(9);
+    const smkn4 = rows.filter({ hasText: "SMK Negeri 4 Malang" });
+    await smkn4.click();
+    await expect(smkn4).toHaveAttribute("aria-pressed", "true");
     /* The one summary node moves into the active row's slot, so scope it there. */
     const detail = page.locator(
       "[data-tl-row][aria-pressed='true'] ~ [data-tl-slot] [data-tl-detail]",
@@ -194,11 +196,11 @@ test.describe("About", () => {
     await expect(detail).toContainText("SMK Negeri 4 Malang");
     await expect(detail).toBeVisible();
     await expect(detail).toContainText("Hybrid");
-    await rows.nth(1).press("Space");
-    await expect(rows.nth(1)).toHaveAttribute("aria-pressed", "false");
+    await smkn4.press("Space");
+    await expect(smkn4).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("[data-tl-detail]")).toBeHidden();
     await rows.last().press("Enter");
-    await expect(detail).toContainText("Freelance");
+    await expect(detail).toContainText("PT. Retgoo Sentris Informa");
     await expect(detail).toBeInViewport();
   });
 

@@ -27,6 +27,9 @@ sitemap membaca collection yang sama.
 4. Bungkus solusi dengan `:::challenge{...}` di awal chapter dan `:::flag` di akhir.
 5. Taruh gambar di `public/images/writing/<slug>/`; `alt` yang jelas akan menjadi caption
    figure otomatis bila tidak ada `caption`.
+   Untuk [anotasi gambar](./AUTHORING.md#figure), tulis `pins` di masing-masing
+   `:::figure`. Gabungkan beberapa titik atau kotak dengan `+` bila keterangannya sama.
+   Cek hasilnya dengan membuka gambar, lalu pilih nomor yang ingin diperiksa.
 6. Jalankan `npm run check` dan `npm run build` sebelum mengirim.
 
 ## Batas yang disengaja
@@ -36,8 +39,8 @@ sitemap membaca collection yang sama.
   dengan halaman.
 - Flag bukan rahasia kriptografis. `<details>` menyembunyikan secara visual, bukan dari
   DOM. Jangan pernah menaruh secret yang tidak boleh terbit di halaman publik.
-- Jangan menambah inline style di Markdown. Pakai directive; style inline hanya untuk
-  koordinat pin figure.
+- Tulis koordinat di `pins`. Renderer mengatur posisi, nomor, dan tombol pembesar.
+  Hindari HTML tombol, daftar penanda manual, dan inline style di Markdown.
 
 ## Perintah
 

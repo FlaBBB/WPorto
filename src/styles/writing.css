@@ -1396,7 +1396,8 @@ details.hint summary .sidenote-chip {
 }
 
 .figure-frame {
-  position: relative;
+  display: block;
+  cursor: zoom-in;
   line-height: 0;
 }
 
@@ -1476,129 +1477,193 @@ details.hint summary .sidenote-chip {
   overflow-wrap: anywhere;
 }
 
-.fig-zoom {
-  white-space: nowrap;
+.fig-count {
   color: var(--x2-blue);
-  font-size: 0.68rem;
-  text-decoration: none;
 }
 
-.fig-zoom:hover,
-.fig-zoom:focus-visible {
-  text-decoration: underline;
-}
-
-.fig-pin {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  padding: 0;
-  border: 2px solid var(--x2-blue);
-  outline: 1.5px solid color-mix(in srgb, var(--x2-paper) 88%, transparent);
-  background: transparent;
-  cursor: pointer;
-  opacity: 0.72;
-  transform: translate(-50%, -50%) scale(0.66);
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), opacity 140ms ease, background 140ms ease;
-}
-
-.fig-pin-dot {
-  width: 4px;
-  height: 4px;
-  background: var(--x2-blue);
-}
-
-.fig-pin:hover,
-.fig-pin:focus-visible,
-.fig-pin.is-pin-hover,
-.fig-pin.is-pin-active {
-  border-color: var(--x2-blue);
-  background: color-mix(in srgb, var(--x2-acid) 28%, transparent);
-  outline: 2px solid var(--x2-paper);
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
-}
-
-.fig-pin:focus-visible {
-  outline: 2px solid var(--x2-acid);
+.figure-frame:focus-visible {
+  outline: 3px solid var(--x2-blue);
   outline-offset: 2px;
 }
 
-.fig-pin-label {
-  position: absolute;
-  z-index: 2;
-  max-width: 15rem;
-  padding: 0.24rem 0.42rem;
-  border: 1px solid var(--x2-paper);
-  background: var(--x2-ink);
-  color: var(--x2-paper);
-  font: 500 0.64rem/1.35 var(--x2-mono);
-  transform: translate(-50%, -155%);
-  pointer-events: none;
+html:has(.figure-dialog[open]) {
+  overflow: hidden;
 }
 
-.fig-pin-label[hidden] {
-  display: none;
-}
-
-.article-body .prose .fig-pins {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.75rem;
+.figure-dialog {
+  width: min(96vw, 94rem);
   max-width: none;
-  margin: 0;
-  padding: 0.46rem 0.65rem;
-  border-top: var(--x2-line);
-  background: color-mix(in srgb, var(--x2-ink) 3%, var(--x2-paper));
-  list-style: none;
-}
-
-.article-body .prose .fig-pins li {
-  margin: 0;
-}
-
-.fig-pin-item {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.38rem;
-  padding: 0.12rem 0.22rem;
-  border: 1px solid transparent;
-  background: transparent;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: var(--x2-line);
+  background: var(--x2-paper);
   color: var(--x2-ink);
-  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  font-size: 0.8rem;
-  font-weight: 440;
-  line-height: 1.35;
-  text-align: left;
-  cursor: pointer;
 }
 
-.fig-pin-num {
-  flex: none;
-  padding: 0.1rem 0.28rem;
-  border: 1px solid color-mix(in srgb, var(--x2-blue) 45%, transparent);
+.figure-dialog::backdrop {
+  background: rgb(18 17 16 / 80%);
+}
+
+.figure-dialog-inner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 92dvh;
+  font: 500 .8rem/1.45 var(--x2-mono);
+}
+
+.viewer-tools {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .45rem .65rem;
+  border-bottom: var(--x2-line);
+}
+
+.viewer-number {
+  margin-right: auto;
   color: var(--x2-blue);
-  font: 600 0.64rem/1 var(--x2-mono);
 }
 
-.fig-pin-item:hover .fig-pin-num,
-.fig-pin-item:focus-visible .fig-pin-num,
-.fig-pin-item.is-pin-hover .fig-pin-num {
-  border-color: var(--x2-blue);
+.figure-dialog button {
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.viewer-tools button {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0 .5rem;
+  border: var(--x2-line);
+}
+
+.viewer-tools :is([data-step], [data-close-dialog]) { font-size: 1.3rem; }
+.viewer-tools button[aria-pressed="true"] { background: var(--x2-blue); color: white; }
+.viewer-tools button:hover:enabled { background: var(--x2-ink); color: white; }
+.viewer-tools button:disabled { opacity: .4; cursor: default; }
+.figure-dialog :focus-visible { outline: 3px solid var(--x2-blue); outline-offset: 2px; }
+
+.viewer-viewport {
+  display: flex;
+  container-type: size;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--x2-ink);
+}
+
+.viewer-viewport:focus-visible { outline-offset: -3px; }
+.viewer-viewport.is-enlarged { cursor: grab; }
+.viewer-viewport.is-enlarged:active { cursor: grabbing; }
+
+/* Match the image, excluding any empty space around its fitted bounds. */
+.viewer-image {
+  position: relative;
+  flex: none;
+  margin: auto;
+  width: calc(min(100cqw, 100cqh * var(--ratio)) * var(--scale, 1));
+  user-select: none;
+}
+
+.viewer-image img { width: 100%; height: auto; }
+.viewer-overlay { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.viewer-overlay .viewer-mark {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+.viewer-overlay .is-box {
+  --stroke: 2px;
+  transform: none;
+  border: var(--stroke) solid var(--x2-blue);
+  box-shadow: 0 0 0 1px white;
+}
+
+.viewer-mark span,
+.viewer-key span {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 1.65rem;
+  border: 1px solid white;
   background: var(--x2-blue);
-  color: var(--x2-paper);
+  color: white;
+  font: 600 .78rem/1 var(--x2-mono);
 }
 
-.fig-pin-item.is-pin-active .fig-pin-num {
+.viewer-mark.is-box span {
+  position: absolute;
+  left: calc(-1 * var(--stroke));
+  bottom: 100%;
+}
+
+.viewer-mark.badge-left span {
+  left: auto;
+  right: calc(100% + var(--stroke));
+  top: 50%;
+  bottom: auto;
+  height: clamp(1.125rem, 100% + 2 * var(--stroke) + 2px, 1.65rem);
+  transform: translateY(-50%);
+}
+.viewer-mark.badge-inside span { top: 0; bottom: auto; }
+
+.viewer-mark:is(.is-highlighted, [aria-pressed=true]) {
+  z-index: 1;
+  border-color: var(--x2-acid);
+  box-shadow: 0 0 0 1px var(--x2-ink);
+}
+
+.figure-dialog :is(.is-highlighted, [aria-pressed=true]) span {
   border-color: var(--x2-ink);
   background: var(--x2-acid);
   color: var(--x2-ink);
 }
 
-.fig-pin-text {
-  color: color-mix(in srgb, var(--x2-ink) 84%, transparent);
+.viewer-details {
+  border-top: var(--x2-line);
+  max-height: 30dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+
+.viewer-key:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+  padding: .4rem .8rem;
+  border-bottom: var(--x2-line);
+}
+
+.viewer-key li { min-width: 0; }
+.viewer-key button {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.5rem;
+  padding: .25rem 0;
+  text-align: left;
+  font: 500 .94rem/1.35 "Inter Tight", sans-serif;
+}
+
+.viewer-key button:is(.is-highlighted, [aria-pressed=true]) { color: var(--x2-blue); }
+.x2 .viewer-caption { padding: .65rem .9rem; max-width: none; font-size: .75rem; }
+
+@media (max-width: 540px) {
+  .figure-dialog { width: 100vw; }
+  .figure-dialog-inner { height: calc(100dvh - 2px); }
+  .viewer-tools { gap: .2rem; padding: .4rem; flex-wrap: wrap; justify-content: space-between; }
+  .viewer-tools button { padding-inline: .35rem; }
+  .viewer-number { display: none; }
+  .viewer-details { max-height: 38dvh; }
+  .viewer-key:not([hidden]) { display: grid; }
+  .viewer-mark span { min-width: 1.55rem; height: 1.5rem; font-size: .7rem; }
+  .viewer-overlay .is-box { --stroke: 1px; }
 }
 
 /* ---- data tables ------------------------------------------------------- */
@@ -1710,8 +1775,7 @@ details.hint summary .sidenote-chip {
   .search-open,
   .figure-dialog,
   .heading-anchor,
-  .fig-zoom,
-  .fig-pin,
+  .fig-count,
   .cb-copy,
   .cb-toggle,
   .cb-collapse,

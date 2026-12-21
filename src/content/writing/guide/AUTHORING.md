@@ -185,15 +185,26 @@ siblings; if you truly need nesting, use four colons for the outer container.
 ### Figure
 
 ```markdown
-:::figure{src="/images/writing/event/scoreboard.png" alt="The event scoreboard at close." caption="The final board." credit="Source: event scoreboard" width=1325 height=664 pins="24,91:1st · with team;78,43:Team line"}
+:::figure{src="/images/writing/event/scoreboard.png" alt="The event scoreboard at close." caption="The final board." credit="Source: event scoreboard" width=1325 height=664 pins="24,91+65,40,30,6:1st · with team;78,55:Runner-up"}
 :::
 ```
 
 - Numbered automatically (`FIG. 01`, `FIG. 02`) in reading order.
-- `pins` is `x%,y%:label` separated by `;`; x/y are percentages of the image. Pins are
-  buttons with labels and a `title` fallback.
-- The `Open ↗` link opens the original image in a new tab without JavaScript; with
-  JavaScript it opens the page dialog.
+- Click the image to enlarge it. Without JavaScript the image links to the original file.
+- Keep numbered controls and explanations in the expanded viewer. The article shows
+  the image, caption, optional credit and annotation count. The renderer supplies
+  these automatically. Do not add an `Open ↗` link or a list of buttons to the article.
+- `pins` are numbered annotations in the viewer. Use `x,y:label` for a point or
+  `x,y,width,height:label` for a box. All values are percentages of the image, measured
+  from the top left. Keep boxes within the image.
+- Join targets with `+` to share one number and label, including mixed points and boxes.
+  Separate annotations with `;`. For example, `20,35+60,10,25,8:Same value;40,80:Output`
+  highlights a point and a box together as 01 and a separate point as 02.
+- Each figure in a `:::figrow` owns its own `pins`. Numbering restarts at 01 on each
+  image. Count the labels, even when a label has several targets. Use a point for a
+  single location and a box for a region. Check that badges leave the evidence legible.
+- Use positive box dimensions. An invalid target drops its entire numbered group.
+  Keep semicolons out of labels because they start the next group.
 - A raw image (`<img src="..." alt="...">` or `![alt](src)`) is wrapped automatically;
   the alt becomes the caption. Use the directive when you need credit, pins, or a wide
   plate.
@@ -300,6 +311,8 @@ You do not write these:
 | Annotation on the wrong line | Count from the first line **inside** the fence, not the file line. |
 | Tabs show only one file | Fewer than two code fences inside `:::tabs`, or a fence is outside the directive. |
 | Figure caption is generic | Give the image a specific `alt`; or set `caption` on `:::figure`. |
+| A plain numbered list or `Open ↗` appears below a thumbnail | Check the served HTML for the old `.fig-pins` or `.fig-zoom` controls. Restart Astro after changing Markdown plugins and reload the article. Compare against a fresh build before editing coordinates. |
+| An annotation is missing | Check every target in the group. Each takes two or four numbers in percent, without a percent sign. Check the right and bottom edges stay within 100. |
 | Flag cannot be copied | Copy is a JS enhancement; the value is still selectable/readable in the DOM. |
 | Layout pushes sideways | A raw element is wider than the prose. Use a figure/code frame; check at 390 px. |
 | Search misses a chapter | The chapter has no frontmatter entry; search indexes frontmatter, not body text. |
@@ -316,7 +329,9 @@ Then open one article at 390, 728, and 1280 px and check:
 1. No horizontal page overflow (code frames may scroll internally).
 2. Every fence has a language and, where useful, a title.
 3. Challenge cards show the right category/result; flags reveal and copy.
-4. Figures have a caption, credit where needed, and a working zoom.
+4. Open each annotated image. Check that the count matches the viewer's labels,
+   selecting one label highlights every related target, and the targets stay aligned
+   after zooming. Close with Escape and verify the article has no inline pin controls.
 5. Tabs switch, or all panels show with JavaScript disabled.
 6. `Ctrl K` finds the piece and its chapters.
 7. Print preview keeps the argument and drops the controls.
