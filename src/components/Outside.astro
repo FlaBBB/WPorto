@@ -17,6 +17,11 @@ const firstPageEnd = Math.min(songs.length, TRACK_PAGE_SIZE);
 const initialRange = `${
   firstPageEnd === 1 ? "01" : `01–${String(firstPageEnd).padStart(digits, "0")}`
 } / ${String(songs.length).padStart(digits, "0")}`;
+
+const activeGames = games.filter((g) => g.status === "active");
+const featuredGames = activeGames.filter((g) => g.featured);
+const otherActiveGames = activeGames.filter((g) => !g.featured);
+const retiredGames = games.filter((g) => g.status === "retired");
 ---
 
 <div class="outside" data-outside>
@@ -120,23 +125,126 @@ const initialRange = `${
   </section>
 
   <section id="games" aria-labelledby="games-title">
-    <h2 id="games-title">Games</h2>
-    <div class="game-list">
-      {games.map((game) => (
-        <article class="game">
-          <h3>{game.title}</h3>
-          <p>{game.story}</p>
-          {game.links && game.links.length > 0 && (
-            <div class="links">
-              {game.links.map(({ href, label }) => (
-                <a href={href} target="_blank" rel="noopener">{label} ↗</a>
-              ))}
-            </div>
-          )}
-          {game.note && <span class="hand">{game.note}</span>}
+    <div class="games-head">
+      <h2 id="games-title">Games</h2>
+      <div class="games-status-nav" aria-label="Game status summary">
+        <a href="#games-active">
+          <span class="status-dot status-dot--active" aria-hidden="true"></span>
+          Still playing ({activeGames.length})
+        </a>
+        {retiredGames.length > 0 && (
+          <a href="#games-retired">
+            <span class="status-dot status-dot--retired" aria-hidden="true"></span>
+            Retired ({retiredGames.length})
+          </a>
+        )}
+      </div>
+    </div>
+
+    <section class="games-group games-group--active" id="games-active" aria-labelledby="games-active-title">
+      <div class="games-band-head">
+        <h3 id="games-active-title" class="games-group-title">Still playing</h3>
+        <span class="games-band-note">Current rotation</span>
+      </div>
+
+      {featuredGames.map((game) => (
+        <article class="game game--lead">
+          <div class="game-lead-copy">
+            <h3>{game.title}</h3>
+            <p>{game.story}</p>
+            {game.links && game.links.length > 0 && (
+              <div class="links">
+                {game.links.map(({ href, label }) => (
+                  <a href={href} target="_blank" rel="noopener">{label} ↗</a>
+                ))}
+              </div>
+            )}
+          </div>
+          <div class="game-lead-ticket">
+            {game.stamp && (
+              <div class="game-ticket-stamp">
+                <strong class="game-stamp-val">{game.stamp}</strong>
+                {game.stampLabel && <span class="game-stamp-label">{game.stampLabel}</span>}
+              </div>
+            )}
+            {game.meta && game.meta.length > 0 && (
+              <ul class="game-ticket-meta" aria-label={`${game.title} details`}>
+                {game.meta.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            )}
+            {game.note && <span class="hand">{game.note}</span>}
+          </div>
         </article>
       ))}
-    </div>
+
+      {otherActiveGames.length > 0 && (
+        <div class="games-active-grid">
+          {otherActiveGames.map((game) => (
+            <article class="game game--tile">
+              <div class="game-tile-top">
+                <h3>{game.title}</h3>
+                {game.stamp && (
+                  <span class="game-inline-stamp">
+                    <strong>{game.stamp}</strong>
+                    {game.stampLabel && <span>{game.stampLabel}</span>}
+                  </span>
+                )}
+              </div>
+              <p>{game.story}</p>
+              {game.meta && game.meta.length > 0 && (
+                <ul class="game-meta-tags" aria-label={`${game.title} tags`}>
+                  {game.meta.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+              {game.links && game.links.length > 0 && (
+                <div class="links">
+                  {game.links.map(({ href, label }) => (
+                    <a href={href} target="_blank" rel="noopener">{label} ↗</a>
+                  ))}
+                </div>
+              )}
+              {game.note && <span class="hand">{game.note}</span>}
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+
+    {retiredGames.length > 0 && (
+      <section class="games-group games-group--retired" id="games-retired" aria-labelledby="games-retired-title">
+        <div class="games-band-head games-band-head--retired">
+          <h3 id="games-retired-title" class="games-group-title">Retired</h3>
+          <span class="games-band-note">Played before, archived now</span>
+        </div>
+
+        <div class="games-retired-list">
+          {retiredGames.map((game) => (
+            <article class="game game--retired">
+              <div class="game-retired-stamp">
+                {game.stamp && <strong class="game-stamp-val">{game.stamp}</strong>}
+                {game.stampLabel && <span class="game-stamp-label">{game.stampLabel}</span>}
+              </div>
+              <div class="game-retired-body">
+                <h3>{game.title}</h3>
+                <p>{game.story}</p>
+                {game.links && game.links.length > 0 && (
+                  <div class="links">
+                    {game.links.map(({ href, label }) => (
+                      <a href={href} target="_blank" rel="noopener">{label} ↗</a>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {game.note && <span class="hand">{game.note}</span>}
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
   </section>
 </div>
 
@@ -537,70 +645,285 @@ const initialRange = `${
   }
 
   #games {
-    margin-inline: var(--edge);
-    padding-block: clamp(1.8rem, 3.7vw, 4.5rem);
-    border-block: var(--line);
-    display: grid;
-    grid-template-columns: 30% minmax(0, 1fr);
-    gap: 3vw;
+    padding-top: clamp(2.4rem, 4.4vw, 5.2rem);
+    border-top: var(--line);
+    color: var(--ink);
+  }
+  .games-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.9rem 2rem;
+    padding: 0 var(--edge) clamp(1.4rem, 2.4vw, 2.6rem);
   }
   #games h2 {
     margin-left: -0.045em;
   }
-  .game {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 3vw;
-    align-items: center;
-    overflow-wrap: anywhere;
+  .games-status-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    font: 500 0.78rem/1.3 var(--x2-mono, monospace);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
-  .game + .game {
+  .games-status-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.35rem;
+  }
+  .status-dot {
+    width: 0.58rem;
+    height: 0.58rem;
+    border: 1px solid var(--ink);
+    flex: none;
+  }
+  .status-dot--active {
+    background: var(--lime);
+  }
+  .status-dot--retired {
+    background: var(--ink);
+  }
+
+  .games-band-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem 1.5rem;
+    padding: 0.75rem var(--edge);
     border-top: var(--line);
-    margin-top: 2rem;
-    padding-top: 2rem;
+    font: 600 0.76rem/1.3 var(--x2-mono, monospace);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .games-group-title {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+  }
+  .games-band-note {
+    font-weight: 400;
+    color: color-mix(in srgb, var(--ink) 74%, var(--paper));
+  }
+
+  /* Lead spread: editorial copy on paper + Acid score ticket on the right */
+  .game {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .game h3 {
-    grid-column: 1;
-    margin: 0 0 0.55rem;
-    font-size: clamp(1.35rem, 2.1vw, 2rem);
-    letter-spacing: -0.06em;
-    line-height: 1.1;
+    margin: 0;
+    font-size: clamp(1.5rem, 2.5vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    line-height: 1.05;
+    color: inherit;
   }
   .game p {
-    grid-column: 1;
     max-width: 58ch;
-    font-size: clamp(1rem, 1.26vw, 1.22rem);
-    line-height: 1.5;
-    letter-spacing: -0.03em;
+    font-size: clamp(1rem, 1.2vw, 1.18rem);
+    line-height: 1.52;
+    letter-spacing: -0.025em;
   }
-  .game .hand {
-    white-space: pre-line;
-    grid-column: 2;
-    grid-row: 1/4;
+  .game--lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    border-top: var(--line);
+  }
+  .game-lead-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.1rem;
+    padding: clamp(2rem, 3.8vw, 4.4rem) var(--edge);
+    min-width: 0;
+  }
+  .game-lead-copy h3 {
+    font-size: clamp(2.1rem, 4vw, 4.2rem);
+    letter-spacing: -0.06em;
+  }
+  .game-lead-ticket {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    gap: 1.6rem;
+    padding: clamp(2rem, 3.6vw, 4rem) var(--edge);
+    background: var(--lime);
+    color: var(--ink);
+    border-left: var(--line);
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .game-lead-ticket::selection,
+  .game-lead-ticket ::selection {
+    background: var(--ink);
+    color: var(--lime);
+  }
+  .game-ticket-stamp {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .game-stamp-val {
+    font-size: clamp(3rem, 6.2vw, 6.8rem);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+  .game-stamp-label {
+    font: 600 0.78rem/1.3 var(--x2-mono, monospace);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .game-ticket-meta {
+    margin: 0;
+    padding: 0.8rem 0 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.2rem;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+    font: 500 0.78rem/1.35 var(--x2-mono, monospace);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .game-lead-ticket .hand {
     justify-self: end;
+    white-space: pre-line;
     max-width: 12ch;
-    margin-right: 0.2rem;
-    font-size: clamp(1.4rem, 1.95vw, 2rem);
     text-align: center;
-    overflow-wrap: anywhere;
+    font-size: clamp(1.55rem, 2.3vw, 2.55rem);
+    line-height: 0.96;
+    color: var(--blue);
+    transform: rotate(-5deg);
   }
+
+  /* Secondary active row: balanced 50/50 split separated by a single hairline */
+  .games-active-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: var(--line);
+  }
+  .game--tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    padding: clamp(1.8rem, 3.2vw, 3.6rem) var(--edge);
+    min-width: 0;
+  }
+  .game--tile + .game--tile {
+    border-left: var(--line);
+  }
+  .game-tile-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.65rem 1.2rem;
+  }
+  .game-inline-stamp {
+    display: inline-grid;
+    justify-items: start;
+    gap: 0.15rem;
+    color: var(--blue);
+    font-variant-numeric: tabular-nums;
+  }
+  .game-inline-stamp strong {
+    font-size: clamp(1.55rem, 2.4vw, 2.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+  .game-inline-stamp span {
+    font: 600 0.7rem/1.2 var(--x2-mono, monospace);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .game-meta-tags {
+    margin: auto 0 0;
+    padding: 0.9rem 0 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .game-meta-tags li {
+    padding: 0.25rem 0.55rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+    font: 500 0.74rem/1.25 var(--x2-mono, monospace);
+    letter-spacing: 0.03em;
+  }
+
+  /* Retired archive band: full-width ink room so active vs retired reads instantly */
+  .games-group--retired {
+    background: var(--ink);
+    color: #fff;
+    border-top: var(--line);
+  }
+  .games-band-head--retired {
+    border-top: 0;
+    border-bottom: 1px solid color-mix(in srgb, #fff 28%, transparent);
+  }
+  .games-band-head--retired .games-band-note {
+    color: color-mix(in srgb, #fff 78%, transparent);
+  }
+  .games-group--retired .games-group-title {
+    color: var(--lime);
+  }
+  .game--retired {
+    display: grid;
+    grid-template-columns: minmax(11rem, 0.36fr) minmax(0, 1fr);
+    gap: 1.4rem clamp(2rem, 5vw, 6rem);
+    align-items: center;
+    padding: clamp(2rem, 3.6vw, 4rem) var(--edge);
+  }
+  .game--retired + .game--retired {
+    border-top: 1px solid color-mix(in srgb, #fff 24%, transparent);
+  }
+  .game-retired-stamp {
+    display: grid;
+    gap: 0.35rem;
+    color: var(--lime);
+  }
+  .game-retired-stamp .game-stamp-val {
+    font-size: clamp(2.6rem, 4.8vw, 5.2rem);
+  }
+  .game-retired-stamp .game-stamp-label {
+    color: color-mix(in srgb, #fff 82%, transparent);
+  }
+  .game-retired-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: 0;
+    /* Keep the last line clear of the parked mini player in the bottom-right. */
+    padding-right: max(0px, 94px - var(--edge));
+  }
+  .game-retired-body p {
+    color: color-mix(in srgb, #fff 90%, transparent);
+  }
+  .game-retired-body .links a:hover {
+    color: var(--lime);
+  }
+
   .links {
-    grid-column: 1;
     gap: 0.3rem 1.4rem;
-    margin-top: 0.72rem;
-    font-size: 0.9rem;
+    margin-top: 0.25rem;
+    font: 600 0.88rem/1.85 var(--x2-mono, monospace);
   }
   .links a {
     border-bottom: 1px solid;
-    line-height: 1.85;
+    line-height: 1.5;
   }
   .links a:hover {
     color: var(--blue);
     text-decoration: none;
   }
   #games h2,
-  #reading h2,
-  .game h3 {
+  #reading h2 {
     color: inherit;
   }
 
@@ -744,30 +1067,39 @@ const initialRange = `${
       margin: 0.8rem 0 0.35rem;
     }
     #games {
-      display: block;
-      padding-block: 7vw;
+      padding-top: 7vw;
+    }
+    .games-head {
+      padding-bottom: 1.2rem;
     }
     #games h2 {
       font-size: 10.5vw;
-      margin-bottom: 1.5rem;
     }
-    .game {
-      column-gap: 0.5rem;
+    .game--lead,
+    .games-active-grid,
+    .game--retired {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .game h3,
-    .game p {
-      grid-column: 1/-1;
+    .game-lead-ticket {
+      border-left: 0;
+      border-top: var(--line);
     }
-    .game .hand {
-      grid-row: 3;
-      max-width: 10ch;
-      margin-top: 1rem;
-      font-size: 1.18rem;
+    .game-lead-ticket .hand {
+      justify-self: start;
+      margin-top: 0.4rem;
+    }
+    .game--tile + .game--tile {
+      border-left: 0;
+      border-top: var(--line);
+    }
+    .game-inline-stamp {
+      justify-items: start;
+    }
+    .game-retired-body {
+      padding-right: 0;
     }
     .links {
-      grid-row: 3;
       gap: 0.2rem 1rem;
-      margin-top: 1rem;
     }
   }
 

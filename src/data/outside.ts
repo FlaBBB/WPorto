@@ -441,17 +441,27 @@ export const books = [
 
 type Game = {
   title: string;
+  status: "active" | "retired";
+  featured?: boolean;
+  stamp?: string;
+  stampLabel?: string;
+  meta?: string[];
   story: string;
   links?: { label: string; href: string }[];
   note?: string;
 };
 
-// Tambahkan objek di akhir daftar untuk game berikutnya. Cukup isi title dan story.
+// Tambahkan objek di akhir daftar untuk game berikutnya. Cukup isi title, status, dan story.
 export const games: Game[] = [
   {
     title: "Counter-Strike",
+    status: "active",
+    featured: true,
+    stamp: "16,604",
+    stampLabel: "Peak rating",
+    meta: ["CS:GO → CS2", "Warnet · 3–5 hrs"],
     story:
-      "This laptop ran CS:GO just fine. CS2, though? I have to go to a warnet to play now. I rarely go, but when I do, there go three to five hours.",
+      "This laptop ran CS:GO just fine. CS2, though? I have to go to a warnet to play now. I rarely go, but when I do, there go three to five hours. Still peaked at 16,604 rating somehow.",
     links: [
       {
         label: "Clips",
@@ -463,5 +473,42 @@ export const games: Game[] = [
       },
     ],
     note: "I need a PC.\nI'm broke :(",
+  },
+  {
+    title: "Mobile Legends: Bang Bang",
+    status: "active",
+    meta: ["Active lately", "Mythic Immortal · 145 stars"],
+    story:
+      "A mobile 5v5 MOBA — similar to League of Legends, played on a phone. What I’ve been playing nonstop over the last few months. Peaked at Mythic Immortal, 145 stars.",
+  },
+  {
+    title: "On the side",
+    status: "active",
+    meta: ["PUBG Mobile", "osu!mania", "Eslabong", "Games with friends"],
+    story:
+      "PUBG Mobile when I just want to relax, osu!mania (the piano mode), Eslabong, and random games played with friends.",
+  },
+  {
+    title: "Yu-Gi-Oh! Master Duel",
+    status: "retired",
+    stamp: "Top 32",
+    stampLabel: "ID S1 Major",
+    meta: ["Team tournament"],
+    story:
+      "Used to play this a lot. My team entered Indonesia’s first major tournament (S1) and finished top 32.",
+    links: [
+      {
+        label: "Tournament VOD",
+        href: "https://www.youtube.com/watch?v=xi4ihHC32ak&list=PLcduUOWaZ1ig&pp=sAgC",
+      },
+    ],
+  },
+  {
+    title: "Uma Musume",
+    status: "retired",
+    stamp: "All Gold",
+    stampLabel: "Champions Meeting",
+    story:
+      "Retired earlier this year, after a fairly competitive run. Earned the Gold title in every Champions Meeting (the game’s monthly in-game PvP cup) I played — never missed one.",
   },
 ];
