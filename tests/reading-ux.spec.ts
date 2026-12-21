@@ -70,6 +70,19 @@ test("one number controls a point and a box across zoom, pan and reopen", async 
   await expect(dialog).toBeVisible();
   const buttons = dialog.locator(".viewer-key button");
   const marks = dialog.locator(".viewer-mark");
+  await expect(marks).toHaveText(["01", "02"]);
+  await expect(dialog.locator(".viewer-mark.is-box")).toHaveText("02");
+  await page.keyboard.press("Escape");
+
+  // Exercise mixed targets with the real Markdown renderer independently of editorial changes.
+  const { default: config } = await import("../astro.config.mjs");
+  const renderer = await config.markdown!.processor!.createRenderer({ syntaxHighlight: false });
+  const { code } = await renderer.render(
+    ':::figure{id="mixed-targets" src="/images/writing/tcp1p/nyann-04.webp" alt="Grouped targets" width=1024 height=546 pins="76,33:Lookup;24,54,24,10+35,67:Header"}\n:::',
+  );
+  await page.locator(".prose").evaluate((el, html) => el.insertAdjacentHTML("beforeend", html), code);
+  await page.locator("#mixed-targets img").click();
+  await expect(dialog).toBeVisible();
   await expect(buttons).toHaveCount(2);
   await expect(marks).toHaveText(["01", "02", "02"]);
   await buttons.nth(1).hover();
