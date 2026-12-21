@@ -75,6 +75,12 @@ import Shell from "../layouts/Shell.astro";
     background: var(--x2-ink);
   }
 
+  .exits a:first-child::selection,
+  .exits a:first-child ::selection {
+    background: var(--x2-acid);
+    color: var(--x2-ink);
+  }
+
   .missing img {
     width: min(100%, 80svh);
     justify-self: center;

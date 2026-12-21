@@ -149,6 +149,12 @@ const href = (id: string) => `/writing/${id}/`;
     background: var(--x2-acid);
   }
 
+  .feature::selection,
+  .feature ::selection {
+    background: var(--x2-ink);
+    color: var(--x2-acid);
+  }
+
   .feature-link {
     display: grid;
     grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);

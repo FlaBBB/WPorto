@@ -65,6 +65,12 @@ html {
   -webkit-font-smoothing: antialiased;
 }
 
+.x2::selection,
+.x2 ::selection {
+  background: var(--x2-blue);
+  color: #fff;
+}
+
 .x2 *,
 .x2 *::before,
 .x2 *::after {
@@ -236,17 +242,13 @@ html {
   padding: 19px 0;
 }
 
-/* the active mark: colour plus an underline, so it never relies on colour alone */
+/* the active nav item uses colour plus an underline; the brand mark stays colour-only */
 .x2-nav a:is([aria-current="page"], [aria-current="location"]),
 .x2-mark[aria-current="page"] {
   color: var(--x2-blue);
 }
 
 .x2-nav a:is([aria-current="page"], [aria-current="location"]) {
-  box-shadow: inset 0 -3px var(--x2-blue);
-}
-
-.x2-mark[aria-current="page"] {
   box-shadow: inset 0 -3px var(--x2-blue);
 }
 
@@ -568,8 +570,8 @@ html.has-player-dock .x2-contact {
 .x2-line {
   display: block;
   overflow: hidden;
-  padding-block: 0.06em 0.12em;
-  margin-block: -0.06em -0.12em;
+  padding-block: 0.06em 0.22em;
+  margin-block: -0.06em -0.22em;
 }
 
 /* ==========================================================================

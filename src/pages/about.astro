@@ -307,6 +307,11 @@ const [leadAward, ...otherAwards] = recognition.awards;
     color: inherit;
   }
 
+  .alias-first mark::selection {
+    background: var(--x2-ink);
+    color: var(--x2-acid);
+  }
+
   .alias-flow svg {
     position: absolute;
     stroke: currentColor;
@@ -447,6 +452,12 @@ const [leadAward, ...otherAwards] = recognition.awards;
     color: white;
     border-top: var(--x2-line);
     font-variant-numeric: tabular-nums;
+  }
+
+  .rec::selection,
+  .rec ::selection {
+    background: var(--x2-acid);
+    color: var(--x2-ink);
   }
 
   .rec-top {
@@ -742,6 +753,12 @@ const [leadAward, ...otherAwards] = recognition.awards;
     --x2-line: 1px solid #ffffff88;
     border-top: var(--x2-line);
     align-items: start;
+  }
+
+  .workflow::selection,
+  .workflow ::selection {
+    background: var(--x2-acid);
+    color: var(--x2-ink);
   }
 
   .workflow h2 {

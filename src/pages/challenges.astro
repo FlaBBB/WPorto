@@ -91,6 +91,12 @@ const intro = copy.body
     padding: clamp(2rem, 4.2vw, 4.2rem) var(--x2-pad);
   }
 
+  .hero::selection,
+  .hero ::selection {
+    background: var(--x2-acid);
+    color: var(--x2-ink);
+  }
+
   .hero > div {
     display: grid;
     grid-template-columns: 1.15fr 1fr;

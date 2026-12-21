@@ -164,6 +164,12 @@ const artist = first?.artist ?? "Outside";
     background: var(--x2-ink, #121110);
     color: var(--x2-paper, #f4f3ed);
   }
+
+  .dock::selection,
+  .dock ::selection {
+    background: var(--x2-acid, #e3ff13);
+    color: var(--x2-ink, #121110);
+  }
   .dock[data-minimized="true"] .dock-full {
     display: none;
   }

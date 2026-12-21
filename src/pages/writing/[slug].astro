@@ -382,6 +382,14 @@ const next = position >= 0 && position < all.length - 1 ? all[position + 1] : nu
     background: var(--x2-acid);
   }
 
+  .article-pager > a:hover::selection,
+  .article-pager > a:hover ::selection,
+  .article-pager > a:focus-visible::selection,
+  .article-pager > a:focus-visible ::selection {
+    background: var(--x2-ink);
+    color: var(--x2-acid);
+  }
+
   .article-pager span {
     color: color-mix(in srgb, var(--x2-ink) 56%, transparent);
     font-family: var(--x2-mono);

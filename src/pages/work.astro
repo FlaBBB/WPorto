@@ -392,6 +392,8 @@ const caption = chainSentences(wc, wordychain.example);
   }
 
   .chapter--bingung { color: white; background: var(--x2-blue); }
+  .chapter--bingung::selection,
+  .chapter--bingung ::selection { background: var(--x2-acid); color: var(--x2-ink); }
   .chapter--bingung .refs a:hover { color: var(--x2-acid); }
   .typo-diff { min-width: 0; }
   .diff-controls {
@@ -575,6 +577,8 @@ const caption = chainSentences(wc, wordychain.example);
   }
 
   .chapter--guard { background: var(--x2-ink); color: white; }
+  .chapter--guard::selection,
+  .chapter--guard ::selection { background: var(--x2-acid); color: var(--x2-ink); }
   .guard-grid { align-items: center; }
   .guard-copy { order: 2; }
   .guard-copy h2 { font-size: clamp(2.35rem, 5.5vw, 7rem); }
@@ -676,6 +680,12 @@ const caption = chainSentences(wc, wordychain.example);
     min-width: 0;
   }
 
+  .tr-left::selection,
+  .tr-left ::selection {
+    background: var(--x2-acid);
+    color: var(--x2-ink);
+  }
+
   .tr-samples {
     display: grid;
     gap: 1.7rem;
@@ -769,9 +779,19 @@ const caption = chainSentences(wc, wordychain.example);
     color: white;
   }
 
+  .route-step--engine .route-name::selection {
+    background: var(--x2-acid);
+    color: var(--x2-ink);
+  }
+
   .route-step--caption .route-name {
     padding: 0 0.35em;
     background: var(--x2-acid);
+  }
+
+  .route-step--caption .route-name::selection {
+    background: var(--x2-ink);
+    color: var(--x2-acid);
   }
 
   .route-end {
@@ -831,6 +851,12 @@ const caption = chainSentences(wc, wordychain.example);
     background: var(--x2-acid);
     color: var(--x2-ink);
     padding: calc(var(--x2-space) * 1.1) var(--x2-pad);
+  }
+
+  .chapter--acid::selection,
+  .chapter--acid ::selection {
+    background: var(--x2-ink);
+    color: var(--x2-acid);
   }
 
   .wc-copy {
@@ -897,6 +923,14 @@ const caption = chainSentences(wc, wordychain.example);
   .chain .chain-in[data-join="1"] {
     background: var(--x2-ink);
     color: var(--x2-acid);
+  }
+
+  .chain .chain-out[data-join="0"]::selection,
+  .chain .chain-in[data-join="0"]::selection,
+  .chain .chain-out[data-join="1"]::selection,
+  .chain .chain-in[data-join="1"]::selection {
+    background: var(--x2-acid);
+    color: var(--x2-ink);
   }
 
   .chain-arrow {

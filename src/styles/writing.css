@@ -1850,3 +1850,16 @@ html:not(.js) .tab-panel {
     grid-template-columns: 4.6rem minmax(0, 1fr);
   }
 }
+
+/* Match text selection contrast to inverted article surfaces. */
+:is(.cb-head, .data-table-head, .flag summary, .tab-button[aria-selected="true"], .sidenote-ref.is-sn-pulse, .sidenote-badge:hover, .sidenote-badge:focus-visible, .fig-pin-item.is-pin-hover .fig-pin-num)::selection,
+:is(.cb-head, .data-table-head, .flag summary, .tab-button[aria-selected="true"], .sidenote-ref.is-sn-pulse, .sidenote-badge:hover, .sidenote-badge:focus-visible, .fig-pin-item.is-pin-hover .fig-pin-num) ::selection {
+  background: var(--x2-acid);
+  color: var(--x2-ink);
+}
+
+:is(.cb-pre .line.is-marked, .article-body .prose mark, .flag-inline:hover, .flag-inline:focus, .spoiler-inline:hover, .spoiler-inline:focus, .flag-copied, .fig-pin-item.is-pin-active .fig-pin-num)::selection,
+:is(.cb-pre .line.is-marked, .article-body .prose mark, .flag-inline:hover, .flag-inline:focus, .spoiler-inline:hover, .spoiler-inline:focus, .flag-copied, .fig-pin-item.is-pin-active .fig-pin-num) ::selection {
+  background: var(--x2-ink);
+  color: var(--x2-acid);
+}
