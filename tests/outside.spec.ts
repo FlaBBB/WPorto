@@ -58,6 +58,20 @@ async function routeAudio(page: Page) {
   await page.route("**/audio/outside/**", serveAudio);
 }
 
+// Mirrors a static host that ignores Range headers: every response is a full
+// 200, so the media element reports no seekable range.
+async function routeAudioWithoutRanges(page: Page) {
+  audioBytes ??= await readFile(audioFixture);
+  const body = audioBytes;
+  await page.route("**/audio/outside/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "audio/mpeg",
+      body,
+    }),
+  );
+}
+
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 function rangeText(first: number, last: number, total: number) {
@@ -392,6 +406,31 @@ test.describe("Outside work", () => {
     await expect(dock).toBeVisible();
     await expect(mini).toBeVisible();
     await expect(full).toBeHidden();
+  });
+
+  test("seeks to the clicked position when the host ignores byte ranges", async ({ page }) => {
+    await routeAudioWithoutRanges(page);
+    await openOutside(page);
+    const dock = await expandDock(page);
+    const state = dock.locator("[data-dock-state]");
+    const seek = dock.locator("[data-dock-seek]");
+    const audio = sharedAudio(page);
+    const position = () => audio.evaluate((element: HTMLAudioElement) => element.currentTime);
+
+    // Choose the song directly from the /outside list, not through the dock.
+    const row = page.locator('[data-track][data-title="Matasaburo"]');
+    await row.locator(".pick").click();
+    await expect(state).toHaveText("Now playing");
+    await expect.poll(position).toBeGreaterThan(0.2);
+    await expect(seek).toBeEnabled();
+
+    const box = (await seek.boundingBox())!;
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height / 2);
+
+    await expect.poll(position, { timeout: 10_000 }).toBeGreaterThan(13);
+    expect(await position()).toBeLessThan(20);
+    await expect(dock.locator("[data-dock-time]")).toHaveText(/^0:(1[3-9])$/);
+    await expect(state).toHaveText("Now playing");
   });
 
   test("the mini border follows rapid paused seeks, playback and navigation", async ({ page }) => {

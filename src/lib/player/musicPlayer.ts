@@ -18,6 +18,11 @@ export function createMusicPlayer(audio: HTMLAudioElement): LivePlayerApi {
   let state: PlayerState = "ready";
   let hasStarted = false;
   let pendingSeek: { time: number; duration: number } | null = null;
+  let resumeAfterPending = false;
+  let switchingSource = false;
+  let fallbackAbort: AbortController | null = null;
+  let blobUrl: string | null = null;
+  let blobFor: string | null = null;
   let lastSave = 0;
   const liveListeners = new Set<(state: PlayerSnapshot) => void>();
 
@@ -29,6 +34,34 @@ export function createMusicPlayer(audio: HTMLAudioElement): LivePlayerApi {
 
   function trackDuration() {
     return mediaDuration(audio.duration);
+  }
+
+  // Hosts that ignore Range requests give the media element no seekable range,
+  // and assigning currentTime there snaps playback back to the start.
+  function seekableOnSource(target: number) {
+    if (target <= 0) return true;
+    const track = tracks[current];
+    if (blobUrl && blobFor === track?.audio) return true;
+    const ranges = audio.seekable;
+    for (let i = 0; i < ranges.length; i++) {
+      if (ranges.end(i) > ranges.start(i) && target >= ranges.start(i) && target <= ranges.end(i)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function cancelFallback() {
+    fallbackAbort?.abort();
+    fallbackAbort = null;
+    resumeAfterPending = false;
+    switchingSource = false;
+  }
+
+  function releaseBlob() {
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = null;
+    blobFor = null;
   }
 
   function updateProgress() {
@@ -79,9 +112,10 @@ export function createMusicPlayer(audio: HTMLAudioElement): LivePlayerApi {
   }
 
   function useSource(track: SavedTrack, restart: boolean) {
-    if (audio.getAttribute("src") !== track.audio) {
+    const source = blobUrl && blobFor === track.audio ? blobUrl : track.audio;
+    if (audio.getAttribute("src") !== source) {
       audio.pause();
-      audio.src = track.audio;
+      audio.src = source;
       return;
     }
     if (restart) audio.currentTime = 0;
@@ -106,6 +140,7 @@ export function createMusicPlayer(audio: HTMLAudioElement): LivePlayerApi {
   }
 
   function pause() {
+    resumeAfterPending = false;
     audio.pause();
     setState("paused");
     persist(true);
@@ -118,13 +153,16 @@ export function createMusicPlayer(audio: HTMLAudioElement): LivePlayerApi {
     current = index;
 
     if (changed) {
+      cancelFallback();
       pendingSeek = null;
       audio.pause();
       if (track.audio) {
         useSource(track, true);
+        releaseBlob();
         setState("ready");
       } else {
         clearSource();
+        releaseBlob();
         setState("empty");
       }
       updateMediaMeta(track);
@@ -181,11 +219,69 @@ export function createMusicPlayer(audio: HTMLAudioElement): LivePlayerApi {
     } catch {}
   }
 
+  function requestSeekableSource(target: number) {
+    const track = tracks[current];
+    const duration = trackDuration() || pendingSeek?.duration || 0;
+    if (!track?.audio || !duration) return;
+    const time = clamp(target, 0, duration);
+    pendingSeek = { time, duration };
+    publish();
+    if (fallbackAbort) return;
+    if (blobUrl && blobFor === track.audio) return;
+    const controller = new AbortController();
+    fallbackAbort = controller;
+    const fetchTrack = track;
+    fetch(fetchTrack.audio, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.blob();
+      })
+      .then((blob) => {
+        if (controller.signal.aborted || tracks[current] !== fetchTrack) return;
+        fallbackAbort = null;
+        const url = URL.createObjectURL(blob);
+        releaseBlob();
+        blobUrl = url;
+        blobFor = fetchTrack.audio;
+        const wasPlaying = !audio.paused && !audio.ended;
+        resumeAfterPending = wasPlaying;
+        switchingSource = true;
+        audio.pause();
+        audio.preload = "metadata";
+        audio.src = url;
+        audio.load();
+        setState(wasPlaying ? "loading" : "paused");
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        fallbackAbort = null;
+        if (tracks[current] !== fetchTrack) return;
+        pendingSeek = null;
+        updateProgress();
+      });
+  }
+
   function seekTo(seconds: number) {
     const length = trackDuration();
-    if (!length) return;
+    if (!length) {
+      if (pendingSeek) {
+        const duration = pendingSeek.duration || 0;
+        pendingSeek = {
+          time: clamp(seconds, 0, duration || seconds),
+          duration,
+        };
+        publish();
+      }
+      return;
+    }
+    const target = clamp(seconds, 0, length);
+    if (!seekableOnSource(target)) {
+      requestSeekableSource(target);
+      return;
+    }
+    cancelFallback();
     pendingSeek = null;
-    audio.currentTime = clamp(seconds, 0, length);
+    audio.currentTime = target;
     updateProgress();
     persist(true);
   }
@@ -193,13 +289,27 @@ export function createMusicPlayer(audio: HTMLAudioElement): LivePlayerApi {
   audio.addEventListener("loadedmetadata", () => {
     if (pendingSeek != null) {
       const length = trackDuration() || pendingSeek.time;
-      audio.currentTime = clamp(pendingSeek.time, 0, length);
+      const target = clamp(pendingSeek.time, 0, length);
+      if (!seekableOnSource(target)) {
+        switchingSource = false;
+        requestSeekableSource(target);
+        return;
+      }
+      audio.currentTime = target;
       pendingSeek = null;
     }
+    switchingSource = false;
     updateProgress();
+    if (resumeAfterPending) {
+      resumeAfterPending = false;
+      play();
+    }
   });
   audio.addEventListener("durationchange", updateProgress);
-  audio.addEventListener("timeupdate", updateProgress);
+  audio.addEventListener("timeupdate", () => {
+    if (state === "loading" && !audio.paused && !audio.seeking) setState("playing");
+    updateProgress();
+  });
   audio.addEventListener("playing", () => setState("playing"));
   audio.addEventListener("play", () => {
     if (state !== "loading") setState("loading");
@@ -209,6 +319,7 @@ export function createMusicPlayer(audio: HTMLAudioElement): LivePlayerApi {
   });
   audio.addEventListener("ended", () => step(1));
   audio.addEventListener("pause", () => {
+    if (switchingSource) return;
     if (audio.paused && !audio.ended && (state === "playing" || state === "loading")) setState("paused");
   });
   audio.addEventListener("error", () => {
