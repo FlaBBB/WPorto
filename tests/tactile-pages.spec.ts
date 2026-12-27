@@ -167,8 +167,8 @@ test("the room dock switches one collection at a time by tap and keyboard", asyn
   await expect(curtain).toBeHidden();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await expect(dock).toHaveAttribute("aria-expanded", "false");
-  await expect(player).toBeHidden();
-  await expectBar(1, /Books & Manga/i, railBox.x);
+  await expect(player).toBeVisible();
+  await expectBar(1, /Books & Manga/i, playerBox.x);
 
   // Book quick view also fills the viewport across the inert rail.
   const bookView = mobile.locator("dialog#m-book-view");
@@ -193,8 +193,8 @@ test("the room dock switches one collection at a time by tap and keyboard", asyn
   await mobile.locator("[data-m-room='2']").focus();
   await page.keyboard.press("Enter");
   await expect(curtain).toBeHidden();
-  await expect(player).toBeHidden();
-  const gamesBar = await expectBar(2, /Games/i, railBox.x);
+  await expect(player).toBeVisible();
+  const gamesBar = await expectBar(2, /Games/i, playerBox.x);
   const last = (await mobile.locator("[data-m-game]").last().boundingBox())!;
   expect(last.y + last.height).toBeLessThan(gamesBar.y);
 

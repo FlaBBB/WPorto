@@ -300,35 +300,67 @@
   }
 
   /* ---- SPINE rail ---- */
+  /* Split the fixed chrome by edge so dynamic mobile toolbars do not leave a
+     short rail during scroll: Android Chrome keeps a `top: 0; bottom: 0` layer
+     at its old height until scrolling stops, while `100lvh` backing layers and
+     a `bottom: 0` footer track toolbar collapse in lockstep with the player. */
   .x2 .m-rail {
+    --m-rail-gap: clamp(6px, 2svh, 18px);
     position: fixed;
     top: 0;
     right: 0;
     bottom: 0;
     z-index: 120;
     width: 36px;
+    padding-left: 1px;
     /* Keep Index centered independently of the folio, label and player. */
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
-    row-gap: clamp(6px, 2svh, 18px);
-    background: var(--m-paper);
-    border-left: 1px solid var(--m-ink);
     color: var(--m-ink);
   }
 
+  .x2 .m-rail::before,
+  .x2 .m-rail::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    z-index: -1;
+    height: 100vh;
+    height: 100lvh;
+  }
+
+  .x2 .m-rail::before {
+    right: 0;
+    width: 36px;
+    background: var(--m-paper);
+    border-left: 1px solid var(--m-ink);
+  }
+
+  .x2 .m-rail::after {
+    right: 17px;
+    width: 1px;
+    background: var(--m-ink);
+  }
+
   .x2 :is(.m-rail-start, .m-rail-end) {
+    position: fixed;
+    right: 0;
+    width: 35px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(6px, 2svh, 18px);
+    gap: var(--m-rail-gap);
+    background: var(--m-paper);
   }
 
   .x2 .m-rail-start {
-    padding-top: 15px;
+    top: 0;
+    padding: 15px 0 var(--m-rail-gap);
   }
 
   .x2 .m-rail-end {
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    bottom: 0;
+    padding: var(--m-rail-gap) 0 max(12px, env(safe-area-inset-bottom));
   }
 
   html.has-player-dock.dock-minimized .x2 .m-rail-end {
@@ -359,6 +391,9 @@
   }
 
   .x2 .m-rail-index {
+    grid-row: 2;
+    position: relative;
+    z-index: 1;
     width: 100%;
     min-height: 92px;
     display: flex;
@@ -367,6 +402,9 @@
     gap: 10px;
     padding: 15px 0;
     background: var(--m-blue);
+    box-shadow:
+      0 calc(-1 * var(--m-rail-gap)) 0 var(--m-paper),
+      0 var(--m-rail-gap) 0 var(--m-paper);
     color: var(--m-paper);
     font: 700 14px/1 var(--m-type);
     text-transform: uppercase;
@@ -379,8 +417,7 @@
   }
 
   .x2 .m-rail-rule {
-    flex: 1;
-    border-left: 1px solid var(--m-ink);
+    display: none;
   }
 
   .x2 .m-rail:hover .m-rail-index,
@@ -389,8 +426,13 @@
     color: var(--m-acid);
   }
 
-  .x2 .m-rail:focus-visible {
-    outline-color: var(--m-blue);
+  .x2 #m-chrome .m-rail:focus-visible {
+    outline: none;
+  }
+
+  .x2 #m-chrome .m-rail:focus-visible .m-rail-index {
+    outline: 3px solid var(--m-blue);
+    outline-offset: -3px;
   }
 
   /* ---- cobalt Site Index overlay ---- */

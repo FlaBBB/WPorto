@@ -14,7 +14,7 @@
     --room-clearance: calc(var(--room-bottom) + 20px);
     scroll-padding-bottom: var(--room-clearance);
   }
-  html.has-player-dock:not(.dock-minimized):has([data-m-outside][data-room="0"]) {
+  html.has-player-dock:not(.dock-minimized):has([data-m-outside][data-room]) {
     --room-clearance: calc(var(--room-bar) + var(--dock-space));
   }
   html:has([data-m-outside][data-room]) .x2 #contact {
@@ -25,29 +25,26 @@
     /* Keep a mouse user's scrollbar in place when the drawer opens. */
     @media (hover: none) and (pointer: coarse) { overflow: hidden; }
   }
-  .x2:has([data-m-outside][data-room="0"]) [data-floating-player][data-minimized="false"] {
+  .x2:has([data-m-outside][data-room]) [data-floating-player][data-minimized="false"] {
     bottom: calc(var(--room-bottom) + 10px) !important;
   }
   /* The mini player has its own square at the end of the collection bar.
      Keep both hit areas clear of the site's full-height Index. */
-  html.has-player-dock.dock-minimized:has([data-m-outside][data-room="0"]) {
+  html.has-player-dock.dock-minimized:has([data-m-outside][data-room]) {
     --room-player: var(--room-bar);
   }
-  .x2:has([data-m-outside][data-room="0"]) [data-floating-player][data-minimized="true"] {
+  .x2:has([data-m-outside][data-room]) [data-floating-player][data-minimized="true"] {
     right: var(--room-rail) !important;
     bottom: 0 !important;
     padding-bottom: env(safe-area-inset-bottom);
     background: var(--m-paper);
   }
-  .x2:has([data-m-outside][data-room="0"]) [data-floating-player] [data-dock-mini] {
+  .x2:has([data-m-outside][data-room]) [data-floating-player] [data-dock-mini] {
     width: var(--room-bar);
     height: var(--room-bar);
     padding: 2px;
     outline: none;
     &:has(:focus-visible) { outline: 3px solid var(--m-blue); outline-offset: -3px; }
-  }
-  .x2:has([data-m-outside]:is([data-room="1"], [data-room="2"])) [data-floating-player] {
-    display: none;
   }
   html.has-player-dock.dock-minimized .x2:has([data-m-outside][data-room]) .m-rail-end {
     padding-bottom: max(12px, env(safe-area-inset-bottom));
@@ -507,8 +504,20 @@
   }
 }
 
+@media (max-width: 400px) {
+  .x2 [data-m-outside] {
+    .m-room-dock { padding-inline: 12px; }
+    .m-room-caption small { display: none; }
+  }
+}
+
 @media (max-width: 350px) {
-  .x2 [data-m-outside] .m-room-caption small { display: none; }
+  .x2 [data-m-outside] {
+    .m-room-dock { padding-inline: 10px; gap: 4px; }
+    .m-room-caption { gap: 5px; font-size: 13px; white-space: nowrap; }
+    .m-room-action { gap: 3px; font-size: 10px; white-space: nowrap; }
+    .m-room-action .m-i { width: 16px; height: 16px; }
+  }
 }
 
 @media (max-width: 700px) and (max-height: 500px) {

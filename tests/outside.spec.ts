@@ -868,7 +868,8 @@ test.describe("Outside work on the phone", () => {
     await expect(audio).toHaveJSProperty("paused", false);
 
     await openRoom(page, 1);
-    await expect(page.locator("[data-floating-player]")).toBeHidden();
+    await expect(page.locator("[data-floating-player]")).toBeVisible();
+    await expect(page.locator("[data-dock-title]")).toHaveText(songs[2]!.title);
     await expect(audio).toHaveJSProperty("paused", false);
     const booksRoom = mobile.locator("[data-m-collection='1']");
     await expect(booksRoom).toBeVisible();
@@ -904,7 +905,7 @@ test.describe("Outside work on the phone", () => {
     await expect(mobile.locator("[data-m-collection='0']")).toBeHidden();
     await expect(mobile.locator("[data-m-collection='1']")).toBeHidden();
     await expect(gamesRoom).toContainText(hero!.title);
-    await expect(page.locator("[data-floating-player]")).toBeHidden();
+    await expect(page.locator("[data-floating-player]")).toBeVisible();
     await expect(gamesRoom.locator("[data-m-game]")).toHaveCount(records.length);
     await expect(gamesRoom.locator("[data-m-game]").filter({ hasText: hero!.title })).toHaveCount(0);
     await expect(gamesRoom.locator("[data-m-game][aria-expanded='false']")).toHaveCount(records.length);
