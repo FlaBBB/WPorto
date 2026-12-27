@@ -2,21 +2,26 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-import { books, songs } from "../src/data/outside";
+import { books, games, songs } from "../src/data/outside";
 import { mediaDuration } from "../src/lib/player/playerSession";
 
 /**
  * Outside work's contract:
  *
- * - the queue always shows one window of four rows, however many songs exist;
- * - the shelf stays one row high, however many books exist;
+ * - the desktop queue shows one window of four rows, however many songs exist;
+ * - the desktop shelf stays one row high, however many books exist;
  * - the floating player is the only transport: full and ready on every page
  *   from first paint, it streams a local track, follows the queue, reports a
  *   dead source as a state with a retry, and keeps one audio element playing
  *   across client-side navigation;
  * - a fresh page waits paused, with no saved session, until a track starts;
  * - with JavaScript off, every entry and outbound link is still there and the
- *   dock is gone.
+ *   dock is gone;
+ * - on the phone (<=700px), a bottom dock opens a native curtain dialog to
+ *   switch between Music, Books & Manga and Games. Each room is isolated, all
+ *   44 songs and 20 books render without a gate, books filter and open a quick
+ *   view dialog, games show a hero plus four record toggles, and without
+ *   JavaScript all three rooms keep their readable links.
  *
  * The local audio route is fulfilled with a small 30-second fixture, so the
  * suite never downloads the full tracks and the MP3 plays in every engine.
@@ -120,7 +125,6 @@ test.describe("Outside work", () => {
     await routeAudio(page);
     await openOutside(page);
 
-    const music = page.locator("#music");
     const reading = page.locator("#reading");
     const readingHeight = (await reading.boundingBox())!.height;
 
@@ -141,16 +145,50 @@ test.describe("Outside work", () => {
     await page.getByRole("button", { name: "Previous books" }).click();
     await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBe(0);
 
+    // Resizing switches to the phone collections without mutating the desktop queue.
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.locator(".song:visible")).toHaveCount(Math.min(4, songs.length));
-    await expect(page.locator("[data-track-range]")).toHaveText(
-      rangeText(1, Math.min(4, songs.length), songs.length),
-    );
+    const music = page.locator("[data-m-collection='0']");
+    await expect(music.locator("[data-m-song]:visible")).toHaveCount(songs.length);
+    await expect(music.locator(".m-music-tools")).toContainText(`${songs.length} tracks`);
     expect(await music.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await expect(page.locator("[data-m-book]:visible")).toHaveCount(0);
+    await page.locator("[data-m-room-open]").click();
+    await page.locator("[data-m-room='1']").click();
+    await expect(page.locator("[data-m-book]:visible")).toHaveCount(books.length);
+    await page.locator("[data-m-preview]").first().click();
+    await expect(page.locator("#m-book-view")).toBeVisible();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(page.locator(".song:visible")).toHaveCount(Math.min(4, songs.length));
+    await expect(page.locator("[data-track-range]")).toHaveText(rangeText(1, Math.min(4, songs.length), songs.length));
     const tops = await page.locator("[data-book]").evaluateAll((cards) =>
       cards.map((card) => Math.round(card.getBoundingClientRect().top)),
     );
     expect(new Set(tops).size).toBe(1);
+  });
+
+  test("the phone Index stays centered when the player expands and minimizes", async ({ page }) => {
+    await page.setViewportSize({ width: 410, height: 915 });
+    await page.goto("/outside/");
+    await page.evaluate(() => document.fonts.ready);
+    const index = page.locator(".m-rail-index");
+    const center = () => index.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return Math.abs((rect.top + rect.bottom - window.innerHeight) / 2);
+    });
+    await expect(index).toBeVisible();
+    expect(await center()).toBeLessThan(1);
+    await page.locator("[data-dock-expand]").click();
+    await expect(page.locator("[data-dock-full]")).toBeVisible();
+    expect(await center()).toBeLessThan(1);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const player = (await page.locator("[data-dock-full]").boundingBox())!;
+    const footerLink = (await page.locator("#contact .x2-contact-more a").boundingBox())!;
+    expect(footerLink.y + footerLink.height).toBeLessThanOrEqual(player.y);
+    expect(player.y + player.height).toBeLessThanOrEqual((await page.locator("[data-m-room-open]").boundingBox())!.y);
+    await page.locator("[data-dock-minimize]").click();
+    await expect(page.locator("[data-dock-mini]")).toBeVisible();
+    expect(await center()).toBeLessThan(1);
   });
 
   test("pages through the full queue and stops at the last track", async ({ page }) => {
@@ -698,6 +736,269 @@ test.describe("Outside work", () => {
   });
 });
 
+const mobileOutside = (page: Page) => page.locator("[data-m-outside]");
+
+async function openRoom(page: Page, room: 0 | 1 | 2) {
+  const mobile = mobileOutside(page);
+  await mobile.locator("[data-m-room-open]").tap();
+  await expect(mobile.locator("dialog#m-curtain")).toBeVisible();
+  await mobile.locator(`[data-m-room='${room}']`).tap();
+  await expect(mobile.locator("dialog#m-curtain")).toBeHidden();
+  await expect(mobile.locator("[data-m-collection]:visible")).toHaveCount(1);
+  await expect(mobile.locator(`[data-m-collection='${room}']`)).toBeVisible();
+}
+
+test.describe("Outside work on the phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("opens the curtain dock by touch and keyboard to switch all three rooms", async ({ page }) => {
+    await page.goto("/outside/");
+    await page.evaluate(() => document.fonts.ready);
+    const mobile = mobileOutside(page);
+    const dock = mobile.locator("[data-m-room-open]");
+    const curtain = mobile.locator("dialog#m-curtain");
+
+    await expect(mobile).toBeVisible();
+    await expect(dock).toHaveAttribute("aria-expanded", "false");
+    await expect(dock).toContainText(/Music/i);
+    await expect(mobile.locator("[data-m-collection='0']")).toBeVisible();
+    await expect(mobile.locator("[data-m-collection]:visible")).toHaveCount(1);
+
+    await dock.tap();
+    await expect(dock).toHaveAttribute("aria-expanded", "true");
+    await expect(curtain).toBeVisible();
+    await expect(mobile.locator("[data-m-room]")).toHaveCount(3);
+    await expect(mobile.locator("[data-m-room='0']")).toContainText(/Music/i);
+    await expect(mobile.locator("[data-m-room='1']")).toContainText(/Books & Manga/i);
+    await expect(mobile.locator("[data-m-room='2']")).toContainText(/Games/i);
+    await expect(mobile.locator("[data-m-room='0']")).toHaveAttribute("aria-pressed", "true");
+    await mobile.locator("[data-m-room-close]").tap();
+    await expect(curtain).toBeHidden();
+    await expect(dock).toHaveAttribute("aria-expanded", "false");
+    await expect(mobile.locator("[data-m-collection='0']")).toBeVisible();
+
+    await dock.tap();
+    await mobile.locator("[data-m-room='1']").tap();
+    await expect(curtain).toBeHidden();
+    await expect(dock).toHaveAttribute("aria-expanded", "false");
+    await expect(dock).toContainText(/Books & Manga/i);
+    await expect(mobile.locator("[data-m-collection='1']")).toBeVisible();
+    await expect(mobile.locator("[data-m-collection]:visible")).toHaveCount(1);
+    await expect(mobile.locator("[data-m-room='1']")).toHaveAttribute("aria-pressed", "true");
+    await expect(mobile.locator("[data-m-room='0']")).toHaveAttribute("aria-pressed", "false");
+
+    await dock.tap();
+    await mobile.locator("[data-m-room='2']").tap();
+    await expect(curtain).toBeHidden();
+    await expect(dock).toContainText(/Games/i);
+    await expect(mobile.locator("[data-m-collection='2']")).toBeVisible();
+    await expect(mobile.locator("[data-m-collection]:visible")).toHaveCount(1);
+    await expect(mobile.locator("[data-m-room='2']")).toHaveAttribute("aria-pressed", "true");
+
+    await dock.tap();
+    await mobile.locator("[data-m-room='0']").tap();
+    await expect(curtain).toBeHidden();
+    await expect(mobile.locator("[data-m-collection='0']")).toBeVisible();
+    await expect(dock).toContainText(/Music/i);
+
+    // Keyboard: Enter opens, Tab stays inside the native dialog, Enter picks
+    // a room, and Escape closes without changing it.
+    await dock.focus();
+    await page.keyboard.press("Enter");
+    await expect(curtain).toBeVisible();
+    await expect(dock).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Tab");
+    expect(await curtain.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await mobile.locator("[data-m-room='2']").focus();
+    await page.keyboard.press("Enter");
+    await expect(curtain).toBeHidden();
+    await expect(dock).toContainText(/Games/i);
+    await expect(mobile.locator("[data-m-collection='2']")).toBeVisible();
+
+    await dock.focus();
+    await page.keyboard.press("Enter");
+    await expect(curtain).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(curtain).toBeHidden();
+    await expect(dock).toBeFocused();
+    await expect(dock).toHaveAttribute("aria-expanded", "false");
+    await expect(mobile.locator("[data-m-collection='2']")).toBeVisible();
+  });
+
+  test("shows all songs and books ungated, plays through the shared player, and isolates the rooms", async ({ page }) => {
+    await routeAudio(page);
+    await page.goto("/outside/");
+    await page.evaluate(() => document.fonts.ready);
+    const mobile = mobileOutside(page);
+    const music = mobile.locator("[data-m-collection='0']");
+
+    await expect(mobile).toBeVisible();
+    await expect(music).toBeVisible();
+    await expect(music.locator("[data-m-song]")).toHaveCount(songs.length);
+    await expect(music.locator("[data-m-song]:visible")).toHaveCount(songs.length);
+    await expect(music.locator("[data-m-play]")).toHaveCount(songs.length);
+    await expect(music.locator("[data-m-song] a[target='_blank']")).toHaveCount(songs.length);
+    await expect(music.locator("a[href*='Song%20recommendation']")).toHaveCount(1);
+    await expect(music.locator("a[href*='Song%20recommendation']")).toBeVisible();
+
+    const audio = sharedAudio(page);
+    const first = music.locator("[data-m-song='0']");
+    const third = music.locator("[data-m-song='2']");
+    await expect(audio).toHaveJSProperty("paused", true);
+    await first.locator("[data-m-play]").tap();
+    await expect(first).toHaveAttribute("data-current");
+    await expect(first).toHaveAttribute("data-playing", "true");
+    await expect(audio).toHaveJSProperty("paused", false);
+    await expect(first.locator(".m-levels")).toBeVisible();
+    await expect(page.locator("[data-dock-title]")).toHaveText(songs[0]!.title);
+    await expect
+      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.currentTime))
+      .toBeGreaterThan(0.2);
+
+    await first.locator("[data-m-play]").tap();
+    await expect(first).not.toHaveAttribute("data-playing", "true");
+    await expect(first).toHaveAttribute("data-current");
+    await expect(first.locator(".m-levels")).toBeHidden();
+    await expect(audio).toHaveJSProperty("paused", true);
+
+    await third.locator("[data-m-play]").tap();
+    await expect(third).toHaveAttribute("data-current");
+    await expect(third).toHaveAttribute("data-playing", "true");
+    await expect(first).not.toHaveAttribute("data-current");
+    await expect(audio).toHaveJSProperty("paused", false);
+
+    await openRoom(page, 1);
+    await expect(page.locator("[data-floating-player]")).toBeHidden();
+    await expect(audio).toHaveJSProperty("paused", false);
+    const booksRoom = mobile.locator("[data-m-collection='1']");
+    await expect(booksRoom).toBeVisible();
+    await expect(mobile.locator("[data-m-collection='0']")).toBeHidden();
+    await expect(mobile.locator("[data-m-collection='2']")).toBeHidden();
+    await expect(mobile.locator("[data-m-book]").first()).toBeVisible();
+    await expect(mobile.locator("[data-m-book] [data-m-preview]")).toHaveCount(books.length);
+    await expect(mobile.locator("[data-m-book] a[target='_blank']")).toHaveCount(books.length);
+    await expect(mobile.locator("[data-m-book] a[target='_blank']:visible")).toHaveCount(books.length);
+    await expect(booksRoom.locator("[data-m-song], [data-m-play], a[href*='Song%20recommendation']")).toHaveCount(0);
+    await expect(mobile.locator("a[href*='Song%20recommendation']")).toHaveCount(1);
+    await expect(music.locator("a[href*='Song%20recommendation']")).toHaveCount(1);
+
+    await openRoom(page, 0);
+    await expect(page.locator("[data-floating-player]")).toBeVisible();
+    await expect(page.locator("[data-dock-title]")).toHaveText(songs[2]!.title);
+    await third.locator("[data-m-play]").tap();
+    await expect(audio).toHaveJSProperty("paused", true);
+  });
+
+  test("shows the Games hero and four record toggles without leaking other rooms", async ({ page }) => {
+    await page.goto("/outside/");
+    await page.evaluate(() => document.fonts.ready);
+    const mobile = mobileOutside(page);
+    const hero = games.find((game) => game.featured);
+    const records = games.filter((game) => !game.featured);
+    expect(hero).toBeTruthy();
+    expect(records).toHaveLength(4);
+
+    await openRoom(page, 2);
+    const gamesRoom = mobile.locator("[data-m-collection='2']");
+    await expect(gamesRoom).toBeVisible();
+    await expect(mobile.locator("[data-m-collection='0']")).toBeHidden();
+    await expect(mobile.locator("[data-m-collection='1']")).toBeHidden();
+    await expect(gamesRoom).toContainText(hero!.title);
+    await expect(page.locator("[data-floating-player]")).toBeHidden();
+    await expect(gamesRoom.locator("[data-m-game]")).toHaveCount(records.length);
+    await expect(gamesRoom.locator("[data-m-game]").filter({ hasText: hero!.title })).toHaveCount(0);
+    await expect(gamesRoom.locator("[data-m-game][aria-expanded='false']")).toHaveCount(records.length);
+    await expect(gamesRoom.locator("[data-m-game-panel]")).toHaveCount(records.length);
+    await expect(gamesRoom.locator("[data-m-game-panel]:visible")).toHaveCount(0);
+    await expect(gamesRoom.locator("[data-m-game-panel] [data-m-game-close]")).toHaveCount(records.length);
+    await expect(gamesRoom.locator("[data-m-song], [data-m-play], [data-m-book], [data-m-preview], a[href*='Song%20recommendation']")).toHaveCount(0);
+
+    const firstRecord = gamesRoom.locator("[data-m-game]").first();
+    const lastCard = (await gamesRoom.locator("[data-m-game]").last().boundingBox())!;
+    expect(lastCard.y + lastCard.height).toBeLessThan((await mobile.locator("[data-m-room-open]").boundingBox())!.y);
+    await firstRecord.tap();
+    await expect(firstRecord).toHaveAttribute("aria-expanded", "true");
+    const openPanel = gamesRoom.locator("[data-m-game-panel]:visible");
+    await expect(openPanel).toHaveCount(1);
+    await expect(openPanel).toContainText(records[0]!.story);
+    await expect(openPanel.locator("[data-m-game-close]")).toBeVisible();
+    await openPanel.locator("[data-m-game-close]").tap();
+    await expect(firstRecord).toHaveAttribute("aria-expanded", "false");
+    await expect(gamesRoom.locator("[data-m-game-panel]:visible")).toHaveCount(0);
+
+    const secondRecord = gamesRoom.locator("[data-m-game]").nth(1);
+    await secondRecord.tap();
+    await expect(secondRecord).toHaveAttribute("aria-expanded", "true");
+    await expect(gamesRoom.locator("[data-m-game-panel]:visible")).toHaveCount(1);
+
+    const duel = gamesRoom.locator("[data-m-game]").filter({ hasText: "Yu-Gi-Oh!" });
+    const paper = await duel.evaluate(el => getComputedStyle(el).backgroundColor);
+    const highlight = await gamesRoom.locator(".m-game-hero header").evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(highlight).not.toBe(paper);
+    await duel.tap();
+    await expect(secondRecord).toHaveAttribute("aria-expanded", "false");
+    await expect(duel).toHaveAttribute("aria-expanded", "true");
+    await expect(duel).toHaveCSS("background-color", highlight);
+    await expect(secondRecord).toHaveCSS("background-color", paper);
+    await expect(duel).toHaveCSS("box-shadow", "none");
+    await expect(duel.locator(".m-i-plus")).toBeVisible();
+    await expect(openPanel).toContainText("Yu-Gi-Oh!");
+    await duel.tap();
+    await expect(openPanel).toHaveCount(0);
+    await expect(duel).toHaveCSS("background-color", paper);
+  });
+
+  test("filters books by kind and opens a quick view dialog", async ({ page }) => {
+    await page.goto("/outside/");
+    await page.evaluate(() => document.fonts.ready);
+    const mobile = mobileOutside(page);
+    await openRoom(page, 1);
+    await expect(mobile.locator("[data-m-filter]")).toHaveCount(4);
+    for (const kind of ["all", "manhwa", "manga", "book"] as const) {
+      await expect(mobile.locator(`[data-m-filter='${kind}']`)).toHaveCount(1);
+    }
+    await expect(mobile.locator("[data-m-book] [data-m-preview]:visible")).toHaveCount(books.length);
+
+    await page.evaluate(() => window.scrollTo(0, 1100));
+    await mobile.locator("[data-m-filter='manga']").tap();
+    const tabs = (await mobile.locator(".m-book-filters").boundingBox())!;
+    const cover = (await mobile.locator("[data-m-preview]:visible").first().boundingBox())!;
+    expect(Math.abs(tabs.y)).toBeLessThan(1);
+    expect(cover.y).toBeGreaterThanOrEqual(tabs.y + tabs.height);
+    expect(cover.y - tabs.height).toBeLessThan(20);
+
+    for (const kind of ["manhwa", "manga", "book", "all"] as const) {
+      await mobile.locator(`[data-m-filter='${kind}']`).tap();
+      const expected = kind === "all" ? books : books.filter((book) => book.kind.toLowerCase() === kind);
+      await expect(mobile.locator("[data-m-book] [data-m-preview]:visible")).toHaveCount(expected.length);
+      await expect(mobile.locator("[data-m-book] a[target='_blank']:visible")).toHaveCount(expected.length);
+      const hrefs = await mobile.locator("[data-m-book] a[target='_blank']:visible").evaluateAll(
+        (links) => links.map((link) => link.getAttribute("href")),
+      );
+      expect(new Set(hrefs)).toEqual(new Set(expected.map((book) => book.href)));
+    }
+
+    await mobile.locator("[data-m-filter='manhwa']").tap();
+    const firstBook = books.find((book) => book.kind === "Manhwa")!;
+    await expect(mobile.locator("[data-m-book] a[target='_blank']:visible").first()).toHaveAttribute("href", firstBook.href);
+    await mobile.locator("[data-m-book] [data-m-preview]:visible").first().tap();
+
+    const view = page.locator("dialog#m-book-view");
+    await expect(view).toBeVisible();
+    await expect(view.locator("h2")).toContainText(firstBook.title);
+    await expect(view.locator(`a[href="${firstBook.href}"]`)).toHaveCount(1);
+    await expect(view.locator("[data-m-book-close]")).toBeVisible();
+    await view.locator("[data-m-book-close]").tap();
+    await expect(view).toBeHidden();
+    await expect(mobile.locator("[data-m-preview]:visible").first()).toBeFocused();
+
+    await mobile.locator("[data-m-book] [data-m-preview]:visible").first().tap();
+    await expect(view).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(view).toBeHidden();
+  });
+});
+
 test.describe("Outside work without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -716,5 +1017,23 @@ test.describe("Outside work without JavaScript", () => {
     await expect(page.locator(".song .open")).toHaveCount(songs.length);
     await expect(page.locator("[data-book]")).toHaveCount(books.length);
     await expect(page.locator("[data-record]")).toHaveAttribute("href", /^https:\/\//);
+  });
+
+  test("keeps all three phone rooms readable with their links", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/outside/");
+    const mobile = mobileOutside(page);
+    const gameLinks = games.flatMap((game) => game.links ?? []);
+    await expect(mobile).toBeVisible();
+    await expect(mobile.locator("[data-m-collection]")).toHaveCount(3);
+    await expect(mobile.locator("[data-m-collection]:visible")).toHaveCount(3);
+    await expect(mobile.locator("button:visible")).toHaveCount(0);
+    await expect(mobile.locator("dialog#m-curtain")).toBeHidden();
+    await expect(mobile.locator("dialog#m-book-view")).toBeHidden();
+    await expect(mobile.locator("[data-m-collection='0'] [data-m-song] a[target='_blank']:visible")).toHaveCount(songs.length);
+    await expect(mobile.locator("[data-m-collection='0'] a[href*='Song%20recommendation']:visible")).toHaveCount(1);
+    await expect(mobile.locator("[data-m-collection='1'] [data-m-book] a[target='_blank']:visible")).toHaveCount(books.length);
+    await expect(mobile.locator("[data-m-collection='2'] a[target='_blank']:visible")).toHaveCount(gameLinks.length);
+    await expect(mobile.locator("[data-m-collection='2']")).toContainText(games.find((game) => game.featured)!.title);
   });
 });

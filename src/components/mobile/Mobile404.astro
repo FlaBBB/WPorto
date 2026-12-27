@@ -1,0 +1,44 @@
+---
+/**
+ * 404 on the phone: the calm missing.webp figure under the 404 heading,
+ * then three recovery routes (Home, Work, Writing). The accessible level-1
+ * heading keeps the document's real name while the visible title is the
+ * printed 404. mark.
+ */
+import MobileIcon from "./MobileIcon.astro";
+import MobileMast from "./MobileMast.astro";
+---
+
+<div class="m-page" data-m-page="404">
+  <MobileMast />
+
+  <div class="m-pad m-missing">
+    <div class="m-h1 m-missing-404" role="heading" aria-level="1" data-m-missing-title>
+      <span aria-hidden="true">404<b>.</b></span>
+      <span class="visually-hidden">404 Page not found.</span>
+    </div>
+    <img
+      class="m-missing-img"
+      src="/art/x/missing.webp"
+      width="1728"
+      height="1296"
+      alt="A seated figure in a black coat"
+      loading="eager"
+      decoding="async"
+    />
+    <h2 class="m-missing-sub">Page missing.</h2>
+    <p class="m-missing-copy">I can’t find that page. You can still find me here.</p>
+    <a class="m-cta" href="/">
+      <span>Back home</span>
+      <MobileIcon name="right" />
+    </a>
+    <a class="m-row m-missing-row" href="/work/">
+      <span>View work</span>
+      <MobileIcon name="right" />
+    </a>
+    <a class="m-row m-missing-row" href="/writing/">
+      <span>Browse writing</span>
+      <MobileIcon name="right" />
+    </a>
+  </div>
+</div>

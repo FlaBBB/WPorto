@@ -1,0 +1,60 @@
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .x2 .m-page [data-m-sel-motion] {
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .x2 .m-page .m-filters[data-m-sel-motion] button {
+    color: var(--m-ink);
+    background: transparent;
+  }
+
+  .x2 .m-page .m-segments[data-m-sel-motion] button {
+    color: var(--m-paper);
+    background: transparent;
+  }
+
+  .x2 .m-page .m-book-filters[data-m-sel-motion] button {
+    border-bottom-color: transparent;
+  }
+
+  .x2 .m-sel-marker {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+    background: var(--m-blue);
+    color: var(--m-paper);
+  }
+
+  .x2 [data-m-sel-motion] .m-sel-marker { display: block; }
+
+  .x2 .m-sel-marker[data-slide] {
+    transition: clip-path 260ms cubic-bezier(.32,.72,0,1);
+  }
+
+  .x2 .m-segments .m-sel-marker {
+    background: var(--m-acid);
+    color: var(--m-ink);
+    border-block: 1px solid var(--m-paper);
+  }
+
+  .x2 .m-segments .m-sel-marker span {
+    border-inline: 1px solid var(--m-paper);
+  }
+
+  .x2 .m-book-filters .m-sel-marker { top: calc(100% - 2px); background: var(--m-pink); }
+
+  .x2 .m-sel-marker span {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    height: 100%;
+  }
+
+  .x2 .m-page [data-m-sel-motion] button:focus-visible {
+    outline-offset: 2px;
+    outline-color: currentColor;
+  }
+}

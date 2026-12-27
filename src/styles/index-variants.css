@@ -1,0 +1,224 @@
+/* Site Index motion proofs. Only ?motion=0…13 enables the chooser. */
+@media (max-width: 700px) {
+  .x2 .m-motion-choice {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: none;
+    appearance: none;
+    border-radius: 0;
+    padding-inline: 4px 18px;
+    font: 700 16px var(--m-sans);
+    color: var(--m-paper);
+    background: var(--m-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M2 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") right 4px center no-repeat;
+  }
+}
+
+/* A solid middle pose doubles as the first paint on native page loads.
+   Each pass fits the 220ms departure and 460ms reveal of the shell. */
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  @keyframes plate-in {
+    from { transform: var(--enter); opacity: var(--start, 1); }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes plate-out {
+    from { transform: none; opacity: 1; }
+    to { transform: var(--leave); opacity: var(--end, 1); }
+  }
+  .x2 .pc-cover[data-index-variant]:not([data-index-variant="11"], [data-index-variant="12"], [data-index-variant="13"]) {
+    --ease-in: cubic-bezier(.4,0,.24,1);
+    --ease-out: cubic-bezier(.54,0,.13,1);
+    container-type: size;
+    display: block;
+    clip-path: none;
+    background: transparent;
+    transition: none;
+    &::before, .pc-cover-sheet { display: none; }
+    .index-plates { display: block; position: absolute; inset: 0; }
+    i {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: var(--m-ink);
+    }
+    i:first-child { display: block; }
+    &::after {
+      content: attr(data-index-label);
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font: 800 min(15cqw, 21cqh)/1 var(--m-sans);
+      letter-spacing: -.045em;
+      color: var(--m-paper);
+      --enter: translateY(10cqh);
+      --start: 0;
+      --leave: translateY(-12cqh);
+      --end: 0;
+      --out: 180ms;
+    }
+    &[data-index-depart][data-state="covered"] {
+      i, &::after {
+        animation: plate-in var(--in, 210ms) var(--ease-in) var(--wait, 0ms) both;
+      }
+    }
+    &[data-animate][data-state="idle"] {
+      i, &::after {
+        animation: plate-out var(--out, 380ms) var(--ease-out) var(--delay, 0ms) both;
+      }
+    }
+
+    /* 01. Three printing plates, each catching up to the previous ink. */
+    &[data-index-variant="1"] {
+      i { --enter: translateX(-101%); --leave: translateX(101%); --in: 155ms; --out: 295ms; }
+      i:first-child { background: var(--m-acid); --delay: 115ms; }
+      i:nth-child(2) { display: block; background: var(--m-pink); --wait: 28ms; --delay: 60ms; }
+      i:nth-child(3) { display: block; --wait: 60ms; }
+      &::after {
+        text-shadow: -.045em 0 var(--m-pink), .045em 0 var(--m-blue);
+        --enter: translateX(-80%); --leave: translateX(105%); --out: 260ms;
+      }
+    }
+
+    /* 02. Uneven timing keeps the columns grouped in pairs. */
+    &[data-index-variant="2"] {
+      .index-plates { display: grid; grid-template-columns: repeat(6, 1fr); }
+      i:nth-child(-n+6) {
+        display: block; position: relative; margin: 0 -1px;
+        background: var(--m-acid);
+        --in: 135ms; --out: 305ms;
+        --enter: translateY(-101%); --leave: translateY(101%);
+      }
+      i:nth-child(1) { --delay: 125ms; }
+      i:nth-child(2) { --wait: 10ms; --delay: 110ms; }
+      i:nth-child(3) { --wait: 35ms; --delay: 70ms; }
+      i:nth-child(4) { --wait: 43ms; --delay: 55ms; }
+      i:nth-child(5) { --wait: 71ms; --delay: 12ms; }
+      i:nth-child(6) { --wait: 79ms; }
+      &::after {
+        place-items: end start; padding: 7cqw 5cqw;
+        color: var(--m-ink); --enter: translateY(-24cqh); --leave: translateY(20cqh);
+      }
+    }
+
+    /* 03. Paper swings around the same edge as the Index rail. */
+    &[data-index-variant="3"] {
+      i, &::after {
+        transform-origin: right center;
+        --enter: perspective(1200px) rotateY(-90deg);
+        --leave: perspective(1200px) rotateY(90deg);
+        --start: 1; --end: 1; --out: 405ms;
+      }
+      i { background: var(--m-paper); border-right: 10px solid var(--m-ink); }
+      &::after {
+        font-family: var(--m-serif); font-style: italic;
+        font-size: min(13cqw, 21cqh); color: var(--m-ink);
+      }
+    }
+
+    /* 04. The selected word comes forward, then passes the viewer. */
+    &[data-index-variant="4"] {
+      i { --start: 0; --enter: none; --leave: none; --end: 0; --delay: 55ms; --out: 230ms; }
+      &::after {
+        color: var(--m-acid);
+        --enter: translateY(calc(var(--oy) - 50%)) scale(.58);
+        --start: 1; --leave: scale(5); --out: 345ms;
+      }
+    }
+
+    /* 05. The second cut leaves a narrow seam of ink at the travelling edge. */
+    &[data-index-variant="5"] {
+      i:nth-child(-n+2) {
+        display: block; inset: -50% -100%; rotate: -21deg;
+        --enter: translateY(101%);
+        --leave: translateY(-101%);
+        --in: 190ms;
+      }
+      i:first-child { --delay: 27ms; }
+      i:nth-child(2) { background: var(--m-pink); --wait: 24ms; }
+      &::after {
+        color: var(--m-ink); font-style: italic;
+        --enter: translate(20%,45%); --leave: translate(-30%,-60%); --out: 285ms;
+      }
+    }
+
+    /* 06. Twelve cells close and open on opposing diagonals. */
+    &[data-index-variant="6"] {
+      .index-plates { display: grid; grid-template: repeat(4, 1fr) / repeat(3, 1fr); }
+      i {
+        display: block; position: relative; margin: -1px;
+        --enter: scale(0); --leave: scale(0);
+        --wait: calc(var(--step) * 19ms); --delay: calc((5 - var(--step)) * 31ms);
+        --in: 120ms; --out: 255ms;
+      }
+      i:nth-child(even) { background: var(--m-blue); }
+      i:first-child { --step: 0; }
+      i:is(:nth-child(2),:nth-child(4)) { --step: 1; }
+      i:is(:nth-child(3),:nth-child(5),:nth-child(7)) { --step: 2; }
+      i:is(:nth-child(6),:nth-child(8),:nth-child(10)) { --step: 3; }
+      i:is(:nth-child(9),:nth-child(11)) { --step: 4; }
+      i:last-child { --step: 5; }
+      &::after { content: none; }
+    }
+
+    /* 07. Pull the right rail straight across, carrying the title with it. */
+    &[data-index-variant="7"] {
+      i, &::after {
+        --enter: translateX(101%); --leave: translateX(-101%);
+        --start: 1; --end: 1; --out: 320ms;
+      }
+      i { background: var(--m-paper); border-inline: 12px solid var(--m-blue); }
+      &::after {
+        color: var(--m-blue);
+        align-items: center;
+        translate: 0 clamp(calc(8cqw - 50%), calc(var(--oy) - 50%), calc(50% - 8cqw));
+      }
+    }
+
+    /* 08. Six horizontal rules thicken, then slide out like interlocked teeth. */
+    &[data-index-variant="8"] {
+      .index-plates { display: grid; grid-template-rows: repeat(6, 1fr); }
+      i:nth-child(-n+6) {
+        display: block; position: relative; margin: -1px 0;
+        --enter: scaleY(0); --leave: translateX(-101%);
+      }
+      i:nth-child(even) { --leave: translateX(101%); }
+      i:is(:nth-child(3), :nth-child(4)) { --delay: 65ms; }
+      i:is(:nth-child(2), :nth-child(5)) { --delay: 40ms; }
+      &::after { content: none; }
+      i::after {
+        content: var(--index-word);
+        position: absolute; inset: 0; display: grid; place-items: center;
+        font: 800 min(15cqw, 13cqh)/1 var(--m-sans); letter-spacing: -.045em;
+        color: var(--m-pink);
+      }
+      i:nth-child(even)::after { color: var(--m-paper); }
+    }
+
+    /* 09. Three leaves pivot around the lower left corner. */
+    &[data-index-variant="9"] {
+      i:nth-child(-n+3), &::after {
+        display: grid; transform-origin: bottom left;
+        --enter: rotate(90deg); --leave: rotate(-90deg);
+        --start: 1; --end: 1; --in: 160ms; --out: 310ms;
+      }
+      i:first-child { --delay: 120ms; }
+      i:nth-child(2) { --wait: 26ms; --delay: 55ms; background: var(--m-acid); }
+      i:nth-child(3), &::after { --wait: 55ms; }
+      i:nth-child(3) { background: var(--m-paper); }
+      &::after { color: var(--m-ink); place-items: start; padding: 7cqw 5cqw; }
+    }
+
+    /* 10. A small tilted print lands, then the arriving document covers it. */
+    &[data-index-variant="10"] {
+      i:first-child { --start: 0; --enter: none; --leave: translateY(-101%); --delay: 75ms; }
+      i:nth-child(2), &::after {
+        --enter: translateY(36%) rotate(9deg) scale(.54);
+        --leave: translateY(-105%) rotate(-4deg);
+        --out: 365ms; --start: 1; --end: 1;
+      }
+      i:nth-child(2) { display: block; background: var(--m-acid); }
+      &::after { color: var(--m-ink); }
+    }
+  }
+}

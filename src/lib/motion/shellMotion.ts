@@ -1,8 +1,10 @@
 /** The shell owns navigation. Each page sets its own entrance rhythm. */
 import type Swup from "swup";
+import { previewVariant } from "../mobile/indexPreview";
 import { startRooms } from "./roomMotion";
 import {
   COVER_MS,
+  type IrisPending,
   REVEAL_MS,
   after,
   clearIrisPending,
@@ -79,18 +81,107 @@ function settleArtwork(): Promise<void> {
   return Promise.all(loads).then(() => undefined);
 }
 
-function closeCover(overlay: HTMLElement, trigger?: Event) {
+const TITLE_LIFT = "11";
+
+function closeDuration(pending: Omit<IrisPending, "at">) {
+  if (!pending.index) return COVER_MS;
+  return pending.index.variant === TITLE_LIFT ? 335 : 220;
+}
+
+// Measure the destination after the swap. Home opens onto the existing
+// illustration, whose height depends on both screen size and safe area.
+function aimTitle(overlay: HTMLElement) {
+  if (overlay.dataset.indexVariant !== TITLE_LIFT) return;
+  if (overlay.dataset.indexLabel === "Home") {
+    const plate = document.querySelector(".m-page .m-home-plate")?.getBoundingClientRect();
+    if (!plate?.width || !plate.height || plate.bottom <= 0 || plate.top >= innerHeight) return;
+    const box = overlay.getBoundingClientRect();
+    overlay.setAttribute("data-home-landing", "");
+    overlay.style.setProperty("--art-left", (plate.left - box.left) + "px");
+    overlay.style.setProperty("--art-right", (plate.right - box.left) + "px");
+    overlay.style.setProperty("--art-top", (plate.top - box.top) + "px");
+    overlay.style.setProperty("--art-bottom", (plate.bottom - box.top) + "px");
+    return;
+  }
+  const heading = document.querySelector<HTMLElement>(".m-page .m-h1");
+  const node = heading?.firstChild;
+  if (!heading || !node || node.textContent?.trim() !== overlay.dataset.indexLabel) return;
+  const bounds = heading.getBoundingClientRect();
+  if (bounds.height <= 0 || bounds.top < 0 || bounds.bottom > innerHeight) return;
+  heading.dataset.titleLanding = "";
+  overlay.style.setProperty("--land-left", bounds.left + "px");
+  overlay.style.setProperty("--land-y", (bounds.top + bounds.height / 2) + "px");
+  overlay.style.setProperty("--land-font", getComputedStyle(heading).fontSize);
+}
+
+function resetCover(overlay: HTMLElement) {
+  overlay.removeAttribute("data-animate");
+  overlay.removeAttribute("data-index-label");
+  overlay.removeAttribute("data-index-variant");
+  overlay.removeAttribute("data-index-preview");
+  overlay.removeAttribute("data-index-depart");
+  overlay.removeAttribute("data-home-landing");
+  for (const prop of [
+    "slot-left", "slot-right", "slot-text", "slot-font", "land-left", "land-y", "land-font",
+    "art-left", "art-right", "art-top", "art-bottom",
+  ]) {
+    overlay.style.removeProperty("--" + prop);
+  }
+  overlay.style.removeProperty("--index-height");
+  overlay.style.removeProperty("--index-word");
+}
+
+function closeCover(overlay: HTMLElement, trigger?: Event, link?: Element): Omit<IrisPending, "at"> {
   const event = trigger instanceof MouseEvent && trigger.detail ? trigger : null;
   const box = overlay.getBoundingClientRect();
   const x = event ? ((event.clientX - box.left) / box.width) * 100 : 50;
-  const y = event ? ((event.clientY - box.top) / box.height) * 100 : trigger instanceof MouseEvent ? 42 : 50;
+  let y = event ? ((event.clientY - box.top) / box.height) * 100 : trigger instanceof MouseEvent ? 42 : 50;
+  let index: IrisPending["index"];
+  resetCover(overlay);
+
+  // Anchor the opening to the whole line, even when the arrow was tapped.
+  // A short landscape menu may have scrolled inside its own container.
+  if (link?.matches("[data-m-index-item]") && matchMedia("(max-width: 700px)").matches) {
+    const row = link.getBoundingClientRect();
+    const title = link.querySelector("span");
+    const label = title?.textContent?.trim();
+    if (label && row.height) {
+      index = { label, height: row.height };
+      const preview = previewVariant();
+      if (preview !== null) {
+        index.preview = preview;
+        overlay.dataset.indexPreview = preview;
+      }
+      const variant = preview ?? TITLE_LIFT;
+      if (variant && variant !== "0") {
+        index.variant = variant;
+        if (title && Number(variant) >= 11) {
+          const slot = {
+            left: row.left - box.left,
+            right: box.right - row.right,
+            text: title.getBoundingClientRect().left - box.left,
+            font: parseFloat(getComputedStyle(title).fontSize),
+          };
+          index.slot = slot;
+          overlay.style.removeProperty("--cover-delay");
+          for (const [key, value] of Object.entries(slot)) {
+            overlay.style.setProperty("--slot-" + key, value + "px");
+          }
+        }
+        if (variant === "8") overlay.style.setProperty("--index-word", JSON.stringify(label));
+        overlay.dataset.indexVariant = variant;
+        overlay.dataset.indexDepart = "";
+      }
+      y = ((row.top + row.height / 2 - box.top) / box.height) * 100;
+      overlay.dataset.indexLabel = label;
+      overlay.style.setProperty("--index-height", row.height + "px");
+    }
+  }
 
   /*
-    Two commits before the cover moves. The first points the resting bloom at
-    the press while it cannot transition, so the centre cannot interpolate;
-    the second arms the transition while the radius is still zero.
+    Commit the new geometry before enabling transitions, then animate only
+    the state change. Both navigation paths share this starting frame.
   */
-  overlay.removeAttribute("data-animate");
   overlay.style.setProperty("--ox", `${x.toFixed(2)}%`);
   overlay.style.setProperty("--oy", `${y.toFixed(2)}%`);
   void overlay.offsetWidth;
@@ -98,7 +189,7 @@ function closeCover(overlay: HTMLElement, trigger?: Event) {
   void overlay.offsetWidth;
   overlay.setAttribute("data-state", "covered");
 
-  return { x, y };
+  return { x, y, index };
 }
 
 /**
@@ -130,10 +221,11 @@ function cover(usingSwup: () => boolean): Promise<void> {
 
   const scheduleCleanup = (delay: number) => {
     window.clearTimeout(cleanupTimer);
-    cleanupTimer = window.setTimeout(() => overlay.removeAttribute("data-animate"), delay);
+    cleanupTimer = window.setTimeout(() => resetCover(overlay), delay);
   };
 
   const open = () => {
+    aimTitle(overlay);
     overlay.setAttribute("data-animate", "");
     void overlay.offsetWidth;
     overlay.setAttribute("data-state", "idle");
@@ -142,7 +234,7 @@ function cover(usingSwup: () => boolean): Promise<void> {
   };
 
   const snap = () => {
-    overlay.removeAttribute("data-animate");
+    resetCover(overlay);
     overlay.setAttribute("data-state", "idle");
     done();
   };
@@ -165,7 +257,7 @@ function cover(usingSwup: () => boolean): Promise<void> {
       script's own timeout.
     */
     const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-    // Let the browser paint a full circle before it starts to shrink.
+    // Paint the complete cover before the panels or circle move.
     // Only fonts and visible art gate the reveal. No minimum loading pause.
     const painted = new Promise<void>(resolve =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
@@ -200,7 +292,7 @@ function cover(usingSwup: () => boolean): Promise<void> {
       once(snap)();
       return;
     }
-    overlay.removeAttribute("data-animate");
+    resetCover(overlay);
     overlay.style.setProperty("--ox", "50%");
     overlay.style.setProperty("--oy", "50%");
     void overlay.offsetWidth;
@@ -229,14 +321,14 @@ function cover(usingSwup: () => boolean): Promise<void> {
     if (!revealed) once(done)();
     leaving = true;
 
-    const { x, y } = closeCover(overlay, event);
+    const pending = closeCover(overlay, event, link);
     try {
-      sessionStorage.setItem("n-iris-pending", JSON.stringify({ x, y, at: Date.now() }));
+      sessionStorage.setItem("n-iris-pending", JSON.stringify({ ...pending, at: Date.now() }));
     } catch {
       // Without the hand-off the next page simply arrives uncovered.
     }
 
-    navigateTimer = window.setTimeout(() => window.location.assign(href), COVER_MS);
+    navigateTimer = window.setTimeout(() => window.location.assign(href), closeDuration(pending));
 
     /*
       A cancelled navigation (Esc, a stopped load) never unloads this document,
@@ -246,7 +338,7 @@ function cover(usingSwup: () => boolean): Promise<void> {
       leaving = false;
       clearIrisPending();
       if (overlay.dataset.state !== "covered") return;
-      overlay.removeAttribute("data-animate");
+      resetCover(overlay);
       overlay.setAttribute("data-state", "idle");
     }, 8000);
   });
@@ -320,22 +412,23 @@ export function initShellMotion(signal: AbortSignal, usingSwup: () => boolean): 
   }
 }
 
-// Swup fetches the next document while the existing iris closes.
+// Swup fetches the next document while the cover closes.
 export function attachVisitMotion(swup: Swup) {
   const overlay = document.querySelector<HTMLElement>(".pc-cover");
   if (!overlay) return;
   let cleanup = 0;
   const release = () => {
+    aimTitle(overlay);
     overlay.dataset.state = "idle";
     clearTimeout(cleanup);
-    cleanup = window.setTimeout(() => overlay.removeAttribute("data-animate"), REVEAL_MS + 100);
+    cleanup = window.setTimeout(() => resetCover(overlay), REVEAL_MS + 100);
   };
   swup.hooks.on("animation:out:await", (visit) => {
     if (!motionAllowed()) return;
     clearTimeout(cleanup);
-    closeCover(overlay, visit.trigger.event);
+    const pending = closeCover(overlay, visit.trigger.event, visit.trigger.el);
     cleanup = window.setTimeout(release, 8000);
-    return after(COVER_MS);
+    return after(closeDuration(pending));
   });
   swup.hooks.before("content:replace", () => {
     delete document.documentElement.dataset.entrance;

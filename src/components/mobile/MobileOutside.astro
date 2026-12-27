@@ -1,0 +1,146 @@
+---
+import { books, games, songs } from "../../data/outside";
+import { person } from "../../data/copy";
+import MobileIcon from "./MobileIcon.astro";
+import MobileMast from "./MobileMast.astro";
+import MobileGames from "./MobileGames.astro";
+import "../../styles/mobile-outside.css";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const rooms = [
+  { name: "Music", id: "music", glyph: "■", count: songs.length, unit: "tracks", cover: songs[0]?.cover },
+  { name: "Books & Manga", id: "reading", glyph: "▲", count: books.length, unit: "titles", cover: books[0]?.cover },
+  { name: "Games", id: "games", glyph: "●", count: games.length, unit: "games" },
+];
+const filters = ["All", ...new Set(books.map((book) => book.kind))];
+const peak = games.find((game) => game.featured)?.stamp;
+---
+
+<div class="m-page" data-m-page="outside" data-m-outside>
+  <MobileMast />
+  <div class="m-pad m-outside">
+    <div class="m-h1" role="heading" aria-level="1">Outside<b>.</b></div>
+
+    <button type="button" class="m-room-dock" data-m-room-open aria-haspopup="dialog" aria-controls="m-curtain" aria-expanded="false">
+      <span class="m-room-caption">
+        <span data-m-room-label>{rooms[0]!.name}</span>
+        <small data-m-room-count>{pad(rooms[0]!.count)}</small>
+      </span>
+      <span class="m-room-action">Collections <MobileIcon name="right" /></span>
+    </button>
+    <nav class="m-room-links" aria-label="Collections">
+      {rooms.map((room) => <a href={`#m-${room.id}`}>{room.name}</a>)}
+    </nav>
+
+    {rooms.map((room, index) => (
+      <section data-m-collection={index} id={`m-collection-${index}`} aria-labelledby={`m-${room.id}`}>
+        <div class="m-room-rule">
+          <h2 id={`m-${room.id}`}><span aria-hidden="true">{room.glyph}</span> {room.name}</h2>
+          <span>{pad(index + 1)} / {pad(rooms.length)}</span>
+        </div>
+
+        {room.id === "music" && (
+          <>
+            <div class="m-room-tools m-music-tools">
+              <span>{songs.length} tracks</span>
+              <a href={`mailto:${person.email}?subject=Song%20recommendation`}>Send me a song <MobileIcon name="out" /></a>
+            </div>
+            <div class="m-cover-grid">
+              {songs.map((song, i) => (
+                <article data-m-song={i}>
+                  <div class="m-sleeve">
+                    <img src={song.cover} alt="" width="320" height="320" loading={i < 6 ? "eager" : "lazy"} decoding="async" />
+                    {song.audio && (
+                      <button type="button" data-m-play={i} aria-label={`Play ${song.title} by ${song.artist}`}>
+                        <span class="m-levels" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span class="m-play-key"><MobileIcon name="play" /><MobileIcon name="pause" /></span>
+                      </button>
+                    )}
+                    <a href={song.href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${song.title} by ${song.artist}`}>
+                      <MobileIcon name="out" />
+                    </a>
+                  </div>
+                  <h3>{song.title}</h3>
+                  <p>{song.artist}</p>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+
+        {room.id === "reading" && (
+          <>
+            <div class="m-room-tools m-shelf-tools">
+              <div class="m-book-filters" role="group" aria-label="Filter books by kind">
+                {filters.map((kind) => (
+                  <button type="button" data-m-filter={kind.toLowerCase()} aria-pressed={kind === "All" ? "true" : "false"} aria-controls="m-books">
+                    {kind} <span>{kind === "All" ? books.length : books.filter((book) => book.kind === kind).length}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div class="m-cover-grid m-books" id="m-books">
+              {books.map((book, i) => (
+                <article data-m-book={book.kind.toLowerCase()}>
+                  <div class="m-book-cover">
+                    <img src={book.cover} alt="" width="320" height="480" loading={i < 4 ? "eager" : "lazy"} decoding="async" />
+                    <button type="button" data-m-preview aria-haspopup="dialog" aria-controls="m-book-view" aria-expanded="false" aria-label={`Quick view ${book.title}`}></button>
+                  </div>
+                  <h3>{book.title}</h3>
+                  <div class="m-book-meta">
+                    <span>{pad(i + 1)} · {book.kind}</span>
+                    <a href={book.href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${book.title}`}>
+                      Open <MobileIcon name="out" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+
+        {room.id === "games" && <MobileGames />}
+      </section>
+    ))}
+  </div>
+
+  <dialog id="m-curtain" aria-label="Outside collections">
+    <button type="button" class="m-curtain-close" data-m-room-close aria-label="Close collections">
+      <span class="m-room-caption">Collections</span>
+      <span class="m-room-action">Close <MobileIcon name="right" /></span>
+    </button>
+    {rooms.map((room, i) => (
+      <button type="button" class="m-band" data-m-room={i}
+        aria-pressed={i === 0 ? "true" : "false"} aria-controls={`m-collection-${i}`}
+        aria-label={`${room.name}, ${room.count} ${room.unit}`}>
+        <span class="m-band-name">{room.name}</span>
+        <span class="m-band-total">
+          <b>{pad(room.count)}</b> {room.unit}
+          <span class="m-band-current" aria-hidden="true">Current</span>
+        </span>
+        {room.cover ? (
+          <img class="m-band-art" src={room.cover} alt="" width={i === 0 ? 112 : 86} height={i === 0 ? 112 : 129} decoding="async" />
+        ) : peak && (
+          <span class="m-band-peak"><b>{peak}</b> CS2 peak</span>
+        )}
+      </button>
+    ))}
+  </dialog>
+
+  <dialog id="m-book-view" aria-labelledby="m-book-title">
+    <div class="m-sheet">
+      <header>
+        <span>Quick view · <span data-m-book-index></span> / {pad(books.length)}</span>
+        <button type="button" class="m-room-action" data-m-book-close aria-label="Close quick view">Close <MobileIcon name="close" /></button>
+      </header>
+      <div class="m-book-feature">
+        <img alt="" width="320" height="480" decoding="async" />
+        <div>
+          <span data-m-book-kind></span>
+          <h2 id="m-book-title"></h2>
+          <a target="_blank" rel="noopener noreferrer">Open source <MobileIcon name="out" /></a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</div>

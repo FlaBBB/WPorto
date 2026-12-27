@@ -4,6 +4,7 @@ import { mountFloatingPlayer } from "./player/floatingPlayer";
 import { createMusicPlayer } from "./player/musicPlayer";
 import { mountOutside } from "./outside";
 import { mountPageWidgets } from "./pageWidgets";
+import { mountMobileHybrid } from "./mobile/hybrid";
 import { attachVisitMotion, initShellMotion, startRooms } from "./motion";
 
 export function initSite() {
@@ -20,6 +21,7 @@ export function initSite() {
     const { signal } = page;
     keepCurrentVisible(signal);
     mountPageWidgets(signal);
+    mountMobileHybrid(player, signal);
     const outside = document.querySelector<HTMLElement>("[data-outside]");
     if (outside) mountOutside(outside, player, signal);
   }
@@ -33,7 +35,7 @@ export function initSite() {
     void Promise.all([import("swup"), import("@swup/head-plugin")]).then(
       ([{ default: SwupCtor }, { default: SwupHeadPlugin }]) => {
         swup = new SwupCtor({
-          containers: ["#x2-bar", "#main", "#contact"],
+          containers: ["#x2-bar", "#m-chrome", "#main", "#contact"],
           animationSelector: false,
           // Native fragment jumps (e.g. Contact) create history entries with null
           // state. Swup still needs to render their page when returning from another.

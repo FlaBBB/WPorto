@@ -1,0 +1,206 @@
+---
+import { work } from "../../data/copy";
+import { EXAMPLES } from "../../data/wordychain-example";
+import MobileIcon from "./MobileIcon.astro";
+import MobileMast from "./MobileMast.astro";
+
+const { bingung, turnGuard, discordMcp, translator, wordychain, more } = work;
+
+const wc = EXAMPLES.find((example) => example.kind === "server") ?? EXAMPLES[0]!;
+const words = wc.words;
+const suffixes = wc.suffixes;
+const checkOpen = turnGuard.checklist.filter((item) => !item.done).length;
+const projects = [bingung, turnGuard, discordMcp, translator, wordychain];
+const external = (href: string) => href.startsWith("http");
+---
+
+<div class="m-page" data-m-page="work">
+  <MobileMast />
+
+  <header class="m-profile m-work-header">
+    <img
+      src="/art/print/work-plate.webp"
+      alt=""
+      width="977"
+      height="1227"
+      decoding="async"
+    />
+    <div class="m-profile-title">
+      <div class="m-h1" role="heading" aria-level="1">Work<b>.</b></div>
+    </div>
+  </header>
+
+  <div class="m-pad m-work">
+    {projects.map((project, i) => {
+      const { id, name } = work.chapters[i]!;
+      const [source, ...references] = project.links;
+      if (source?.label !== "GitHub") throw new Error(`Missing GitHub link for ${name}`);
+      return (
+        <article class="m-project" aria-labelledby={`m-${id}`}>
+          <h2 id={`m-${id}`}>{name}</h2>
+          <p class="m-project-summary">{project.mobileSummary}</p>
+          <details class="m-project-details" name="mobile-projects">
+            <summary aria-label={`How it works for ${name}`}>
+              <span>How it works</span>
+              <MobileIcon name="plus" />
+            </summary>
+            <div class="m-inside">
+              <p>{project.summary}</p>
+
+              <div class:list={["m-demo", { "m-demo-interactive": id === "turn-guard" }]}>
+                {id === "bingung" && (
+                  <>
+                    <small>Duplicate check on a SQL draft</small>
+                    <div class="m-segments" role="group" aria-label="Compare before and after duplicate check">
+                      <button
+                        type="button"
+                        data-m-sql="before"
+                        data-outcome={bingung.toggle.before.outcome}
+                        data-note={bingung.toggle.before.note}
+                        aria-pressed="true"
+                      >
+                        {bingung.toggle.before.label}
+                      </button>
+                      <button
+                        type="button"
+                        data-m-sql="after"
+                        data-outcome={bingung.toggle.after.outcome}
+                        data-note={bingung.toggle.after.note}
+                        aria-pressed="false"
+                      >
+                        {bingung.toggle.after.label}
+                      </button>
+                    </div>
+                    <div class="m-result" aria-live="polite">
+                      <noscript>{bingung.toggle.before.label}</noscript>
+                      <strong data-m-outcome>{bingung.toggle.before.outcome}</strong>
+                      <p data-m-note>{bingung.toggle.before.note}</p>
+                      <noscript>
+                        {bingung.toggle.after.label}
+                        <strong>{bingung.toggle.after.outcome}</strong>
+                        <p>{bingung.toggle.after.note}</p>
+                      </noscript>
+                    </div>
+                  </>
+                )}
+
+                {id === "turn-guard" && (
+                  <>
+                    <small>Try checking off both tasks</small>
+                    <div class="m-checks">
+                      {turnGuard.checklist.map((item) => (
+                        <label>
+                          <input type="checkbox" checked={item.done} data-m-check />
+                          <span>{item.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <output data-m-check-out>
+                      {checkOpen > 0 ? `${checkOpen} open · Remind the agent` : "All done · Allow stop"}
+                    </output>
+                  </>
+                )}
+
+                {id === "discord-mcp" && (
+                  <>
+                    <small>Request path</small>
+                    <p class="m-flow">{discordMcp.flowLine}</p>
+                    <small>Cache limits</small>
+                    {discordMcp.cacheStats.map((stat) => (
+                      <p class="m-stat"><b>{stat.value}</b> {stat.label}</p>
+                    ))}
+                  </>
+                )}
+
+                {id === "translator" && (
+                  <>
+                    <small>Japanese to English</small>
+                    <div class="m-caption" aria-live="polite">
+                      <span lang="ja" data-m-original>{translator.sample[0]!.original}</span>
+                      <strong data-m-caption>{translator.sample[0]!.caption}</strong>
+                    </div>
+                    <button
+                      type="button"
+                      class="m-demo-row"
+                      data-m-caption-next
+                      data-samples={JSON.stringify(translator.sample)}
+                    >
+                      <span>Next example</span>
+                      <MobileIcon name="right" />
+                    </button>
+                  </>
+                )}
+
+                {id === "wordychain" && (
+                  <>
+                    <small>{wc.title} · two turns</small>
+                    <noscript>{words.join(" → ")}</noscript>
+                    <div class="m-chain-result" aria-live="polite">
+                      <strong data-m-chain>{words[0]}</strong>
+                      <span data-m-chain-note>Next word starts with “{suffixes[0]}”.</span>
+                    </div>
+                    <button
+                      type="button"
+                      class="m-demo-row"
+                      data-m-chain-next
+                      data-words={JSON.stringify(words)}
+                      data-suffixes={JSON.stringify(suffixes)}
+                    >
+                      <span>Next word</span>
+                      <MobileIcon name="right" />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <p>{project.detail}</p>
+              <small class="m-project-meta">{project.meta}</small>
+              <div class="m-links">
+                {references.map((link) => (
+                  <a
+                    class="m-external"
+                    href={link.href}
+                    target={external(link.href) ? "_blank" : undefined}
+                    rel={external(link.href) ? "noopener noreferrer" : undefined}
+                  >
+                    <span>{link.label}</span>
+                    <MobileIcon name="out" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </details>
+          <a
+            class="m-project-source"
+            href={source.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`GitHub for ${name}`}
+          >
+            GitHub
+            <MobileIcon name="out" />
+          </a>
+        </article>
+      );
+    })}
+
+    <section id="m-more" class="m-more" aria-labelledby="m-more-title">
+      <h2 id="m-more-title">Tools &amp; archive</h2>
+      <div class="m-more-list">
+        {more.items.map((item) => (
+          <a
+            href={item.href}
+            target={item.external ? "_blank" : undefined}
+            rel={item.external ? "noopener noreferrer" : undefined}
+          >
+            <span class="m-more-main">
+              <strong>{item.name}</strong>
+              <small>{item.meta}</small>
+            </span>
+            <MobileIcon name={item.external ? "out" : "right"} />
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</div>

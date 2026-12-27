@@ -16,6 +16,7 @@ import {
   type PlayerState,
   type SavedTrack,
 } from "./playerSession";
+import { EASE, motionAllowed } from "../motion/motion";
 
 const stateLabel: Record<PlayerState, string> = {
   ready: "Ready",
@@ -91,6 +92,28 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
   const dragzone = need<HTMLElement>("[data-dock-dragzone]");
   const minimizeButton = need<HTMLButtonElement>("[data-dock-minimize]");
 
+  const mobile = matchMedia("(max-width: 700px)");
+  const openMusic = need<HTMLAnchorElement>("[data-dock-open]");
+  const moveLabel = dragzone.getAttribute("aria-label")!;
+  const moveTitle = dragzone.title;
+  const moveDescription = miniCover.getAttribute("aria-description")!;
+  function syncMode() {
+    openMusic.href = mobile.matches ? "/outside/#m-music" : "/outside/#music";
+    if (mobile.matches) {
+      dragzone.removeAttribute("tabindex");
+      dragzone.removeAttribute("aria-label");
+      dragzone.removeAttribute("title");
+      miniCover.removeAttribute("aria-description");
+    } else {
+      dragzone.tabIndex = 0;
+      dragzone.setAttribute("aria-label", moveLabel);
+      dragzone.title = moveTitle;
+      miniCover.setAttribute("aria-description", moveDescription);
+    }
+  }
+  syncMode();
+  mobile.addEventListener("change", syncMode);
+
   const layout = readLayout();
   let right = layout.right;
   let bottom = layout.bottom;
@@ -124,7 +147,7 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
   }
 
   function clampPosition() {
-    if (right == null || bottom == null) return;
+    if (mobile.matches || right == null || bottom == null) return;
     const box = root.getBoundingClientRect();
     const maxRight = Math.max(8, innerWidth - box.width - 8);
     const maxBottom = Math.max(8, innerHeight - box.height - 8);
@@ -145,7 +168,19 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
     document.documentElement.classList.add("has-player-dock");
   }
 
+  // On the phone the same album moves between the rail and the transport.
+  // Both endpoints are measured, including any interrupted trip.
+  let trip: Animation | undefined;
+  const mini = need<HTMLElement>("[data-dock-mini]");
+  const full = need<HTMLElement>("[data-dock-full]");
+  const art = need<HTMLElement>(".dock-art");
+  mobile.addEventListener("change", () => trip?.cancel());
+
   function setMinimized(next: boolean, focus = true) {
+    const from = mobile.matches && motionAllowed() && !root.hidden && next !== minimized
+      ? (minimized ? mini : art).getBoundingClientRect()
+      : null;
+    trip?.cancel();
     minimized = next;
     root.dataset.minimized = String(next);
     document.documentElement.classList.toggle("dock-minimized", next);
@@ -159,6 +194,17 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
     saveLayout();
     if (!root.hidden) clampPosition();
     if (focus) (next ? miniCover : fullPlay).focus({ preventScroll: true });
+    if (from?.width && typeof root.animate === "function") {
+      const target = next ? mini : full;
+      const to = (next ? mini : art).getBoundingClientRect();
+      const dx = from.left - to.left + (from.width - to.width) / 2;
+      const dy = from.top - to.top + (from.height - to.height) / 2;
+      const start = { transform: `translate3d(${dx}px,${dy}px,0)` };
+      trip = target.animate(next ? [start, { transform: "none" }] : [
+        { ...start, clipPath: "inset(36% 82% 15% 0)" },
+        { transform: "none", clipPath: "inset(0)" },
+      ], { duration: next ? 265 : 355, easing: EASE });
+    }
   }
 
   function paint(
@@ -246,6 +292,7 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
 
     handle.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary || event.button !== 0) return;
+      if (mobile.matches) return;
       const box = root.getBoundingClientRect();
       pointer = event.pointerId;
       startX = event.clientX;
@@ -331,6 +378,7 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
 
   function bindKeys(handle: HTMLElement) {
     handle.addEventListener("keydown", (event) => {
+      if (mobile.matches) return;
       if (event.key === "Home") {
         event.preventDefault();
         right = bottom = null;

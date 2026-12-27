@@ -35,16 +35,16 @@ signature poster rebuilt in code, and the printer's marks.
 | Slot | File | Size | Where | Composition |
 |---|---|---|---|---|
 | `aboutCover` | `public/art/print/about-field.webp` | 1300×2084 | About cover, right 48% | Fan palms, arched fronds and blooms in cobalt, acid and magenta, dense at the right, cut hard by the seam. Left side quiet. |
-| `coverField` | `public/art/print/cover-field.webp` | 2000×704 | Home band + Writing plate + 404 fragment | A wide crop of the same field: dense at the right, thinning to bare paper at the left. |
-| `wordychain` | `public/art/print/work-stack.webp` | 2000×1730 | Work cover, left 54%; reel 01 | An exploded axonometric stack of five plates and folded ribbons, dense black hatching and callout lines, cobalt/magenta/acid. |
-| `jmc` | `public/art/print/work-jmc.webp` | 2000×1467 | Reel 02 | Two engraved vessels, cobalt and acid, joined by one magenta thread. |
-| `harness` | `public/art/print/work-harness.webp` | 2000×1467 | Reel 03 | A ring of eight engraved beads in cobalt, acid and magenta, one black, with dashed guide circles. |
+| `coverField` | `public/art/print/cover-field.webp` | 2000×704 | Home band + 404 fragment | A wide crop of the same field, dense at the right and thinning to bare paper at the left. |
+| `workPlate` | `public/art/print/work-plate.webp` | 977×1227 | Mobile Work masthead | Folded planes and palm leaves in the press palette, trimmed from the 1122×1402 plate. |
+| `ctfPlate` | `public/art/print/ctf-plate.webp` | 1122×1402 | Unused | The phone archive starts with the category filters and groups rows by event. |
+| `outsidePlate` | `public/art/print/outside-plate.webp` | 1122×1402 | Unused | The phone collection index uses real album art, book covers and the Counter-Strike rating. |
 | `challengesCover` | *(drawn)* | — | Challenges cover | `ChallengeMap` overlays the paper; the image slot stays `undefined`. |
 
-The **Writing** cover uses the `coverField` plate rather than the event
-scoreboard screenshot: the writeup itself is the evidence, and a screenshot of a
-CTF platform pulls the page back into the browser. The factual caption moved to
-the cover text.
+For **Writing**, use the actual event image from each article's `cover` field.
+On phones, keep the team placement beside the relevant part of the scoreboard.
+Opening the chapter list reveals the full image in place. Do not reuse the
+circular star chart or the internet café headphones illustration in any size.
 
 ## Generating a plate
 
@@ -83,13 +83,8 @@ and the figure is a cut of its plate.
 | Asset | Generated plate | Master |
 |---|---|---|
 | `scenes/fig-hero-cut` | `art-incoming/scenes/same-face-1.png` 1344×1792 | `upscaled/fig-hero-cut.png` 2688×3584 |
-| `scenes/work-field` | `art-incoming/scenes/work-1.png` 1920×1088 | `upscaled/work-field.png` 3840×2176 |
-| `scenes/chal-field` | `art-incoming/scenes/chal2-1.png` 1920×1088 | `upscaled/chal-field.png` 3840×2176 |
 | `print/about-field` | tall garden plate, 1100×1763 (plate not kept) | `upscaled/about-field.webp` 2200×3526 |
 | `print/cover-field` | wide band cropped off that plate | `upscaled/cover-field.webp` 3200×1126 |
-| `print/work-stack` | `jk/gen/stack-test1.png` 1920×1280, cropped | `upscaled/work-stack.webp` 2800×2422 |
-| `print/work-jmc` | `jk/gen/jmc-test1.png` 1600×1184 | `upscaled/work-jmc.webp` 2800×2054 |
-| `print/work-harness` | `jk/gen/harness-test1.png` 1600×1184 | `upscaled/work-harness.webp` 2800×2054 |
 
 - One L4, `creativity 4`, 25% tile overlap; the first run downloads 7.4 GB into
   the `wporto-upscale-cache` volume. Three scenes take ~3 min end to end.
@@ -102,7 +97,7 @@ and the figure is a cut of its plate.
 - The model keeps the hard edges and the hatching, and tightens the hairlines at
   the cost of some paper grain, which the site's `.n-grain` overlay puts back.
 - Downscale a master to the slot's ×2 width, map near-white back to `#f5f4ef`,
-  WebP q72–80. The five plates are 1.8 MB total.
+  WebP q72–80. The print plates are about 2 MB total.
 - Do not feed the images through a second generative pass; the model is a
   resampler, not a repainter. At `creativity` above 5 it starts smoothing the
   screen-print dots.

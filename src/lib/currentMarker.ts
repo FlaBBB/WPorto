@@ -5,7 +5,16 @@ export function keepCurrentVisible(signal: AbortSignal): void {
   const about = document.querySelector<HTMLElement>('#x2-nav [data-doc="about"]');
   if (!outside || !about) return;
 
+  const mobile = window.matchMedia("(max-width: 700px)");
+
   const update = () => {
+    if (mobile.matches) {
+      // The phone SPINE rail/index owns the current marker and names Outside
+      // honestly; the hidden desktop bar does not pretend Outside is About.
+      about.removeAttribute("aria-current");
+      outside.removeAttribute("aria-current");
+      return;
+    }
     if (outside.getClientRects().length) {
       about.removeAttribute("aria-current");
       outside.setAttribute("aria-current", "page");
@@ -16,6 +25,7 @@ export function keepCurrentVisible(signal: AbortSignal): void {
   };
 
   update();
+  mobile.addEventListener("change", update, { signal });
   const observer = new ResizeObserver(update);
   observer.observe(outside);
   signal.addEventListener("abort", () => observer.disconnect(), { once: true });

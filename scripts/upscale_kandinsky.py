@@ -60,15 +60,10 @@ IMAGE = (
 # and the file it was cut from stay one lookup apart.
 SOURCES: dict[str, tuple[str, str]] = {
     "fig-hero-cut": ("art-incoming/scenes/same-face-1.png", "scene"),
-    "work-field": ("art-incoming/scenes/work-1.png", "scene"),
-    "chal-field": ("art-incoming/scenes/chal2-1.png", "scene"),
     "garden-wide": ("art-incoming/jk/gen/garden-test1.png", "scene"),
     "missing": ("art-incoming/scenes/missing-dress.png", "scene"),
     "about-field": ("public/art/print/about-field.webp", "print"),
     "cover-field": ("public/art/print/cover-field.webp", "print"),
-    "work-stack": ("public/art/print/work-stack.webp", "print"),
-    "work-jmc": ("public/art/print/work-jmc.webp", "print"),
-    "work-harness": ("public/art/print/work-harness.webp", "print"),
     "backdrop-k": ("art-incoming/backdrops/backdrop-k.png", "backdrop"),
     "backdrop-m": ("art-incoming/backdrops/backdrop-m.png", "backdrop"),
     "backdrop-n": ("art-incoming/backdrops/backdrop-n.png", "backdrop"),

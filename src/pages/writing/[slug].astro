@@ -9,6 +9,8 @@
  */
 import { getCollection, render } from "astro:content";
 import Shell from "../../layouts/Shell.astro";
+import MobileIcon from "../../components/mobile/MobileIcon.astro";
+import MobileSig from "../../components/mobile/MobileSig.astro";
 import WritingSearch from "../../components/WritingSearch.astro";
 import "../../styles/writing.css";
 import "katex/dist/katex.min.css";
@@ -28,6 +30,12 @@ const all = (await getCollection("writing")).sort((a, b) => a.data.order - b.dat
 const position = all.findIndex((item) => item.id === entry.id);
 const previous = position > 0 ? all[position - 1] : null;
 const next = position >= 0 && position < all.length - 1 ? all[position + 1] : null;
+const tocMeta = JSON.stringify(chapters.map((chapter) => ({
+  id: chapter.id,
+  label: chapter.label,
+  title: chapter.name.split("/").at(-1)?.trim() || chapter.label,
+  points: chapter.points,
+}))).replaceAll("<", "\\u003c");
 ---
 
 <Shell
@@ -38,6 +46,12 @@ const next = position >= 0 && position < all.length - 1 ? all[position + 1] : nu
 >
   <article aria-labelledby="article-title">
     <header class="article-head" data-section>
+      <nav class="m-editions" aria-label="Writeups">
+        <a class="m-writing-parent" href="/writing/"><MobileIcon name="left" /> Writing</a>
+        <a class="m-article-index" href="#m-index" data-m-index-open aria-label="Open site index" aria-haspopup="dialog" aria-controls="m-index">
+          <MobileIcon name="menu" />
+        </a>
+      </nav>
       <div class="article-topline">
         <nav class="crumb" aria-label="Breadcrumb">
           <a href="/writing/">Writing</a>
@@ -66,6 +80,10 @@ const next = position >= 0 && position < all.length - 1 ? all[position + 1] : nu
           <div><dt>Contribution</dt><dd>{entry.data.contribution}</dd></div>
         </dl>
       </div>
+      <a class="m-contents" href="#m-toc" data-m-toc-open aria-haspopup="dialog" aria-controls="m-toc">
+        <span aria-hidden="true">§</span> Chapters
+        <MobileIcon name="right" />
+      </a>
     </header>
 
     <figure class="article-cover" data-plate>
@@ -121,6 +139,7 @@ const next = position >= 0 && position < all.length - 1 ? all[position + 1] : nu
     </nav>
 
     <footer class="article-foot">
+      <div class="m-article-foot-mark" aria-hidden="true"><MobileSig /></div>
       <p class="source">
         First published {entry.data.platform
           ? `on ${entry.data.platform}`
@@ -131,6 +150,29 @@ const next = position >= 0 && position < all.length - 1 ? all[position + 1] : nu
       </p>
       <a class="x2-cta" href="/writing/">All writing</a>
     </footer>
+
+    <div class="m-toc" id="m-toc" role="dialog" aria-modal="true" aria-label="Chapters" data-m-toc>
+      <div class="m-toc-inner">
+        <header class="m-toc-head">
+          <h2>Chapters</h2>
+          <span data-m-progress-out></span>
+          <a class="m-arrow m-toc-close" href="#" data-m-toc-close aria-label="Close chapters">
+            <MobileIcon name="close" />
+          </a>
+        </header>
+        <p class="m-toc-title">{entry.data.title}</p>
+        <nav class="m-toc-nav" aria-label="Chapters">
+          {chapters.map((chapter, index) => (
+            <a class="m-toc-row" href={`#${chapter.id}`} data-m-toc-link data-id={chapter.id}>
+              <small>§{index + 1}</small>
+              <span>{chapter.label}</span>
+              <MobileIcon name="right" />
+            </a>
+          ))}
+        </nav>
+        <script type="application/json" data-m-toc-meta set:html={tocMeta}></script>
+      </div>
+    </div>
 
     <dialog class="figure-dialog" id="figure-dialog" aria-label="Figure preview">
       <div class="figure-dialog-inner">

@@ -1,0 +1,35 @@
+---
+import { games } from "../../data/outside";
+import MobileGameStory from "./MobileGameStory.astro";
+import MobileIcon from "./MobileIcon.astro";
+
+// Keep compact captions on the buttons and the complete titles in the stories.
+const captions: Record<string, { title?: string; score?: string; label?: string }> = {
+  "Mobile Legends: Bang Bang": { title: "MLBB", score: "145★", label: "Mythic Immortal" },
+  "On the side": { score: "PUBG", label: "osu!mania · Eslabong" },
+  "Yu-Gi-Oh! Master Duel": { title: "Yu-Gi-Oh!" },
+};
+const entries = games.map((game, i) => ({ game, number: String(i + 1).padStart(2, "0") }));
+const records = entries.filter(({ game }) => !game.featured);
+---
+
+<div class="m-games">
+  {entries.filter(({ game }) => game.featured).map((entry) => <MobileGameStory {...entry} />)}
+
+  <div class="m-game-cards" role="group" aria-label="More game records">
+    {records.map(({ game, number }) => {
+      const caption = captions[game.title];
+      return (
+        <button type="button" data-m-game={number} aria-expanded="false" aria-controls={`m-game-${number}`}>
+          <span class="m-game-status"><span>{number}</span>{game.status}</span>
+          <MobileIcon name="plus" />
+          <strong>{caption?.title ?? game.title}</strong>
+          <b>{caption?.score ?? game.stamp}</b>
+          <span>{caption?.label ?? game.stampLabel}</span>
+        </button>
+      );
+    })}
+  </div>
+
+  {records.map((entry) => <MobileGameStory {...entry} />)}
+</div>

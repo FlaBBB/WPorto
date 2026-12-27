@@ -1,0 +1,53 @@
+---
+/**
+ * Small line icons for the mobile HYBRID surface. Same 24px grid and 1.8px
+ * stroke as the prototype; every icon is inline SVG so no glyph stands in for
+ * a control. Hidden from assistive tech — the owning control carries the name.
+ */
+interface Props {
+  name:
+    | "right"
+    | "left"
+    | "out"
+    | "close"
+    | "cross"
+    | "plus"
+    | "scissors"
+    | "search"
+    | "zoom"
+    | "menu"
+    | "play"
+    | "pause";
+  class?: string;
+}
+
+const { name, class: className = "" } = Astro.props;
+
+const paths: Record<Props["name"], string> = {
+  right: '<path d="M3 12h17m-7-7 7 7-7 7"/>',
+  left: '<path d="M21 12H4m7-7-7 7 7 7"/>',
+  out: '<path d="M5 19 19 5M6 5h13v13"/>',
+  close: '<path d="m5 5 14 14M5 19 19 5"/>',
+  cross: '<circle cx="12" cy="12" r="7.5"/><path d="M12 0v24M0 12h24"/>',
+  plus: '<path d="M3 12h18M12 3v18"/>',
+  scissors:
+    '<circle cx="5.3" cy="6.1" r="3.3"/><circle cx="5.3" cy="17.9" r="3.3"/><path d="m8 8 13 11M8 16 21 5"/><circle cx="12.5" cy="12" r=".9" fill="currentColor"/>',
+  search: '<circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/>',
+  zoom: '<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/>',
+  menu: '<path d="M2 6h20M2 12h20M2 18h20"/>',
+  play: '<path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M7.6 5.2h3.3v13.6H7.6zM13.1 5.2h3.3v13.6h-3.3z" fill="currentColor" stroke="none"/>',
+};
+---
+
+<svg
+  class:list={["m-i", `m-i-${name}`, className]}
+  aria-hidden="true"
+  focusable="false"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linejoin="miter"
+  set:html={paths[name]}
+/>

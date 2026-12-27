@@ -5,6 +5,7 @@
  * directly to how the project actually works.
  */
 import Shell from "../layouts/Shell.astro";
+import MobileWork from "../components/mobile/MobileWork.astro";
 import { work } from "../data/copy";
 import { EXAMPLES } from "../data/wordychain-example";
 import { chainCells, chainSentences } from "../data/chain";
@@ -22,6 +23,7 @@ const caption = chainSentences(wc, wordychain.example);
   title="Selected work | Fikri Muhammad Abdillah"
   description={work.metaDescription}
 >
+  <MobileWork />
   <section class="title" aria-labelledby="work-h" data-section>
     <div class="cover">
       <h1 id="work-h">

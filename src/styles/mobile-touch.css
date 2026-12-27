@@ -1,0 +1,97 @@
+@media (max-width: 700px) {
+  .x2 #main .article-cover .m-loupe {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: var(--m-ink);
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y pinch-zoom;
+    cursor: zoom-in;
+  }
+  .x2 #main .article-cover .m-loupe img {
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+  .x2 #main .article-cover .m-loupe[aria-pressed=true] { cursor: zoom-out; }
+  .x2 .m-loupe[aria-pressed=true] img { transform: scale(2.7); }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .x2 .m-loupe:not([data-panning]) img { transition: transform 290ms var(--m-ease); }
+  .x2 #main .article-body .prose :is(h2, h3):target {
+    animation: m-chapter-arrival 1.2s ease-out;
+  }
+  @keyframes m-chapter-arrival {
+    0%, 45% { color: var(--m-blue); }
+  }
+}
+
+/* The original controls own the feedback. No second set of tap targets. */
+@media (max-width: 700px) {
+  .x2 .m-missing-404 b { display: inline-block; transform-origin: bottom; }
+  .x2 .m-job[open] strong { color: var(--m-blue); }
+  .x2 .m-story:is(:active, :focus-visible) .m-entry-title { color: var(--m-blue); }
+}
+
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .x2 .m-page details[data-switching]::details-content { transition: none; }
+  .x2 .m-job strong { transition: color 180ms; }
+  .x2 .m-job[open] .m-job-note b { animation: m-role-in 230ms var(--m-ease); }
+  .x2 .m-job[open] .m-job-note p { animation: m-role-in 270ms var(--m-ease) 35ms backwards; }
+  @keyframes m-role-in { from { opacity: 0; transform: translateX(-10px); } }
+  .x2 .m-origin[open] .m-alias svg { animation: m-spell 380ms var(--m-ease); }
+  @keyframes m-spell { from { transform: translateX(-8px) scaleX(.35); } }
+
+  /* Keep the links stationary when opening the project details. */
+  .x2 .m-project h2 {
+    transform-origin: left;
+    transform: scale(.89);
+    transition: transform 380ms var(--m-ease), color 240ms;
+  }
+  .x2 .m-project:has(.m-project-details[open]) h2 { transform: none; }
+  .x2 .m-project-details[open] .m-demo {
+    animation: m-demo-open 300ms var(--m-ease) 65ms backwards;
+  }
+  @keyframes m-demo-open { from { clip-path: inset(0 100% 0 0); } }
+
+  .x2 .m-checks input + span {
+    background: linear-gradient(currentColor, currentColor) left center / 0 1px no-repeat;
+    transition: background-size 180ms var(--m-ease);
+  }
+  .x2 .m-checks input:checked + span { background-size: 100% 1px; text-decoration-color: transparent; }
+
+  /* Challenges. A thumb can sweep across the existing filter labels. */
+  .x2 .m-filters[data-scrubbing] .m-sel-marker { transition-duration: 115ms; }
+  .x2 .m-event a { transition: color 130ms; -webkit-tap-highlight-color: transparent; }
+  .x2 .m-challenge .m-i-out { transition: transform 200ms var(--m-ease); }
+  .x2 .m-challenge:active .m-i-out { transform: translate(2px, -2px); }
+  html[data-entrance] .x2 .m-archive-title {
+    animation: m-typeset 470ms var(--m-ease) var(--m-beat) backwards;
+    transform-origin: left;
+  }
+  @keyframes m-typeset { from { transform: scaleX(.76); } }
+
+  /* Writing. The placement slides off the real results photo when
+     the contents open. Hold the image to peek without opening the list. */
+  .x2 .m-writing-head .m-h1 { transition: opacity 150ms, transform 300ms var(--m-ease); }
+  .x2 .m-writing-head:has(:focus-within, input:not(:placeholder-shown)) .m-h1 { transform: translateX(-10px); }
+  .x2 .m-writing-head .m-search { transition: width 340ms var(--m-ease); }
+  .x2 .m-entry[data-printed] .m-place { animation: m-result-in 510ms var(--m-ease); }
+  @keyframes m-result-in { from { translate: var(--slide); } }
+  .x2 .m-place { transition: transform 410ms var(--m-ease); }
+  .x2 .m-entry-cover { transition: transform 470ms var(--m-ease); }
+  .x2 .m-story .m-i-right { transition: transform 250ms var(--m-ease); }
+  .x2 .m-story:active .m-i-right { transform: translateX(4px); }
+  .x2 .m-entry-title { transition: color 180ms; }
+  .x2 .m-chapters[open] .m-chapter-row:not([hidden]) {
+    animation: m-lines 300ms var(--m-ease) backwards;
+  }
+  .x2 .m-chapters[open] .m-chapter-row:nth-child(2) { animation-delay: 30ms; }
+  .x2 .m-chapters[open] .m-chapter-row:nth-child(3) { animation-delay: 60ms; }
+  .x2 .m-chapters[open] .m-chapter-row:nth-child(n+4) { animation-delay: 90ms; }
+  @keyframes m-lines { from { transform: translateY(-8px); opacity: 0; } }
+}

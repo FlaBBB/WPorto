@@ -54,6 +54,39 @@ const unsettled = (page: Page) =>
       .map((element) => (element.textContent ?? element.className ?? "").trim().slice(0, 40)),
   );
 
+test("mobile index stays painted under the outgoing iris and closes on Back", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await page.locator(".m-rail").click();
+  const index = page.locator("#m-index");
+  await expect(index).toHaveCSS("opacity", "1");
+  await page.evaluate(() => {
+    const cover = document.querySelector<HTMLElement>(".pc-cover")!;
+    const menu = document.getElementById("m-index")!;
+    cover.addEventListener("transitionstart", (event) => {
+      if (event.target !== cover || event.propertyName !== "clip-path" || event.pseudoElement) return;
+      const style = getComputedStyle(menu);
+      sessionStorage.setItem("indexOnExit", JSON.stringify({
+        open: menu.classList.contains("is-open"),
+        display: style.display,
+        opacity: style.opacity,
+      }));
+    });
+  });
+  const about = index.locator('[href="/about/"]');
+  await about.hover();
+  const background = await index.evaluate(el => getComputedStyle(el).backgroundColor);
+  await expect(about).not.toHaveCSS("color", background);
+  await about.click();
+  await page.waitForURL("**/about/");
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("indexOnExit") ?? "null")))
+    .toEqual({ open: true, display: "block", opacity: "1" });
+  await expect(index).toBeHidden();
+  await page.goBack();
+  await expect(index).toBeHidden();
+  await expect(page.locator("main")).not.toHaveAttribute("inert", "");
+});
+
 test.describe("the entrance", () => {
   test("settles on every route", async ({ page }) => {
     test.slow();
@@ -368,7 +401,7 @@ test.describe("Outside work", () => {
       .toBeGreaterThan(scrollBefore);
   });
 
-  test("moves the current marker between Outside and About on resize", async ({ page }) => {
+  test("moves the current marker between the desktop bar and the mobile SPINE on resize", async ({ page }) => {
     await page.goto("/outside/");
     // Some WebKit builds exclude the scrollbar from media query widths.
     const gutter = await page.evaluate(() =>
@@ -377,12 +410,30 @@ test.describe("Outside work", () => {
     for (const width of [701, 700, 701]) {
       await page.setViewportSize({ width: width + gutter, height: 800 });
       await expect.poll(() => page.evaluate(w => matchMedia(`(width: ${w}px)`).matches, width)).toBe(true);
-      const current = page.locator(".x2-bar [aria-current]");
-      await expect(current).toHaveCount(1);
-      await expect(current).toHaveText(width === 700 ? "About" : "Outside");
-      await expect(current).toHaveAttribute("aria-current", width === 700 ? "location" : "page");
-      await expect(current).toBeVisible();
-      await expect(current).not.toHaveCSS("box-shadow", "none");
+      if (width === 700) {
+        const current = page.locator('#m-chrome [aria-current="page"]');
+        await expect(current).toHaveCount(1);
+        await expect(current).toHaveAttribute("data-m-index-item", "outside");
+        await expect(page.locator(".m-rail")).toBeVisible();
+        await expect(page.locator(".m-rail-label")).toHaveText("Outside");
+        await expect(page.locator(".m-rail-folio")).toHaveText("06/06");
+        await expect(page.locator("#m-index .m-idx")).toHaveCount(6);
+        await expect(page.locator("#x2-nav [aria-current]")).toHaveCount(0);
+        // Opening the drawer must not cross back into the desktop layout.
+        await page.locator("[data-m-room-open]").click();
+        await expect(page.locator("#m-curtain")).toBeVisible();
+        await page.keyboard.press("PageDown");
+        await page.keyboard.press("Escape");
+        await expect(page.locator("#m-curtain")).toBeHidden();
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      } else {
+        const current = page.locator(".x2-bar [aria-current]");
+        await expect(current).toHaveCount(1);
+        await expect(current).toHaveText("Outside");
+        await expect(current).toHaveAttribute("aria-current", "page");
+        await expect(current).toBeVisible();
+        await expect(current).not.toHaveCSS("box-shadow", "none");
+      }
     }
   });
 

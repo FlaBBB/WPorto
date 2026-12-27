@@ -1,5 +1,6 @@
 ---
 import Shell from "../layouts/Shell.astro";
+import MobileAbout from "../components/mobile/MobileAbout.astro";
 import { about, person } from "../data/copy";
 import { archive, summary } from "../data/challenges";
 
@@ -35,6 +36,7 @@ const leadAward = recognition.lead;
   title="About | Fikri Muhammad Abdillah"
   description={about.metaDescription}
 >
+  <MobileAbout />
   <section class="identity alias" id={name.id} aria-labelledby="name-h" data-section>
     <div class="identity-copy">
       <h1 id="name-h">

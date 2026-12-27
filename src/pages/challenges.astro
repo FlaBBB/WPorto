@@ -8,6 +8,7 @@
  * source is listed as plain text rather than linked to a broken path.
  */
 import Shell from "../layouts/Shell.astro";
+import MobileChallenges from "../components/mobile/MobileChallenges.astro";
 import { archive, events, selected } from "../data/challenges";
 import { challenges as copy } from "../data/copy";
 
@@ -37,6 +38,7 @@ const intro = copy.body
 ---
 
 <Shell doc="challenges" title="CTF challenges | Fikri Muhammad Abdillah" description={intro}>
+  <MobileChallenges />
   <section class="hero" aria-labelledby="ch-h" data-section>
     <div>
       <h1 id="ch-h"><span class="x2-line" data-line>{copy.heading}</span></h1>

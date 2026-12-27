@@ -94,8 +94,14 @@ const artist = first?.artist ?? "Outside";
       <img data-dock-cover src={cover} alt="" width="54" height="54" draggable="false" />
     </button>
     <span class="dock-mini-cue" aria-hidden="true">
-      <svg viewBox="0 0 16 16" focusable="false">
+      <svg class="dock-mini-expand-svg" viewBox="0 0 16 16" focusable="false">
         <path d="M9 2h5v5M14 2 9 7M7 14H2V9m0 5 5-5"></path>
+      </svg>
+      <svg class="dock-mini-play-svg" viewBox="0 0 24 24" focusable="false">
+        <path d="M8 5.2v13.6L19 12z"></path>
+      </svg>
+      <svg class="dock-mini-pause-svg" viewBox="0 0 24 24" focusable="false">
+        <path d="M7.6 5.2h3.3v13.6H7.6zM13.1 5.2h3.3v13.6h-3.3z"></path>
       </svg>
     </span>
     <div
@@ -469,6 +475,13 @@ const artist = first?.artist ?? "Outside";
     stroke: currentColor;
     stroke-width: 1.7;
   }
+  .dock-mini-cue .dock-mini-play-svg,
+  .dock-mini-cue .dock-mini-pause-svg {
+    display: none;
+    fill: currentColor;
+    stroke: none;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .dock-mini:not(:hover, :focus-within) .dock-mini-cue {
       display: none;
@@ -526,65 +539,175 @@ const artist = first?.artist ?? "Outside";
     padding-bottom: var(--dock-space);
   }
 
-  @media (max-width: 620px) {
+  @media (max-width: 700px) {
+    /* Mobile has a fixed anchor. Ignore desktop drag offsets set inline. */
     .dock {
-      right: 8px;
-      bottom: max(8px, env(safe-area-inset-bottom));
+      --rail: 36px;
+      left: 10px;
+      right: auto !important;
+      bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+      z-index: 121;
+      animation: none;
     }
+    /* With the Index rail, park the mini player in the outer margin. */
+    :global(body:has(.m-page)) .dock[data-minimized="true"] {
+      left: auto;
+      right: 4px !important;
+    }
+    :global(body:has(.m-page)) .dock-mini {
+      width: 48px;
+      height: 48px;
+      padding: 1px;
+    }
+    :global(body:has(.m-page)) .dock-mini-cover {
+      width: 44px;
+      height: 44px;
+    }
+    :global(body:has(.m-editions)) .dock {
+      --rail: 0px;
+    }
+    :global(body:has(#m-index.is-open, #m-index:target, #m-toc.is-open, #m-toc:target)) .dock {
+      display: none;
+    }
+
+    /* The header and the transport share a grid. The two middle tracks
+       let the timestamp start before the transport without covering text. */
     .dock-full {
-      width: calc(100vw - 16px);
-      gap: 0.4rem 0.5rem;
-      padding: 0.5rem 0.5rem 0.68rem;
+      width: min(340px, 100vw - var(--rail) - 20px);
+      grid-template-columns: 40px minmax(0, 1fr) 28px 44px 88px;
+      grid-template-rows: 44px 22px 22px;
+      grid-template-areas:
+        "state state  time   time     tools"
+        "art   title  title  controls controls"
+        "art   artist artist controls controls";
+      gap: 0;
+      padding: 0 7px 19px;
     }
-    .dock-dragzone {
-      gap: 0.45rem;
+    .dock-dragzone,
+    .dock-meta {
+      display: contents;
+      cursor: default;
+      touch-action: auto;
     }
     .dock-art {
+      grid-area: art;
       width: 40px;
       height: 40px;
     }
     .dock-state {
-      font-size: 0.54rem;
+      grid-area: state;
+      font-size: 10px;
+      letter-spacing: 0.04em;
     }
-    .dock-title {
-      font-size: 0.9rem;
+    .dock-time {
+      grid-area: time;
+      justify-self: center;
+      font-size: 11px;
+      color: var(--x2-paper);
     }
-    .dock-artist {
-      font-size: 0.66rem;
+    .dock-sep {
+      opacity: 0.75;
     }
-    .dock-controls button {
-      width: 36px;
-      height: 36px;
-    }
-    .dock-controls .dock-play {
-      width: 42px;
-      height: 42px;
+    .dock-tools {
+      grid-area: tools;
+      display: flex;
+      gap: 0;
     }
     .dock-open,
     .dock-min {
-      width: 26px;
-      height: 26px;
+      width: 44px;
+      height: 44px;
     }
+    .dock-tools svg {
+      width: 20px;
+      height: 20px;
+    }
+    .dock-title,
+    .dock-artist {
+      min-width: 0;
+      margin-inline: 6px;
+    }
+    .dock-title {
+      grid-area: title;
+      align-self: end;
+      font-size: 15px;
+    }
+    .dock-artist {
+      grid-area: artist;
+      font-size: 11.5px;
+    }
+    .dock-controls {
+      grid-area: controls;
+      gap: 0;
+    }
+    .dock-controls button,
+    .dock-controls .dock-play {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 0;
+    }
+    .dock-controls .dock-play:hover:enabled {
+      background: var(--x2-acid);
+      border-color: var(--x2-acid);
+    }
+    .dock-progress {
+      height: 4px;
+    }
+    .dock-progress input {
+      inset: -14px 0 auto;
+      height: 26px;
+      touch-action: pan-y;
+    }
+    .dock-dot {
+      width: 8px;
+      height: 8px;
+    }
+
+    .dock-mini {
+      width: 54px;
+      height: 54px;
+      padding: 3px;
+      outline: 2px solid var(--x2-paper);
+      animation: none;
+    }
+    .dock-mini-cover {
+      width: 46px;
+      height: 46px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .dock .dock-mini .dock-mini-cue {
+      display: grid;
+      inset: auto 3px 3px auto;
+      width: 18px;
+      height: 18px;
+      background: var(--x2-acid);
+      color: var(--x2-ink);
+    }
+    .dock-mini-expand-svg {
+      display: none;
+    }
+    .dock[data-playing="false"] .dock-mini-play-svg,
+    .dock[data-playing="true"] .dock-mini-pause-svg {
+      display: block;
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Reserve space once, inside the footer. Keep focused links in view. */
     :global(html.has-player-dock) {
-      --dock-space: calc(5.5rem + env(safe-area-inset-bottom));
+      --dock-space: calc(136px + env(safe-area-inset-bottom));
+      scroll-padding-bottom: var(--dock-space);
     }
     :global(html.has-player-dock.dock-minimized) {
-      --dock-space: calc(4.5rem + env(safe-area-inset-bottom));
+      --dock-space: calc(80px + env(safe-area-inset-bottom));
     }
-  }
-
-  @media (max-width: 560px) {
-    .dock-full {
-      grid-template-columns: minmax(0, 1fr) auto auto;
+    :global(html.has-player-dock body) {
+      padding-bottom: 0;
     }
-    .dock-time {
-      display: none;
-    }
-  }
-
-  @media (max-width: 360px) {
-    .dock-art {
-      display: none;
+    :global(html.has-player-dock .x2 .x2-contact) {
+      padding-bottom: var(--dock-space);
     }
   }
 

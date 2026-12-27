@@ -1,0 +1,187 @@
+/* The pressed row supplies every edge and the word's baseline. The end of
+   each departure is the static frame restored before the next page paints. */
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .x2 .m-page .m-h1[data-title-landing] { animation: none; }
+  .x2 .pc-cover:is([data-index-variant="11"], [data-index-variant="12"], [data-index-variant="13"]) {
+    --h: var(--index-height);
+    --t: calc(var(--oy) - var(--h) / 2);
+    --b: calc(var(--oy) + var(--h) / 2);
+    --l: var(--slot-left);
+    --r: calc(100% - var(--slot-right));
+    --slot: inset(var(--t) var(--slot-right) calc(100% - var(--b)) var(--l));
+    --travel: cubic-bezier(.55,0,.16,1);
+    container-type: size;
+    clip-path: none;
+    display: block;
+    background: transparent;
+    transition: none;
+    .pc-cover-sheet { display: none; }
+    &::before, .index-plates {
+      position: absolute; inset: 0; display: block;
+      background: var(--m-blue);
+      clip-path: none;
+      transition: none;
+      opacity: 1;
+    }
+    .index-plates { clip-path: var(--slot); background: var(--m-acid); }
+    &::after {
+      content: attr(data-index-label);
+      white-space: nowrap;
+      position: absolute;
+      left: var(--slot-text); top: var(--oy);
+      transform: translateY(-50%);
+      color: var(--m-ink);
+      font: 700 var(--slot-font)/1 var(--m-sans);
+      letter-spacing: -.045em;
+    }
+    &[data-index-depart][data-state="covered"]::before {
+      animation: slot-clear 210ms ease-in both;
+    }
+
+    /* 11. Invert exactly one row. Its title lifts out and lands on the
+       actual destination heading as the paper underneath becomes visible. */
+    &[data-index-variant="11"] {
+      &::before { display: none; }
+      .index-plates { background: var(--m-paper); clip-path: inset(0); }
+      &::after {
+        font-size: min(15cqw, 22cqh); font-weight: 800;
+        left: 50%; top: 50%; transform: translate(-50%, -50%);
+        letter-spacing: -.055em;
+      }
+      &[data-index-depart][data-state="covered"] {
+        .index-plates { animation: slot-grow 330ms var(--travel) both; }
+        &::after { animation: slot-lift 330ms var(--travel) both; }
+      }
+      &[data-animate][data-state="idle"] {
+        .index-plates { animation: slot-paper 405ms var(--travel) both; }
+        &::after { animation: slot-land 415ms var(--travel) both; }
+      }
+    }
+
+    /* Home has no matching heading. Keep the highlighted strip at the
+       selected row through navigation, then uncover the garden in place. */
+    &[data-index-variant="11"][data-index-label="Home"] {
+      .index-plates i:first-child {
+        position: absolute;
+        inset: 0;
+        clip-path: var(--slot);
+        background: var(--m-acid);
+      }
+      &::after {
+        top: var(--oy);
+        font-size: min(16cqw, var(--h) * .8);
+      }
+      &[data-home-landing][data-animate][data-state="idle"] {
+        &::after { animation: home-lift 155ms ease-out both; }
+        .index-plates { animation: home-print 450ms var(--travel) both; }
+        .index-plates i:first-child { animation: home-ink 450ms var(--travel) both; }
+      }
+    }
+
+    /* 12. The line is indeterminate while the route is being fetched.
+       Only the ready state completes the line and pulls the menu away. */
+    &[data-index-variant="12"] {
+      .index-plates {
+        inset: var(--t) var(--slot-right) auto var(--l);
+        height: var(--h); overflow: hidden; clip-path: none;
+        background: var(--m-ink);
+      }
+      i:first-child {
+        position: absolute; bottom: 0; left: 0;
+        height: 6%; width: 100%;
+        background: var(--m-acid);
+        transform-origin: left;
+        animation: slot-loading 920ms ease-in-out var(--cover-delay, 0s) infinite;
+      }
+      &::after { color: var(--m-paper); }
+      &[data-index-depart][data-state="covered"] .index-plates {
+        animation: slot-fill 180ms ease-out both;
+      }
+      &[data-animate][data-state="idle"] {
+        i:first-child { animation: slot-finish 110ms ease-out both; }
+        .index-plates, &::after { animation: slot-pull 310ms var(--travel) 85ms both; }
+        &::before { animation: slot-pull 330ms var(--travel) 105ms both; }
+      }
+    }
+
+    /* 13. Lift the ink off the selected row, exposing the real destination
+       inside the same rectangle before the surrounding blue recedes. */
+    &[data-index-variant="13"] {
+      &[data-index-depart][data-state="covered"] .index-plates {
+        animation: slot-turn 190ms ease-out both;
+      }
+      &[data-animate][data-state="idle"] {
+        &::after { animation: slot-erase 95ms ease-out both; }
+        .index-plates { animation: slot-unroll 150ms var(--travel) both; }
+        &::before { animation: slot-window 425ms var(--travel) both; }
+      }
+    }
+  }
+
+  @keyframes slot-clear { 0%,35% { opacity: 0; } to { opacity: 1; } }
+  @keyframes slot-grow {
+    0%,20% { clip-path: var(--slot); background: var(--m-acid); }
+    to { clip-path: inset(0); background: var(--m-paper); }
+  }
+  @keyframes slot-lift {
+    0%,20% {
+      left: var(--slot-text); top: var(--oy); transform: translateY(-50%);
+      font-size: var(--slot-font); font-weight: 700; letter-spacing: -.045em;
+    }
+  }
+  @keyframes slot-paper { 0%,72% { opacity: 1; } to { opacity: 0; } }
+  @keyframes slot-land {
+    0% { opacity: 1; }
+    80%,100% {
+      left: var(--land-left, 50%); top: var(--land-y, -15%);
+      font-size: var(--land-font, var(--slot-font));
+      transform: translateY(-50%);
+    }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes home-lift {
+    to { opacity: 0; transform: translate(-50%, -80%); }
+  }
+  /* The lower edge of the ink follows the growing window, including
+     the inset at the right rail. Both reach the print's edge together. */
+  @keyframes home-ink {
+    from { clip-path: var(--slot); }
+    66%, to {
+      clip-path: inset(var(--art-top) calc(100% - var(--art-right)) calc(100% - var(--art-top)) var(--art-left));
+    }
+  }
+  @keyframes home-print {
+    from {
+      clip-path: polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0,
+        var(--l) var(--b),var(--r) var(--b),var(--r) var(--b),var(--l) var(--b),var(--l) var(--b));
+    }
+    66%, to {
+      clip-path: polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0,
+        var(--art-left) var(--art-top),var(--art-right) var(--art-top),
+        var(--art-right) var(--art-bottom),var(--art-left) var(--art-bottom),var(--art-left) var(--art-top));
+    }
+    0%, 48% { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes slot-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes slot-loading {
+    0% { transform: translateX(-35%) scaleX(.35); }
+    50% { transform: translateX(15%) scaleX(.7); }
+    100% { transform: translateX(100%) scaleX(.35); }
+  }
+  @keyframes slot-finish { from { transform: scaleX(.7); } to { transform: scaleX(1); } }
+  @keyframes slot-pull { to { translate: -105cqw 0; } }
+  @keyframes slot-turn { from { clip-path: inset(var(--oy) var(--slot-right) calc(100% - var(--oy)) var(--l)); } }
+  @keyframes slot-erase { to { opacity: 0; transform: translateY(-85%); } }
+  @keyframes slot-unroll {
+    to { clip-path: inset(var(--t) var(--slot-right) calc(100% - var(--t)) var(--l)); }
+  }
+  @keyframes slot-window {
+    0%,22% {
+      clip-path: polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0,
+        var(--l) var(--t),var(--r) var(--t),var(--r) var(--b),var(--l) var(--b),var(--l) var(--t));
+    }
+    to { clip-path: polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0, 0 0,100% 0,100% 100%,0 100%,0 0); }
+  }
+}

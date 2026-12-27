@@ -19,7 +19,19 @@ export const IRIS_KEY = "n-iris-pending";
  * press clock: the registration mark on the covering sheet keeps its phase
  * across the document swap instead of restarting.
  */
-export type IrisPending = { x: number; y: number; at: number };
+export type IrisPending = {
+  x: number;
+  y: number;
+  at: number;
+  /** Site Index carries the pressed row across the document boundary. */
+  index?: {
+    label: string;
+    height: number;
+    variant?: string;
+    preview?: string;
+    slot?: { left: number; right: number; text: number; font: number };
+  };
+};
 
 /** Session facts shared by the pre-paint script and the motion module. */
 export type MotionStore = {

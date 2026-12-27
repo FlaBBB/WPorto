@@ -27,6 +27,7 @@ import { isPreview, OG_IMAGE, SITE_ORIGIN } from "../lib/release";
 import Contact from "../components/Contact.astro";
 import Base from "./Base.astro";
 import FloatingPlayer from "../components/FloatingPlayer.astro";
+import MobileChrome from "../components/mobile/MobileChrome.astro";
 
 export type Doc = "home" | "about" | "work" | "challenges" | "writing" | "outside" | "not-found";
 
@@ -43,7 +44,7 @@ const { doc, title, description, image, noindex = false } = Astro.props as {
 /** Every link in the header resolves against the site root. */
 const BASE = "/";
 
-const documents: { key: Doc; label: string; href: string }[] = [
+const documents: { key: Exclude<Doc, "not-found">; label: string; href: string }[] = [
   { key: "home", label: "Home", href: BASE },
   { key: "about", label: "About", href: `${BASE}about/` },
   { key: "work", label: "Work", href: `${BASE}work/` },
@@ -62,12 +63,12 @@ const ogImage = new URL(image ?? OG_IMAGE, site).href;
 <html lang="en" class="night">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     {(isPreview || noindex || doc === "not-found") && <meta name="robots" content="noindex" />}
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f5f4ef" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=2" />
     {doc !== "not-found" && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Fikri Muhammad Abdillah" />
@@ -92,6 +93,7 @@ const ogImage = new URL(image ?? OG_IMAGE, site).href;
       arrive already covered. It is the one fixed thing the two shells share.
     -->
     <div class="pc-cover" data-state="idle" aria-hidden="true">
+      <div class="index-plates" hidden>{Array.from({ length: 12 }, () => <i></i>)}</div>
       <div class="pc-cover-sheet">
         <svg class="pc-cover-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
           <g class="pc-cover-ghosts">
@@ -144,6 +146,23 @@ const ogImage = new URL(image ?? OG_IMAGE, site).href;
         store.iris = pending;
         cover.style.setProperty("--ox", pending.x + "%");
         cover.style.setProperty("--oy", pending.y + "%");
+        // Restore the exact Index strip before paint on a native page load.
+        if (pending.index && typeof pending.index.label === "string" &&
+            Number.isFinite(pending.index.height) && pending.index.height > 0) {
+          cover.dataset.indexLabel = pending.index.label;
+          if (typeof pending.index.preview === "string") cover.dataset.indexPreview = pending.index.preview;
+          if (/^([1-9]|1[0-3])$/.test(pending.index.variant)) {
+            const slot = pending.index.slot;
+            if (slot) {
+              for (const name of ["left", "right", "text", "font"]) {
+                if (Number.isFinite(slot[name])) cover.style.setProperty("--slot-" + name, slot[name] + "px");
+              }
+            }
+            cover.dataset.indexVariant = pending.index.variant;
+            if (pending.index.variant === "8") cover.style.setProperty("--index-word", JSON.stringify(pending.index.label));
+          }
+          cover.style.setProperty("--index-height", pending.index.height + "px");
+        }
         /* the registration mark keeps the clock it was pressed on */
         cover.style.setProperty("--cover-delay", (-(Date.now() - pending.at) / 1000).toFixed(2) + "s");
         cover.setAttribute("data-state", "covered");
@@ -187,6 +206,8 @@ const ogImage = new URL(image ?? OG_IMAGE, site).href;
         <a class="x2-nav-contact" href="#contact">Contact</a>
       </nav>
     </header>
+
+    <MobileChrome items={documents} current={doc} />
 
     <main id="main" tabindex="-1">
       <slot />

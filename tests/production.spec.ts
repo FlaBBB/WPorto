@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { archive as challengeArchive, events as challengeEvents, repo, selected as challengeNotes } from "../src/data/challenges";
 
 /**
  * Production acceptance · the five pages at the site root.
@@ -13,6 +14,13 @@ import { expect, test } from "@playwright/test";
  */
 const WRITEUP = "/writing/tcp1p-international-2024/";
 const ROUTES = ["/", "/about/", "/work/", "/challenges/", "/writing/"];
+
+async function expectMobileIndex(page: Page) {
+  const links = page.locator("#m-index .m-idx");
+  await expect(links).toHaveCount(6);
+  expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute("href"))))
+    .toEqual([...ROUTES, "/outside/"]);
+}
 
 test.describe("navigation", () => {
   test("every page marks exactly its own room in the bar", async ({ page }) => {
@@ -279,10 +287,23 @@ test.describe("About", () => {
       .toBe(5);
   });
 
-  test("the About teaser fits without overflow at both sides of the breakpoint", async ({ page }) => {
+  test("About fits without overflow on the phone and keeps the desktop teaser at both sides of the breakpoint", async ({ page }) => {
+    await page.goto("/about/");
+    // As in the Outside resize test, use the width WebKit actually queries.
+    const gutter = await page.evaluate(() =>
+      matchMedia(`(width: ${innerWidth}px)`).matches ? 0 : innerWidth - document.documentElement.clientWidth,
+    );
     for (const width of [390, 700, 701, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width: width + gutter, height: 900 });
       await page.goto("/about/#outside");
+      expect(await page.evaluate(w => matchMedia(`(width: ${w}px)`).matches, width)).toBe(true);
+      if (width <= 700) {
+        const mobile = page.locator('.m-page[data-m-page="about"]');
+        await expect(mobile).toBeVisible();
+        await expect(mobile.locator(".m-bio")).toBeVisible();
+        expect(await mobile.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+        continue;
+      }
       const teaser = page.locator("#outside");
       await expect(teaser.locator("h2")).toBeInViewport();
       const link = teaser.locator('.outside-more a[href="/outside/"]');
@@ -294,6 +315,40 @@ test.describe("About", () => {
 });
 
 test.describe("Challenges", () => {
+  test("mobile challenge filters keep notes and direct source links accessible", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto("/challenges/");
+    const rows = page.locator("[data-m-challenge]:visible");
+    for (const [category, count] of Object.entries({ Reverse: 16, Pwn: 3, Chain: 2, Web: 1, All: 22 })) {
+      const filter = page.locator(`[data-m-filter="${category}"]`);
+      await filter.click();
+      await expect(filter).toHaveAttribute("aria-pressed", "true");
+      await expect(rows).toHaveCount(count);
+      await expect(page.locator("[data-m-filter-count]")).toHaveText(`${count} of 22`);
+    }
+    await expect(page.locator(".m-event:visible h2")).toHaveText(challengeEvents);
+    await expect(page.locator(".m-event details")).toHaveCount(0);
+    const links = page.locator("a[data-m-challenge]:visible");
+    await expect(links).toHaveCount(21);
+    await expect(links.first()).toHaveAccessibleName(/OhNoo.*View on GitHub/);
+    const sources = challengeArchive.flatMap(entry => entry.url ? [entry.url] :
+      entry.dir ? [`${repo.href}/tree/HEAD/${entry.dir}`] : []);
+    expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")))).toEqual(sources);
+    const sizes = await links.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
+    expect(sizes[0]).toBeLessThanOrEqual(50);
+    const offline = page.locator("[data-m-challenge]:not(a)");
+    await expect(offline).toHaveCount(1);
+    await expect(offline).toContainText("myBrainIsNotBraining");
+    await expect(offline).toContainText("No public link");
+    for (const note of challengeNotes) {
+      const row = rows.filter({ hasText: note.name });
+      await expect(row.locator(".m-challenge-note")).toBeVisible();
+      await expect(row).toContainText(note.line);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+
   test("three selected are told apart from the 22 in the archive", async ({ page }) => {
     await page.goto("/challenges/");
     await expect(page.locator(".selected section")).toHaveCount(3);
@@ -379,15 +434,21 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("404 Page not found.");
     await page.getByRole("link", { name: "Back home" }).click();
     await expect(page).toHaveURL("/");
-    await expect(page.locator("#home-title")).toBeVisible();
+    await expect(page.locator("[data-m-home-title]")).toBeVisible();
   });
 
-  test("the phone footer opens Outside via Contact without scripts", async ({ page }) => {
+  test("the phone index and footer open routes without scripts", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("/");
-    await expect(page.locator("#x2-nav a:visible")).toHaveCount(5);
-    await page.getByRole("link", { name: "Contact", exact: true }).click();
-    await expect(page).toHaveURL("/#contact");
+    await expect(page.locator(".m-rail")).toBeVisible();
+    await expect(page.locator(".m-rail-folio")).toHaveText("01/06");
+    await page.locator(".m-rail").click();
+    await expect(page).toHaveURL(/#m-index$/);
+    await expect(page.locator("#m-index")).toBeVisible();
+    await expectMobileIndex(page);
+    await page.locator("[data-m-index-close]").click();
+    await expect(page.locator("#m-index")).toBeHidden();
+    await page.goto("/#contact");
     const outside = page.locator('#contact a[href="/outside/"]');
     await expect(outside).toBeInViewport();
     await outside.click();
@@ -403,75 +464,125 @@ test.describe("small screens", () => {
         await page.goto(path);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         expect(overflow, `${path} overflow at ${w}`).toBeLessThanOrEqual(1);
-        await expect(page.locator("#x2-nav a").last(), `${path} contact reachable at ${w}`).toBeVisible();
+        if (w <= 700) {
+          await expect(page.locator(".m-rail"), `${path} SPINE rail at ${w}`).toBeVisible();
+          await expect(page.locator("#m-index"), `${path} mobile index at ${w}`).toHaveCount(1);
+        } else {
+          await expect(page.locator("#x2-nav a").last(), `${path} contact reachable at ${w}`).toBeVisible();
+        }
       }
       // the long-form article uses the same shell as the list
       await page.goto(WRITEUP);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(overflow, `${WRITEUP} overflow at ${w}`).toBeLessThanOrEqual(1);
-      await expect(page.locator(".x2-nav a").first(), `article nav reachable at ${w}`).toBeVisible();
+      if (w <= 700) {
+        await expect(page.locator(".m-readbar"), `article readbar removed at ${w}`).toHaveCount(0);
+        await expect(page.locator(".m-editions [data-m-index-open]"), `article index control at ${w}`).toBeVisible();
+        await expect(page.locator(".article-head [data-m-toc-open]"), `article chapters control at ${w}`).toBeVisible();
+      } else {
+        await expect(page.locator(".x2-nav a").first(), `article nav reachable at ${w}`).toBeVisible();
+      }
     });
   }
 
-  test("Home leaves space between the jacket and both lines of content", async ({ page }) => {
+  test("320px article keeps index and chapters inline, and each listing wraps alone", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto(WRITEUP);
+    await expect(page.locator(".m-readbar")).toHaveCount(0);
+    const index = page.locator(".m-editions [data-m-index-open]");
+    const chapters = page.locator(".article-head [data-m-toc-open]");
+    await expect(index).toBeVisible();
+    await expect(chapters).toBeVisible();
+
+    await index.click();
+    await expect(page.locator("#m-index")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#m-index")).toBeHidden();
+    await chapters.click();
+    await expect(page.locator("#m-toc")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#m-toc")).toBeHidden();
+
+    // Each expanded listing carries its own wrap control, and it moves only that pre.
+    // Keep the same locator after the toggle changes data-wrap.
+    const block = page.locator('.codeblock[data-minimized="false"]:visible').first();
+    const pre = block.locator(".cb-pre");
+    const wrap = block.locator(".cb-actions [data-m-wrap]");
+    const wrapped = page.locator('.cb-pre[data-wrap="true"]');
+    const before = await wrapped.count();
+    await expect(wrap).toHaveCount(1);
+    await expect(wrap).toBeVisible();
+    await expect(wrap).toHaveAttribute("aria-pressed", "false");
+    await wrap.click();
+    await expect(wrap).toHaveAttribute("aria-pressed", "true");
+    await expect(pre).toHaveAttribute("data-wrap", "true");
+    await expect(wrapped).toHaveCount(before + 1);
+    await wrap.click();
+    await expect(wrap).toHaveAttribute("aria-pressed", "false");
+    await expect(pre).toHaveAttribute("data-wrap", "false");
+    await expect(wrapped).toHaveCount(before);
+
+    // Both triggers are inline: once deep in the article they leave the viewport.
+    await page.locator(".prose h2").nth(3).scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1200);
+    await expect(index).not.toBeInViewport();
+    await expect(chapters).not.toBeInViewport();
+  });
+
+  test("Home keeps the garden plate clear of the opener and the Selected work CTA above the fold", async ({ page }) => {
     for (const width of [320, 390, 700]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/");
-      const jacket = page.locator(".tease img");
-      await expect(jacket).toHaveAttribute("src", "/art/x/jacket.webp");
-      await jacket.scrollIntoViewIfNeeded();
-      await jacket.evaluate(async (img: HTMLImageElement) => { await img.decode(); });
-      /*
-        The jacket arrives with an entrance clip, so measuring straight away
-        reads geometry mid-flight and can report a gap that never exists on the
-        printed page. Wait for the section's own animations to drain first.
-      */
-      await page
-        .locator(".tease")
-        .evaluate(async (section) => {
-          await Promise.all(
-            section.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})),
-          );
-        });
+      const plate = page.locator(".m-home-plate");
+      await expect(plate).toBeVisible();
+      await expect(plate.locator("img")).toHaveAttribute("src", "/art/x/garden-hero-720.webp");
       for (const scale of [100, 200]) {
-        const gaps = await page.locator(".tease").evaluate(async (section, size) => {
+        const layout = await page.evaluate(async (size) => {
           document.documentElement.style.fontSize = size + "%";
           await document.fonts.ready;
-          const edge = section.querySelector("img")!.getBoundingClientRect().right;
-          return ["p:first-of-type", "a.x2-cta"].map((selector) =>
-            section.querySelector(selector)!.getBoundingClientRect().left - edge);
+          const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+          const plateBox = box(".m-home-plate");
+          const title = box(".m-opener-title");
+          return {
+            gap: title.top - plateBox.bottom,
+            overflow: document.documentElement.scrollWidth - innerWidth,
+          };
         }, scale);
-        expect(Math.min(...gaps), width + "px at " + scale + "%").toBeGreaterThanOrEqual(14);
+        expect(layout.gap, width + "px at " + scale + "%").toBeGreaterThanOrEqual(0);
+        expect(layout.overflow, width + "px at " + scale + "%").toBeLessThanOrEqual(1);
       }
     }
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/");
+    await expect(page.locator("[data-m-home-title]")).toBeVisible();
+    await expect(page.locator(".m-opener-role")).toBeVisible();
+    await expect(page.locator(".m-opener .m-cta")).toBeInViewport({ ratio: 1 });
   });
 
-  test("Outside work keeps both words intact when text doubles", async ({ page }) => {
+  test("About plate heading stays intact at narrow phone widths", async ({ page }) => {
     for (const width of [320, 354, 355, 390, 419, 420, 499, 500]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto("/about/");
-      const heading = page.locator("#outside h2");
-      await expect(heading).toHaveText("Outside work");
-      const normal = await heading.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      const heading = page.locator(".m-profile-title .m-h1");
+      await expect(heading).toHaveText("About.");
       const data = await heading.evaluate(async (el) => {
         document.documentElement.style.fontSize = "200%";
         await document.fonts.ready;
-        /* the line is wrapped in its own mask now, so read the text inside it */
-        const node = el.querySelector("[data-line]")?.firstChild ?? el.firstChild;
+        const node = el.firstChild;
         if (!node || node.nodeType !== Node.TEXT_NODE) throw new Error("Expected a plain text heading");
-        const lines = Array.from((node.textContent ?? "").matchAll(/\S+/g), (word) => {
-          const range = document.createRange();
-          range.setStart(node, word.index!);
-          range.setEnd(node, word.index! + word[0].length);
-          const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
-          return new Set(rects.map((r) => Math.round(r.top))).size;
-        });
-        return { lines, font: parseFloat(getComputedStyle(el).fontSize), spill: el.scrollWidth - el.clientWidth };
+        const range = document.createRange();
+        range.setStart(node, 0);
+        range.setEnd(node, node.textContent?.length ?? 0);
+        const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
+        return {
+          lines: new Set(rects.map((r) => Math.round(r.top))).size,
+          spill: el.scrollWidth - el.clientWidth,
+          pageOverflow: document.documentElement.scrollWidth - innerWidth,
+        };
       });
-      expect(data.font, width + "px font").toBeGreaterThanOrEqual(normal * 2 - 0.1);
-      expect(data.lines, width + "px word fragments").toEqual([1, 1]);
+      expect(data.lines, width + "px heading lines").toBe(1);
       expect(data.spill, width + "px heading overflow").toBeLessThanOrEqual(1);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), width + "px page overflow").toBeLessThanOrEqual(1);
+      expect(data.pageOverflow, width + "px page overflow").toBeLessThanOrEqual(1);
     }
   });
 
@@ -544,11 +655,22 @@ test.describe("routes and metadata", () => {
     const work = main.getByRole("link", { name: "View work" });
     await expect(home).toHaveAttribute("href", "/");
     await expect(work).toHaveAttribute("href", "/work/");
-    await main.locator("img").evaluate((image: HTMLImageElement) => image.decode());
+    await main.locator(".missing img").evaluate((image: HTMLImageElement) => image.decode());
     for (const width of [320, 390, 701, 1440]) {
       await page.setViewportSize({ width, height: width === 320 ? 640 : 844 });
       await expect(home).toBeInViewport({ ratio: 1 });
       await expect(work).toBeInViewport({ ratio: 1 });
+      if (width <= 700) {
+        await expectMobileIndex(page);
+        await expect(page.locator("#m-chrome [aria-current], .m-idx[data-current], .m-rail-folio")).toHaveCount(0);
+        const recovery = main.locator(".m-missing a");
+        await expect(recovery).toHaveText(["Back home", "View work", "Browse writing"]);
+        expect(await recovery.evaluateAll(nodes => nodes.map(node => node.getAttribute("href"))))
+          .toEqual(["/", "/work/", "/writing/"]);
+        const writing = main.getByRole("link", { name: "Browse writing" });
+        await writing.scrollIntoViewIfNeeded();
+        await expect(writing).toBeInViewport({ ratio: 1 });
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     }
     await home.focus();

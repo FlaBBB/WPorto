@@ -1,0 +1,72 @@
+---
+import { archive, events, repo, selected, summary } from "../../data/challenges";
+import MobileIcon from "./MobileIcon.astro";
+import MobileMast from "./MobileMast.astro";
+
+const categories = ["All", "Reverse", "Pwn", "Chain", "Web"] as const;
+const category = (value: string) =>
+  value.startsWith("Reverse") ? "Reverse" : value === "Binary Exploitation" ? "Pwn" : value === "Blockchain" ? "Chain" : "Web";
+
+const groups = events.map(event => ({
+  event,
+  rows: archive.filter(item => item.event === event).map(item => ({
+    ...item,
+    cat: category(item.category),
+    href: item.url ?? (item.dir ? `${repo.href}/tree/HEAD/${item.dir}` : undefined),
+    note: selected.find(entry => entry.name === item.name && entry.event === event)?.line,
+  })),
+}));
+---
+
+<div class="m-page" data-m-page="challenges">
+  <MobileMast />
+
+  <div class="m-pad m-archive">
+    <div class="m-h1 m-archive-title" role="heading" aria-level="1">Challenges<b>.</b></div>
+
+    <div class="m-filters" role="group" aria-label="Filter challenges by category">
+      {categories.map((name, i) => (
+        <button type="button" data-m-filter={name} aria-pressed={i === 0 ? "true" : "false"}>
+          {name === "Chain" ? "Blockchain" : name}
+        </button>
+      ))}
+    </div>
+    <p class="m-archive-count">
+      <output data-m-filter-count aria-live="polite">{summary.total} of {summary.total}</output>
+      <span>Source on GitHub</span>
+    </p>
+
+    {groups.map(({ event, rows }) => (
+      <section class="m-event">
+        <h2>{event}</h2>
+        {rows.map(({ name, cat, href, note, category, difficulty }) => {
+          const Row = href ? "a" : "div";
+          return (
+            <Row
+              class="m-challenge"
+              data-m-challenge
+              data-cat={cat}
+              href={href}
+              target={href && "_blank"}
+              rel={href && "noopener noreferrer"}
+            >
+              <span class="m-challenge-main">
+                <strong>{name}</strong>
+                <small><span>{category === "Binary Exploitation" ? "Pwn" : category} · </span>{difficulty}</small>
+              </span>
+              {href ? (
+                <>
+                  <MobileIcon name="out" />
+                  <span class="visually-hidden">View on GitHub</span>
+                </>
+              ) : (
+                <span class="m-challenge-note">No public link</span>
+              )}
+              {note && <span class="m-challenge-note">{note}</span>}
+            </Row>
+          );
+        })}
+      </section>
+    ))}
+  </div>
+</div>

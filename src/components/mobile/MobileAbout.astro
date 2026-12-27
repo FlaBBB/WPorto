@@ -1,0 +1,99 @@
+---
+/**
+ * About on the phone: the framed about-field plate with the About. title, the
+ * GLOSS editorial bio with inline numbered cross-links, the FIaB → FlaB origin
+ * print, the full nine-role experience list from copy.ts and the awards
+ * with the event name kept level with its placement.
+ */
+import { about } from "../../data/copy";
+import MobileIcon from "./MobileIcon.astro";
+import MobileMast from "./MobileMast.astro";
+
+const roles = [...about.experience.items, ...about.experience.earlier];
+---
+
+<div class="m-page" data-m-page="about">
+  <MobileMast />
+
+  <figure class="m-profile m-identity">
+    <img
+      src="/art/print/about-field.webp"
+      alt="A field of cobalt and yellow leaves"
+      width="1300"
+      height="2084"
+      loading="eager"
+      decoding="async"
+    />
+    <figcaption class="m-profile-title">
+      <div class="m-h1" role="heading" aria-level="1">About<b>.</b></div>
+    </figcaption>
+  </figure>
+
+  <div class="m-pad m-bio">
+    <p>{about.name.intro}</p>
+    <details class="m-fold m-handle m-origin" id="m-name">
+      <summary>
+        <span>Why FlaB?</span>
+        <MobileIcon name="plus" />
+      </summary>
+      <div class="m-origin-story">
+        <p class="m-alias">F<b>I</b>aB <MobileIcon name="right" /> F<b>l</b>aB</p>
+        <p>{about.name.aliasNote}</p>
+      </div>
+    </details>
+    <section class="m-career">
+      <h2>Experience</h2>
+      <ol class="m-history">
+        {roles.map((item) => (
+          <li>
+            <details class="m-job" name="mobile-experience">
+              <summary>
+                <small>{item.period}</small>
+                <strong>{item.role}</strong>
+                <span>{item.org}</span>
+                <MobileIcon name="plus" />
+              </summary>
+              <div class="m-job-note">
+                <b>{item.mode}</b>
+                {item.note && <p>{item.note}</p>}
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <h2>Awards</h2>
+    {about.recognition.byYear.map((group) => (
+      <section class="m-award-year">
+        <h3>{group.year}</h3>
+        {group.items.map((entry) => (
+          <div class="m-award">
+            <b>{entry.event}</b>
+            <strong>{entry.rank}</strong>
+            {entry.meta && <p>{entry.meta}</p>}
+          </div>
+        ))}
+      </section>
+    ))}
+
+    <h2>{about.workflow.heading}</h2>
+    {about.workflow.groups.map((group) => (
+      <section class="m-stack">
+        <h3>{group.label}</h3>
+        <p>{group.primary}</p>
+      </section>
+    ))}
+    <p>{about.workflow.note}</p>
+
+    <p>
+      Browse my <a class="m-inline" href="/work/">web apps and tools<sup>03</sup></a>,{" "}
+      <a class="m-inline" href="/challenges/">CTF challenges<sup>04</sup></a>{" "}and{" "}
+      <a class="m-inline" href="/writing/">published solves<sup>05</sup></a>.
+    </p>
+    <a class="m-cta" href="/work/">
+      <span>Selected work</span>
+      <MobileIcon name="right" />
+    </a>
+  </div>
+</div>

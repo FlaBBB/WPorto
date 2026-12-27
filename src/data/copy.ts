@@ -28,6 +28,8 @@ export const home = {
   alias: "You can call me flab.",
   intro:
     "I work across application security, penetration testing, and full-stack engineering, building web, backend, and CLI tools in TypeScript, Go, and Python, and playing or authoring CTF challenges.",
+  /** The short opener line on the mobile CUT cover. */
+  mobileRole: "I work in application security and full-stack engineering. I also play and write CTFs.",
   /** Two direct routes, same typographic weight. `to` is resolved against the build base. */
   doors: [
     { label: "About me", note: "Experience, awards and stack", to: "about" },
@@ -393,6 +395,7 @@ export const work = {
   ],
   bingung: {
     meta: "2026 · Paguyuban Lara Ati · Team of 4 · Bun, Elysia, SQLite, SolidJS",
+    mobileSummary: "Helps students spot misconceptions by comparing their concept maps with a lecturer’s.",
     summary:
       "Students rebuild a lecturer’s concept map. We compare the links and flag wrong answers they felt sure about.",
     detail:
@@ -420,10 +423,16 @@ export const work = {
   },
   turnGuard: {
     meta: "2026 · Solo · Shipped · JavaScript · DeepSeek Harness plugin",
+    mobileSummary: "Catches unfinished tasks before a coding agent ends its turn.",
     summary:
       "DeepSeek Harness could end a turn with unfinished tasks. I built a plugin that checks the todo list before the agent stops.",
     detail:
       "The plugin sets the delivery rules up front. At agent/turn-stopping, it sends a reminder if tasks are still open. A cap keeps it from looping forever.",
+    /** The two-step turn check used by the mobile Work demo. */
+    checklist: [
+      { label: "Write the plugin", done: true },
+      { label: "Verify the change", done: false },
+    ],
     links: [
       { label: "GitHub", href: "https://github.com/FlaBBB/dsh-turn-guard" },
       { label: "dsh-f5-retry", href: "https://github.com/FlaBBB/dsh-f5-retry" },
@@ -432,6 +441,7 @@ export const work = {
   },
   discordMcp: {
     meta: "2026 · Solo · Shipped · Go · Python MCP · SQLite",
+    mobileSummary: "Fetches Discord messages on demand without copying entire servers.",
     summary:
       "I wanted to read Discord from an MCP client without copying entire servers. The bridge fetches messages on demand and keeps a separate cache for each account.",
     detail:
@@ -452,6 +462,7 @@ export const work = {
   },
   translator: {
     meta: "2026 · Solo · v0.2.0 (MIT) · TypeScript · Chrome MV3 · Bergamot WASM · NLLB-200",
+    mobileSummary: "Translates TwoStrangers chats locally in Chrome.",
     summary:
       "I wrote a Chrome extension that translates incoming TwoStrangers messages right under the original.",
     detail:
@@ -486,6 +497,7 @@ export const work = {
   },
   wordychain: {
     meta: "2026 · Solo · Playable MVP · TypeScript monorepo · WebSockets · Vitest",
+    mobileSummary: "An Indonesian word chain game for 2–8 players in a browser.",
     summary:
       "Roblox ran badly on my laptop, so I built a browser version of Sambung Kata for 2–8 players. Start your word with the ending the game picks.",
     detail:

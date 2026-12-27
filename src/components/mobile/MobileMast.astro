@@ -1,0 +1,16 @@
+---
+/**
+ * The mobile mast: mark, site name and the three-ink register strip. It is the
+ * phone counterpart of the desktop bar; the desktop bar stays in the DOM for
+ * wide viewports and the SPINE rail carries navigation on the phone.
+ */
+import MobileSig from "./MobileSig.astro";
+---
+
+<header class="m-mast">
+  <a class="m-brand" href="/" aria-label="flab home">
+    <MobileSig />
+    <span>FLAB.MY.ID</span>
+  </a>
+  <i class="m-inks" aria-hidden="true"></i>
+</header>

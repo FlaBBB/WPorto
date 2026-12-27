@@ -1,0 +1,204 @@
+/* The plate takes horizontal input only. Keep the original engraving as the
+   only bitmap and lay transparent screen inks over its light and dark areas. */
+@media (max-width: 700px) {
+  .x2 .m-checks input:checked + span { text-decoration: line-through; }
+
+  .x2 .m-home-plate {
+    isolation: isolate;
+  }
+
+  .x2 .m-ink-pass {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: circle(0px at 50% 50%);
+  }
+
+  .x2 .m-ink-blue {
+    background: var(--m-blue);
+    mix-blend-mode: lighten;
+  }
+
+  .x2 .m-ink-pink {
+    background: var(--m-pink);
+    mix-blend-mode: multiply;
+  }
+
+  .x2 .m-page .m-ink-control {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .x2 .m-ink-control > span {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 6px;
+    background: var(--m-paper);
+    font: 700 11px/1.25 var(--m-type);
+    letter-spacing: .01em;
+  }
+
+  .x2 .m-ink-control i {
+    width: 16px;
+    height: 11px;
+    background: var(--m-pink);
+    border-left: 8px solid var(--m-blue);
+    transform: skewX(-12deg);
+  }
+
+  .x2 .m-ink-control[aria-pressed="true"] i {
+    background: var(--m-ink);
+  }
+
+  .x2 .m-ink-control:active > span {
+    background: var(--m-acid);
+  }
+
+  .x2 .m-opener-title > span {
+    display: block;
+    width: fit-content;
+  }
+
+  .x2 .m-project:has(.m-project-details[open]) h2 {
+    color: var(--m-blue);
+  }
+
+  .x2 .m-project-details[open] > summary {
+    color: var(--m-ink);
+  }
+}
+
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  /* The cover and name are printed in separate passes. The first paint can
+     run without waiting for the module or replaying an already visible page. */
+  html[data-entrance] .x2 .m-page {
+    --m-beat: 0ms;
+  }
+
+  html[data-entrance="covered"] .x2 .m-page {
+    --m-beat: 100ms;
+  }
+
+  html[data-entrance] .x2 .m-opener-title > span {
+    animation: m-type-in 570ms var(--m-ease) calc(var(--m-beat) + 30ms) backwards;
+  }
+
+  html[data-entrance] .x2 .m-opener-title > span:nth-child(2) {
+    animation-delay: calc(var(--m-beat) + 86ms);
+  }
+
+  html[data-entrance] .x2 .m-opener-title > span:nth-child(3) {
+    animation-delay: calc(var(--m-beat) + 142ms);
+  }
+
+  @keyframes m-type-in {
+    from { clip-path: inset(-12% -8% 94% -8%); transform: translateY(.48em) rotate(1deg); }
+    to { clip-path: inset(-12% -8% -14% -8%); transform: none; }
+  }
+
+  html[data-entrance] .x2 :is(.m-profile, .m-home-plate, .m-missing) {
+    overflow: clip;
+  }
+
+  html[data-entrance] .x2 :is(.m-identity, .m-home-plate) > img {
+    animation: m-impression 790ms var(--m-ease) var(--m-beat) backwards;
+  }
+
+  @keyframes m-impression {
+    from { transform: scale(1.13) translateY(3%); }
+    to { transform: none; }
+  }
+
+  html[data-entrance] .x2 .m-home-plate:not([data-touched]) .m-ink-pass {
+    animation: m-register 680ms cubic-bezier(.55,0,.14,1) var(--m-beat) backwards;
+  }
+
+  html[data-entrance] .x2 .m-home-plate:not([data-touched]) .m-ink-blue {
+    animation-delay: calc(var(--m-beat) + 90ms);
+  }
+
+  @keyframes m-register {
+    from { clip-path: circle(120% at 72% 48%); }
+    to { clip-path: circle(0px at 72% 48%); }
+  }
+
+  .x2 .m-home-plate:not([data-pulling]) .m-ink-pass {
+    transition: clip-path 460ms cubic-bezier(.32,.72,0,1);
+  }
+
+  .x2 .m-home-plate:not([data-pulling]) .m-ink-pink {
+    transition-duration: 580ms;
+  }
+
+  .x2 .m-opener-title em {
+    transition: color 400ms ease;
+  }
+  .x2 .m-home-plate:has([aria-pressed="true"]) + .m-opener em {
+    color: #aa0079;
+  }
+
+  html[data-entrance] .x2 .m-home-plate-meta {
+    animation: m-stamp 490ms var(--m-ease) calc(var(--m-beat) + 70ms) backwards;
+  }
+
+  @keyframes m-stamp {
+    from { transform: translateX(-12px); clip-path: inset(-10% 96% -15% -10%); }
+    to { transform: none; clip-path: inset(-10% -10% -15% -10%); }
+  }
+
+  html[data-entrance] .x2 .m-work-header > img {
+    animation: m-unroll 560ms var(--m-ease) var(--m-beat) backwards;
+  }
+  @keyframes m-unroll {
+    from { clip-path: inset(0 82% 0 0); transform: translateX(-9%); }
+    to { clip-path: inset(0); transform: none; }
+  }
+
+  @supports (animation-timeline: view()) {
+    /* As the sheet passes the reader, the crop moves inside its fixed frame. */
+    .x2 :is(.m-home-plate, .m-identity) {
+      view-timeline: --plate block;
+    }
+    html[data-entrance] .x2 :is(.m-identity, .m-home-plate) > img {
+      animation: m-impression 790ms var(--m-ease) var(--m-beat) backwards, m-crop linear both;
+      animation-timeline: auto, --plate;
+      animation-range: normal, exit 0% exit 100%;
+    }
+    @keyframes m-crop {
+      to { object-position: 64% 75%; }
+    }
+  }
+
+  .x2 .m-award-year[data-printed] h3,
+  .x2 .m-more[data-printed] h2 {
+    animation: m-proof 460ms var(--m-ease);
+  }
+  @keyframes m-proof {
+    from { clip-path: inset(0 66% 0 0); }
+    to { clip-path: inset(0 -2% 0 0); }
+  }
+
+  .x2 .m-page summary,
+  .x2 .m-page .m-cta,
+  .x2 .m-page .m-project-source {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .x2 .m-page :is(.m-cta, .m-route-row, .m-project-source, .m-external) > svg {
+    transition: transform 170ms var(--m-ease);
+  }
+  .x2 .m-page :is(.m-project-source, .m-external):active > svg {
+    transform: translate(3px, -3px);
+  }
+  .x2 .m-page .m-cta:active > svg { transform: translateX(5px); }
+}

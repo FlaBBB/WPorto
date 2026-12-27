@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { about } from "../src/data/copy";
 
 const article = "/writing/tcp1p-international-2024/";
 
@@ -24,7 +25,7 @@ test("About keeps older years accessible and balances the workflow example", asy
   const gutter = await page.evaluate(() =>
     matchMedia(`(width: ${innerWidth}px)`).matches ? 0 : innerWidth - document.documentElement.clientWidth,
   );
-  for (const width of [1440, 961, 960, 390, 320]) {
+  for (const width of [1440, 961, 960]) {
     await page.setViewportSize({ width: width + gutter, height: 800 });
     await expect.poll(() => page.evaluate(w => matchMedia(`(width: ${w}px)`).matches, width)).toBe(true);
     const layout = await page.evaluate(() => {
@@ -40,6 +41,24 @@ test("About keeps older years accessible and balances the workflow example", asy
     expect(layout.yearGap).toBeLessThan(40);
     if (width > 960) expect(Math.abs(layout.alignment)).toBeLessThan(2);
     else expect(layout.gap).toBeGreaterThan(0);
+  }
+
+  // On the phone the About page is the GLOSS version: all nine roles and every
+  // award year stay present, with the competition name level with its rank.
+  const totalAwards = about.recognition.byYear.reduce((sum, group) => sum + group.items.length, 0);
+  const totalRoles = about.experience.items.length + about.experience.earlier.length;
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width: width + gutter, height: 800 });
+    await expect.poll(() => page.evaluate(w => matchMedia(`(width: ${w}px)`).matches, width)).toBe(true);
+    const mobile = page.locator('.m-page[data-m-page="about"]');
+    await expect(mobile).toBeVisible();
+    await expect(mobile.locator(".m-history li")).toHaveCount(totalRoles);
+    await expect(mobile.locator(".m-award")).toHaveCount(totalAwards);
+    await expect(mobile.locator(".m-award-year")).toHaveCount(about.recognition.byYear.length);
+    await expect(mobile.locator(".m-award", { hasText: "KMIPN VIII" })).toContainText("1st");
+    await expect(mobile.locator(".m-award-year").last().locator(".m-award")).toHaveCount(4);
+    expect(await mobile.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   }
 });
 

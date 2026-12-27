@@ -1,0 +1,106 @@
+---
+/** The mobile index uses the result images and placements in the posts.
+ * All chapter links still work without JavaScript. */
+import { getCollection } from "astro:content";
+import MobileIcon from "./MobileIcon.astro";
+import MobileMast from "./MobileMast.astro";
+
+const entries = (await getCollection("writing")).sort((a, b) => a.data.order - b.data.order);
+const posts = entries.map((entry) => {
+  const chapters = entry.data.chapters.map((chapter) => ({
+    id: chapter.id,
+    label: chapter.label,
+    name: chapter.name,
+    points: chapter.points,
+    title: chapter.name.split("/").at(-1)?.trim() || chapter.label,
+  }));
+  const postSearch = [entry.data.title, entry.data.kind, entry.data.event, entry.data.deck, entry.data.dateLabel]
+    .join(" ")
+    .toLowerCase();
+  const { event, result, cover, coverAlt, year } = entry.data;
+  const rank = result.match(/^(\d+)(st|nd|rd|th)\b/i);
+  return {
+    id: entry.id,
+    title: entry.data.title,
+    event: event.replace(/ Internationals? \d{4}$/, ""),
+    cover, coverAlt, year, rank, result,
+    kind: entry.data.kind,
+    dateLabel: entry.data.dateLabel,
+    postSearch,
+    chapters: chapters.map((chapter) => ({
+      ...chapter,
+      search: [chapter.title, chapter.label, chapter.name, chapter.points, chapter.id, postSearch].join(" ").toLowerCase(),
+    })),
+  };
+});
+const totalChapters = posts.reduce((sum, post) => sum + post.chapters.length, 0);
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+---
+
+<div class="m-page" data-m-page="writing">
+  <MobileMast />
+
+  <div class="m-pad m-writing">
+    <header class="m-writing-head">
+      <div class="m-h1" role="heading" aria-level="1">Writing<b>.</b></div>
+      <label class="m-search">
+        <MobileIcon name="search" />
+        <input
+          type="search"
+          data-m-search-input
+          placeholder="Search"
+          aria-label="Search posts & chapters"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </label>
+    </header>
+    <output class="m-writing-count" data-m-search-out aria-live="polite">
+      {plural(posts.length, "post", "posts")} · {plural(totalChapters, "chapter", "chapters")}
+    </output>
+
+    {posts.map((post) => (
+      <section class="m-entry" data-m-entry data-post-search={post.postSearch}>
+        <a class="m-story" aria-label={`Read writeup: ${post.title}. ${post.result}`} href={`/writing/${post.id}/`}>
+          <div class="m-result-photo" aria-hidden="true">
+            <img class="m-entry-cover" src={post.cover} alt={post.coverAlt} draggable="false" decoding="async" />
+            {post.rank && (
+              <span class="m-place">{post.rank[1]}<sup>{post.rank[2]}</sup></span>
+            )}
+          </div>
+          <h2 class="m-entry-title">{post.event}<MobileIcon name="right" /></h2>
+          <p class="m-entry-meta">{post.kind}</p>
+        </a>
+        <details class="m-chapters" data-m-chapters>
+          <summary>
+            <time datetime={post.year}>{post.dateLabel}</time>
+            <span data-m-chapters-label>{plural(post.chapters.length, "chapter", "chapters")}</span>
+            <MobileIcon name="plus" />
+          </summary>
+          <div class="m-chapters-list">
+            {post.chapters.map((chapter, index) => (
+              <a
+                class="m-row m-chapter-row"
+                href={`/writing/${post.id}/#${chapter.id}`}
+                data-m-chapter
+                data-chapter-search={chapter.search}
+              >
+                <small>§{index + 1}</small>
+                <span>{chapter.title}</span>
+                <MobileIcon name="right" />
+              </a>
+            ))}
+          </div>
+        </details>
+      </section>
+    ))}
+
+    <div class="m-empty" data-m-empty hidden>
+      <p>No matches. Try “Serial” or “Python”.</p>
+      <button type="button" class="m-row m-clear" data-m-search-clear>
+        <span>Clear search</span>
+        <MobileIcon name="right" />
+      </button>
+    </div>
+  </div>
+</div>

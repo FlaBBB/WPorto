@@ -252,6 +252,15 @@ test.describe("the page-change transition", () => {
 });
 
 test.describe("Outside and the current page in the shared bar", () => {
+  const mobilePages: Record<string, { item: string; href: string; label: string; folio: string }> = {
+    "/": { item: "home", href: "/", label: "Home", folio: "01/06" },
+    "/about/": { item: "about", href: "/about/", label: "About", folio: "02/06" },
+    "/work/": { item: "work", href: "/work/", label: "Work", folio: "03/06" },
+    "/challenges/": { item: "challenges", href: "/challenges/", label: "Challenges", folio: "04/06" },
+    "/writing/": { item: "writing", href: "/writing/", label: "Writing", folio: "05/06" },
+    "/outside/": { item: "outside", href: "/outside/", label: "Outside", folio: "06/06" },
+  };
+
   for (const width of [320, 390, 700, 701, 768, 1440]) {
     test(`visible routes and current marker at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
@@ -259,15 +268,49 @@ test.describe("Outside and the current page in the shared bar", () => {
       const labels = ["About", "Work", "Challenges", "Writing", ...(phone ? [] : ["Outside"]), "Contact"];
       for (const path of [...ROUTES, "/writing/tcp1p-international-2024/", "/writing/cyber-jawara-internationals-2024/"]) {
         await page.goto(path);
-        await expect(page.locator("#x2-nav a:visible"), path).toHaveText(labels);
         await expect(page.locator('#contact a[href="/outside/"]'), path).toBeVisible();
-        const current = page.locator(".x2-bar [aria-current]");
-        const parent = phone && path === "/outside/";
-        const room = path.startsWith("/writing/") ? "/writing/" : path;
-        await expect(current, path).toHaveCount(1);
-        await expect(current, path).toHaveAttribute("aria-current", parent ? "location" : "page");
-        await expect(current, path).toHaveAttribute("href", parent ? "/about/" : room);
-        await expect(current, path).toBeInViewport();
+        if (phone) {
+          const article = path !== "/writing/" && path.startsWith("/writing/");
+          await expect(page.locator("#x2-nav a:visible"), path).toHaveCount(0);
+          await expect(page.locator("#m-index"), path).toHaveCount(1);
+          await expect(page.locator("#m-index .m-idx"), path).toHaveCount(ROUTES.length);
+          expect(
+            await page.locator("#m-index .m-idx").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))),
+            `${path} index order`,
+          ).toEqual(ROUTES);
+          const current = page.locator('#m-chrome [aria-current="page"]');
+          await expect(current, path).toHaveCount(1);
+          if (article) {
+            await expect(page.locator(".m-readbar"), path).toHaveCount(0);
+            await expect(page.locator(".m-editions [data-m-index-open]"), path).toBeVisible();
+            await expect(page.locator(".article-head [data-m-toc-open]"), path).toBeVisible();
+            await expect(page.locator(".m-rail"), path).toBeHidden();
+            await expect(current, path).toHaveAttribute("data-m-index-item", "writing");
+            await expect(current, path).toHaveAttribute("href", "/writing/");
+            await expect(page, path).toHaveURL(path);
+            await expect(page.locator(".m-editions a"), path).toHaveCount(2);
+            await expect(page.locator('.m-editions a[href^="/writing/"]:not([href="/writing/"])'), path).toHaveCount(0);
+            await expect(page.locator(".article-pager a"), path).toHaveCount(1);
+            await expect(page.locator('.m-editions a[href="/writing/"]'), path).toHaveCount(1);
+            await expect(page.locator('.m-editions a[href="/writing/"]'), path).toBeVisible();
+          } else {
+            const meta = mobilePages[path]!;
+            await expect(page.locator(".m-rail"), path).toBeVisible();
+            await expect(page.locator(".m-rail-label"), path).toHaveText(meta.label);
+            await expect(page.locator(".m-rail-folio"), path).toHaveText(meta.folio);
+            await expect(page.locator(".m-rail-label"), path).toBeVisible();
+            await expect(current, path).toHaveAttribute("data-m-index-item", meta.item);
+            await expect(current, path).toHaveAttribute("href", meta.href);
+          }
+        } else {
+          await expect(page.locator("#x2-nav a:visible"), path).toHaveText(labels);
+          const current = page.locator(".x2-bar [aria-current]");
+          const room = path.startsWith("/writing/") ? "/writing/" : path;
+          await expect(current, path).toHaveCount(1);
+          await expect(current, path).toHaveAttribute("aria-current", "page");
+          await expect(current, path).toHaveAttribute("href", room);
+          await expect(current, path).toBeInViewport();
+        }
       }
     });
   }

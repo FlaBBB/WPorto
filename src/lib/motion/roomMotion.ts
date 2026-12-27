@@ -393,7 +393,13 @@ function section(el: HTMLElement, beat: number, bucket: Animation[]) {
       );
     }
   });
-  all("[data-in]").forEach((item, i) => rise(item, beat + 110 + Math.min(i * 50, 150), 14, bucket));
+  // On a phone the entire writeup shares one prose container. Fading that
+  // layer after the navigation reveal blanks even the destination chapter.
+  const phoneArticle = el.classList.contains("article-body") && matchMedia("(max-width: 700px)").matches;
+  all("[data-in]").forEach((item, i) => {
+    if (phoneArticle && item.classList.contains("prose")) return;
+    rise(item, beat + 110 + Math.min(i * 50, 150), 14, bucket);
+  });
   all(".index a").forEach((link, i) => cut(link, false, beat + 115 + 72 * i, 475, bucket));
   // `.song` must exclude hidden queue pages (40 of 44 rows are hidden); otherwise
   // rows on pages 2+ wait 858ms–2.6s at opacity 0 before appearing.

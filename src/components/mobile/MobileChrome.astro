@@ -1,0 +1,115 @@
+---
+/**
+ * Mobile shell chrome: the fixed SPINE rail and the single-column cobalt Site
+ * Index. Rendered inside `#m-chrome`, which Swup replaces with the page, so the
+ * folio, route label and current item always follow the document.
+ *
+ * The rail trigger and the close control are real fragment links
+ * (`#m-index` / `#`), so the index opens and closes without JavaScript through
+ * `:target`. The client module adds focus trapping, Escape, inert background
+ * and the live audio row that talks to the persistent music player.
+ */
+import type { Doc } from "../../layouts/Shell.astro";
+import { person } from "../../data/copy";
+import { songs } from "../../data/outside";
+import MobileIcon from "./MobileIcon.astro";
+import MobileSig from "./MobileSig.astro";
+
+interface Props {
+  items: { key: Exclude<Doc, "not-found">; label: string; href: string }[];
+  current: Doc;
+}
+
+const { items, current } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, "0");
+const index = items.findIndex((item) => item.key === current);
+const section = items[index];
+const folio = section ? `${pad(index + 1)}/${pad(items.length)}` : null;
+const firstSong = songs[0];
+---
+
+<div class="m-chrome" id="m-chrome" data-m-chrome data-m-current={current}>
+  <a
+    class="m-rail"
+    href="#m-index"
+    data-m-index-open
+    aria-label={section ? `Open site index · ${folio} ${section.label}` : "Open site index"}
+    aria-haspopup="dialog"
+    aria-controls="m-index"
+  >
+    <span class="m-rail-start">
+      <MobileIcon name="cross" class="m-rail-cross" />
+      {folio && <span class="m-rail-folio">{folio}</span>}
+      <i class="m-rail-rule" aria-hidden="true"></i>
+    </span>
+    <strong class="m-rail-index">
+      <MobileIcon name="menu" />
+      <span>Index</span>
+    </strong>
+    <span class="m-rail-end">
+      <i class="m-rail-rule" aria-hidden="true"></i>
+      {section && <span class="m-rail-label">{section.label}</span>}
+    </span>
+  </a>
+
+  <div class="m-index" id="m-index" role="dialog" aria-modal="true" aria-label="Site index">
+    <div class="m-site-index">
+      <header class="m-index-head">
+        <MobileSig class="m-index-sig" />
+        <span>Site index</span>
+        <a class="m-arrow m-index-close" href="#" data-m-index-close aria-label="Close index">
+          <MobileIcon name="close" />
+        </a>
+      </header>
+
+      <nav class="m-index-nav" aria-label="Site index">
+        {items.map((item, i) => (
+          <a
+            class="m-idx"
+            href={item.href}
+            style={`--row:${i}`}
+            data-m-index-item={item.key}
+            data-current={item.key === current ? "true" : undefined}
+            aria-current={item.key === current ? "true" : undefined}
+          >
+            <small>{pad(i + 1)}</small>
+            <span>{item.label}</span>
+            <MobileIcon name={item.key === current ? "cross" : "right"} />
+          </a>
+        ))}
+      </nav>
+
+      <footer class="m-index-foot">
+        <p class="m-index-foot-label">Get in touch</p>
+        <a class="m-index-mail" href={`mailto:${person.email}`}>
+          {person.email}
+          <MobileIcon name="out" />
+        </a>
+
+        <div class="m-audio" data-m-audio hidden>
+          <img
+            class="m-audio-cover"
+            data-m-audio-cover
+            src={firstSong?.cover}
+            alt=""
+            width="44"
+            height="44"
+            draggable="false"
+          />
+          <div class="m-audio-meta">
+            <small data-m-audio-state>Ready</small>
+            <strong data-m-audio-title>{firstSong?.title ?? "Outside"}</strong>
+            <span data-m-audio-artist>{firstSong?.artist ?? ""}</span>
+          </div>
+          <button type="button" class="m-audio-btn" data-m-audio-toggle aria-label="Play">
+            <MobileIcon name="play" class="m-audio-play" />
+            <MobileIcon name="pause" class="m-audio-pause" />
+          </button>
+          <button type="button" class="m-audio-btn m-audio-next" data-m-audio-next aria-label="Next track">
+            <MobileIcon name="right" />
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>

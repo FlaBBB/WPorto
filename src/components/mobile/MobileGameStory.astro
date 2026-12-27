@@ -1,0 +1,49 @@
+---
+import { games } from "../../data/outside";
+import MobileIcon from "./MobileIcon.astro";
+
+interface Props {
+  game: (typeof games)[number];
+  number: string;
+}
+
+const { game, number } = Astro.props;
+const total = String(games.length).padStart(2, "0");
+---
+
+<article class={game.featured ? "m-game-hero" : "m-game-detail"}
+  id={`m-game-${number}`}
+  data-m-game-panel={game.featured ? undefined : number}
+  aria-labelledby={`m-game-name-${number}`}>
+  <header>
+    <div class="m-game-status">
+      <span>{number} / {total}{game.featured && " · Flagship"}</span>
+      <span>{game.status}</span>
+    </div>
+    {game.featured && (
+      <>
+        <b class="m-peak">{game.stamp}</b>
+        <div class="m-game-meta"><b>{game.stampLabel}</b>{game.meta?.map((item) => <span>{item}</span>)}</div>
+      </>
+    )}
+  </header>
+  <div class="m-game-copy">
+    <h3 id={`m-game-name-${number}`}>{game.title}</h3>
+    {!game.featured && (game.stamp || game.meta) && (
+      <div class="m-game-meta">
+        {game.stamp && <b>{game.stamp} {game.stampLabel}</b>}
+        {game.meta?.map((item) => <span>{item}</span>)}
+      </div>
+    )}
+    <p>{game.story}</p>
+    {game.note && <p class="m-game-note">{game.note}</p>}
+    {game.links && (
+      <div class="m-game-links">
+        {game.links.map((link) => (
+          <a target="_blank" rel="noopener noreferrer" href={link.href}>{link.label} <MobileIcon name="out" /></a>
+        ))}
+      </div>
+    )}
+    {!game.featured && <button type="button" data-m-game-close><MobileIcon name="close" /> Close record</button>}
+  </div>
+</article>

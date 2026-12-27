@@ -1,0 +1,61 @@
+---
+/** The engraved garden doubles as the ink switch. */
+import { home, person } from "../../data/copy";
+import MobileIcon from "./MobileIcon.astro";
+import MobileMast from "./MobileMast.astro";
+
+const locationShort = person.location.replace("Indonesia", "ID").replaceAll(",", " · ").toUpperCase();
+---
+
+<div class="m-page" data-m-page="home">
+  <MobileMast />
+
+  <figure class="m-home-plate">
+    <img
+      src="/art/x/garden-hero-720.webp"
+      srcset="/art/x/garden-hero-720.webp 720w, /art/x/garden-hero-1050.webp 1050w"
+      sizes="(max-width: 700px) 92vw, 44vw"
+      width="1400"
+      height="1615"
+      alt="Fan-shaped leaves in cobalt and black ink on warm paper."
+      loading="eager"
+      decoding="async"
+      draggable="false"
+    />
+    <span class="m-ink-pass m-ink-blue" aria-hidden="true"></span>
+    <span class="m-ink-pass m-ink-pink" aria-hidden="true"></span>
+    <button type="button" class="m-ink-control" aria-pressed="false" hidden>
+      <span><i aria-hidden="true"></i>Change ink</span>
+    </button>
+    <figcaption class="m-home-plate-meta">{locationShort}</figcaption>
+  </figure>
+
+  <div class="m-pad m-opener">
+    <div class="m-h1 m-opener-title" role="heading" aria-level="1" data-m-home-title>
+      <span>Fikri</span>{" "}<span>Muhammad</span>{" "}<span><em>Abdillah.</em></span>
+    </div>
+    <p class="m-opener-role">{home.mobileRole}</p>
+    <a class="m-cta" href="/work/">
+      <span>Selected work</span>
+      <MobileIcon name="right" />
+    </a>
+    <nav class="m-opener-routes" aria-label="Routes">
+      <a class="m-route-row" href="/about/">
+        <span>About</span>
+        <MobileIcon name="right" />
+      </a>
+      <a class="m-route-row" href="/challenges/">
+        <span>Challenges</span>
+        <MobileIcon name="right" />
+      </a>
+      <a class="m-route-row" href="/writing/">
+        <span>Writing</span>
+        <MobileIcon name="right" />
+      </a>
+      <a class="m-route-row" href="/outside/">
+        <span>Outside</span>
+        <MobileIcon name="right" />
+      </a>
+    </nav>
+  </div>
+</div>

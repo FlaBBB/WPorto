@@ -8,6 +8,7 @@
  */
 import { getCollection } from "astro:content";
 import Shell from "../../layouts/Shell.astro";
+import MobileWriting from "../../components/mobile/MobileWriting.astro";
 import WritingSearch from "../../components/WritingSearch.astro";
 
 const entries = (await getCollection("writing")).sort((a, b) => a.data.order - b.data.order);
@@ -23,6 +24,7 @@ const href = (id: string) => `/writing/${id}/`;
   title="CTF writeups | Fikri Muhammad Abdillah"
   description="Published CTF writeups, hosted in full: TCP1P International 2024 and Cyber Jawara Internationals 2024."
 >
+  <MobileWriting />
   <section class="title" aria-labelledby="w-h" data-section>
     <div>
       <h1 id="w-h"><span class="x2-line" data-line>CTF writeups</span></h1>

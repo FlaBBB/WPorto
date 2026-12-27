@@ -11,6 +11,7 @@
  * Every link below resolves against `/`; this is the production route.
  */
 import Shell from "../layouts/Shell.astro";
+import MobileHome from "../components/mobile/MobileHome.astro";
 import { home, person } from "../data/copy";
 import { summary } from "../data/challenges";
 
@@ -37,6 +38,7 @@ function countWord(n: number) {
   title={`${person.name} | Security, full-stack, CTF`}
   description={home.intro}
 >
+  <MobileHome />
   <section class="hero" aria-labelledby="home-title">
     <img
       class="garden"
