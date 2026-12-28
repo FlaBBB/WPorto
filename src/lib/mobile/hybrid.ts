@@ -21,11 +21,13 @@ type OverlayConfig = {
   triggers: HTMLElement[];
   closes: HTMLElement[];
   inert: () => (HTMLElement | null)[];
+  beforeOpen?: (trigger: HTMLElement) => void;
   onOpen?: () => void;
 };
 
 function setupOverlay(cfg: OverlayConfig, mq: MediaQueryList, signal: AbortSignal) {
   let open = false;
+  let returning: Animation | undefined;
   let lastFocus: HTMLElement | null = null;
   const inerted = new Set<HTMLElement>();
 
@@ -52,7 +54,10 @@ function setupOverlay(cfg: OverlayConfig, mq: MediaQueryList, signal: AbortSigna
   const show = (trigger?: HTMLElement | null) => {
     if (open || !mq.matches) return;
     open = true;
+    returning = undefined;
+    cfg.overlay.removeAttribute("data-returning");
     lastFocus = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    if (trigger) cfg.beforeOpen?.(trigger);
     cfg.overlay.classList.add("is-open");
     cfg.onOpen?.();
     applyInert(true);
@@ -62,16 +67,38 @@ function setupOverlay(cfg: OverlayConfig, mq: MediaQueryList, signal: AbortSigna
     first?.focus({ preventScroll: true });
   };
 
+  const finishClose = (restoreFocus: boolean) => {
+    returning = undefined;
+    cfg.overlay.removeAttribute("data-returning");
+    applyInert(false);
+    if (restoreFocus) lastFocus?.focus({ preventScroll: true });
+  };
+
   const hide = (restoreFocus = true) => {
-    if (!open) return;
+    if (!open) {
+      if (returning && !restoreFocus) finishClose(false);
+      return;
+    }
     open = false;
     cfg.overlay.classList.remove("is-open");
-    applyInert(false);
     for (const el of cfg.triggers) el.setAttribute("aria-expanded", "false");
     if (location.hash === `#${cfg.overlay.id}`) {
       history.replaceState(null, "", location.pathname + location.search);
     }
-    if (restoreFocus) lastFocus?.focus({ preventScroll: true });
+    // Keep the dialog painted even on engines that drop display transitions.
+    // Release the article and its focus only once the panel reaches the icon.
+    if (restoreFocus && cfg.overlay.id === "m-index") {
+      cfg.overlay.setAttribute("data-returning", "");
+      const exit = cfg.overlay.getAnimations().find(a =>
+        a instanceof CSSTransition && a.transitionProperty === "clip-path");
+      if (exit) {
+        returning = exit;
+        const settle = () => { if (returning === exit) finishClose(mq.matches); };
+        void exit.finished.then(settle, settle);
+        return;
+      }
+    }
+    finishClose(restoreFocus);
   };
 
   mq.addEventListener("change", () => { if (!mq.matches) hide(false); }, { signal });
@@ -143,7 +170,7 @@ function setupOverlay(cfg: OverlayConfig, mq: MediaQueryList, signal: AbortSigna
   }, { signal });
 
   signal.addEventListener("abort", () => {
-    applyInert(false);
+    finishClose(false);
     open = false;
   }, { once: true });
 
@@ -609,6 +636,19 @@ export function mountMobileHybrid(player: LivePlayerApi, signal: AbortSignal): v
     mountIndexPreview(indexOverlay);
     const index = setupOverlay({
       overlay: indexOverlay,
+      beforeOpen(trigger) {
+        // Read the button before showing the dialog so its first frame is
+        // already in place. Keep horizontal offsets relative to the right.
+        const fromArticle = trigger.matches(".m-article-index");
+        indexOverlay.toggleAttribute("data-from-article", fromArticle);
+        if (!fromArticle) return;
+        const rect = trigger.getBoundingClientRect();
+        const width = document.documentElement.clientWidth;
+        indexOverlay.style.setProperty("--article-top", Math.max(0, rect.top) + "px");
+        indexOverlay.style.setProperty("--article-right", (width - rect.right) + "px");
+        indexOverlay.style.setProperty("--article-bottom", rect.bottom + "px");
+        indexOverlay.style.setProperty("--article-left", (width - rect.left) + "px");
+      },
       triggers: [...document.querySelectorAll<HTMLElement>("[data-m-index-open]")],
       closes: [...document.querySelectorAll<HTMLElement>("[data-m-index-close]")],
       inert: () => [

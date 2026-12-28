@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -187,4 +187,180 @@ test("mobile index dismisses current page, uses the default iris elsewhere and s
   await page.waitForURL("**/outside/");
   await expect(cover).toHaveAttribute("data-state", "idle");
   await expect(page.locator(".pc-cover[data-index-label]")).toHaveCount(0);
+});
+
+type IndexInsets = { top: number; right: number; bottom: number; left: number };
+
+async function settleIndex(index: Locator) {
+  await expect.poll(() => index.evaluate((el) =>
+    el.getAnimations().every((animation) => animation.playState !== "running"),
+  )).toBe(true);
+}
+
+// Sample the actual first frame without racing the duration of a tap.
+async function openIndex(trigger: Locator, index: Locator) {
+  await index.evaluate((menu) => {
+    const observer = new MutationObserver(() => {
+      if (!menu.classList.contains("is-open")) return;
+      observer.disconnect();
+      const reveal = menu.getAnimations().find(a => a instanceof CSSTransition && a.transitionProperty === "clip-path");
+      if (!reveal) return;
+      reveal.currentTime = 0;
+      menu.dataset.testOrigin = getComputedStyle(menu).clipPath;
+    });
+    observer.observe(menu, { attributes: true, attributeFilter: ["class"] });
+  });
+  await trigger.tap();
+  await expect(index).toBeVisible();
+  await settleIndex(index);
+  const opening = await index.getAttribute("data-test-origin");
+  expect(opening).toMatch(/^inset\(/);
+  return opening;
+}
+
+async function readClosedIndexInsets(index: Locator, opening: string | null): Promise<IndexInsets> {
+  const clip = await index.evaluate(el => getComputedStyle(el).clipPath);
+  expect(clip).toBe(opening);
+  return index.evaluate((_, value) => {
+    // Let CSS resolve the inset shorthand, including percentages and calc().
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none";
+    probe.style.inset = value.slice(6, -1);
+    document.body.append(probe);
+    try {
+      const style = getComputedStyle(probe);
+      return {
+        top: parseFloat(style.top), right: parseFloat(style.right),
+        bottom: parseFloat(style.bottom), left: parseFloat(style.left),
+      };
+    } finally {
+      probe.remove();
+    }
+  }, clip);
+}
+
+function expectIndexInsets(actual: IndexInsets, expected: IndexInsets, label: string) {
+  for (const side of ["top", "right", "bottom", "left"] as const) {
+    expect(Math.abs(actual[side] - expected[side]), `${label} ${side} inset`).toBeLessThanOrEqual(1.5);
+  }
+}
+
+const ARTICLE_INDEX_ROUTES = [
+  "/writing/tcp1p-international-2024/",
+  "/writing/cyber-jawara-internationals-2024/",
+];
+
+for (const path of ARTICLE_INDEX_ROUTES) {
+  test(`article Site Index opens from its upper-right trigger on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const trigger = page.locator(".m-article-index");
+    const index = page.locator("#m-index");
+    await expect(trigger).toBeVisible();
+    await expect(index).toBeHidden();
+    await expect(page.locator('[role="dialog"]:visible')).toHaveCount(0);
+    await expect(page.locator("#m-index .m-motion-choice")).toHaveCount(0);
+    const triggerBox = (await trigger.boundingBox())!;
+
+    const opening = await openIndex(trigger, index);
+    await expect(page.locator('[role="dialog"]:visible')).toHaveCount(1);
+    const frame = (await index.boundingBox())!;
+
+    await page.locator("[data-m-index-close]").tap();
+    await expect(index).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page.locator('[role="dialog"]:visible')).toHaveCount(0);
+    await expect(page.locator("#m-index .m-motion-choice")).toHaveCount(0);
+    expect(new URL(page.url()).pathname).toBe(path);
+    await settleIndex(index);
+
+    const insets = await readClosedIndexInsets(index, opening);
+    const expected = {
+      top: triggerBox.y - frame.y,
+      right: frame.x + frame.width - (triggerBox.x + triggerBox.width),
+      bottom: frame.y + frame.height - (triggerBox.y + triggerBox.height),
+      left: triggerBox.x - frame.x,
+    };
+    expect(triggerBox.x + triggerBox.width / 2).toBeGreaterThan(frame.x + frame.width / 2);
+    expect(triggerBox.y + triggerBox.height / 2).toBeLessThan(frame.y + frame.height / 2);
+    expectIndexInsets(insets, expected, path);
+  });
+}
+
+test("mobile rail still opens the Site Index from its centered handle", async ({ page }) => {
+  await page.goto("/work/");
+  const rail = page.locator(".m-rail");
+  const index = page.locator("#m-index");
+  await expect(rail).toBeVisible();
+  const opening = await openIndex(rail, index);
+  await expect(page.locator('[role="dialog"]:visible')).toHaveCount(1);
+  const frame = (await index.boundingBox())!;
+  await page.locator("[data-m-index-close]").tap();
+  await expect(index).toBeHidden();
+  await expect(rail).toBeFocused();
+  await settleIndex(index);
+
+  const insets = await readClosedIndexInsets(index, opening);
+  expectIndexInsets(insets, {
+    top: frame.height / 2 - 54,
+    right: 0,
+    bottom: frame.height / 2 - 54,
+    left: frame.width - 36,
+  }, "rail");
+  expect(Math.abs(insets.top - insets.bottom), "rail vertical center").toBeLessThanOrEqual(1.5);
+});
+
+test("the Index fades into its opener before the last frame disappears", async ({ page }) => {
+  await page.goto(ARTICLE_INDEX_ROUTES[0]!);
+  const index = page.locator("#m-index");
+  await openIndex(page.locator(".m-article-index"), index);
+  const frames = await index.evaluate(menu => {
+    menu.querySelector<HTMLElement>("[data-m-index-close]")!.click();
+    const transitions = menu.getAnimations();
+    const clip = transitions.find(a => a instanceof CSSTransition && a.transitionProperty === "clip-path")!;
+    const duration = clip.effect!.getComputedTiming().endTime as number;
+    return [0, .75, .99].map(fraction => {
+      for (const animation of transitions) animation.currentTime = duration * fraction;
+      return Number(getComputedStyle(menu).opacity);
+    });
+  });
+  expect(frames[0]).toBe(1);
+  expect(frames[1]).toBeGreaterThan(0);
+  expect(frames[1]).toBeLessThan(1);
+  expect(frames[2]).toBeLessThan(.05);
+  await expect(index).toBeHidden();
+  await expect(page.locator(".m-article-index")).toBeFocused();
+});
+
+test("a landscape phone can reach every Index destination without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.goto("/work/");
+  await openIndex(page.locator(".m-rail"), page.locator("#m-index"));
+  const rows = page.locator("#m-index .m-idx");
+  await expect(rows).toHaveCount(6);
+  for (const row of await rows.all()) await expect(row).toBeInViewport({ ratio: 1 });
+  await rows.last().tap();
+  await expect(page).toHaveURL(/\/outside\/$/);
+});
+
+test("the small phone player leaves room for Chapters and the track title", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(ARTICLE_INDEX_ROUTES[1]!);
+  const mini = page.locator("[data-dock-expand]");
+  const arrow = page.locator(".m-contents svg");
+  await expect(mini).toBeVisible();
+  await expect(arrow).toBeVisible();
+  const box = (await arrow.boundingBox())!;
+  expect(box.x + box.width).toBeLessThan((await mini.boundingBox())!.x);
+  await page.goto("/work/");
+  await mini.tap();
+  await expect(page.locator("[data-dock-full]")).toBeVisible();
+  expect((await page.locator("[data-dock-title]").boundingBox())!.width).toBeGreaterThan(100);
+  const controls = page.locator(".dock-controls button");
+  await expect(controls).toHaveCount(3);
+  for (const button of await controls.all()) {
+    // Firefox rounds fractional viewport coordinates in boundingBox().
+    await expect(button).toHaveCSS("width", "44px");
+    await expect(button).toHaveCSS("height", "44px");
+  }
 });

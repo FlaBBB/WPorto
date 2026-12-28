@@ -97,12 +97,6 @@ const artist = first?.artist ?? "Outside";
       <svg class="dock-mini-expand-svg" viewBox="0 0 16 16" focusable="false">
         <path d="M9 2h5v5M14 2 9 7M7 14H2V9m0 5 5-5"></path>
       </svg>
-      <svg class="dock-mini-play-svg" viewBox="0 0 24 24" focusable="false">
-        <path d="M8 5.2v13.6L19 12z"></path>
-      </svg>
-      <svg class="dock-mini-pause-svg" viewBox="0 0 24 24" focusable="false">
-        <path d="M7.6 5.2h3.3v13.6H7.6zM13.1 5.2h3.3v13.6h-3.3z"></path>
-      </svg>
     </span>
     <div
       class="dock-mini-progress"
@@ -475,12 +469,6 @@ const artist = first?.artist ?? "Outside";
     stroke: currentColor;
     stroke-width: 1.7;
   }
-  .dock-mini-cue .dock-mini-play-svg,
-  .dock-mini-cue .dock-mini-pause-svg {
-    display: none;
-    fill: currentColor;
-    stroke: none;
-  }
 
   @media (hover: hover) and (pointer: fine) {
     .dock-mini:not(:hover, :focus-within) .dock-mini-cue {
@@ -549,19 +537,10 @@ const artist = first?.artist ?? "Outside";
       z-index: 121;
       animation: none;
     }
-    /* With the Index rail, park the mini player in the outer margin. */
-    :global(body:has(.m-page)) .dock[data-minimized="true"] {
+    /* Keep the start of lines and the Chapters label clear on articles. */
+    .dock[data-minimized="true"] {
       left: auto;
       right: 4px !important;
-    }
-    :global(body:has(.m-page)) .dock-mini {
-      width: 48px;
-      height: 48px;
-      padding: 1px;
-    }
-    :global(body:has(.m-page)) .dock-mini-cover {
-      width: 44px;
-      height: 44px;
     }
     :global(body:has(.m-editions)) .dock {
       --rail: 0px;
@@ -651,6 +630,18 @@ const artist = first?.artist ?? "Outside";
       background: var(--x2-acid);
       border-color: var(--x2-acid);
     }
+    @media (max-width: 360px) {
+      /* Move the cover beside the status so the controls can stay 44px. */
+      .dock-full {
+        grid-template-columns: 34px minmax(0, 1fr) 24px 44px 88px;
+        grid-template-areas:
+          "art    state  time   time     tools"
+          "title  title  title  controls controls"
+          "artist artist artist controls controls";
+      }
+      .dock-art { width: 28px; height: 28px; }
+      .dock-title, .dock-artist { margin-left: 0; }
+    }
     .dock-progress {
       height: 4px;
     }
@@ -659,21 +650,22 @@ const artist = first?.artist ?? "Outside";
       height: 26px;
       touch-action: pan-y;
     }
+    .dock-dot-rail { inset-inline: 4px; }
     .dock-dot {
       width: 8px;
       height: 8px;
     }
 
     .dock-mini {
-      width: 54px;
-      height: 54px;
-      padding: 3px;
+      width: 48px;
+      height: 48px;
+      padding: 1px;
       outline: 2px solid var(--x2-paper);
       animation: none;
     }
     .dock-mini-cover {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       cursor: pointer;
       touch-action: manipulation;
     }
@@ -686,13 +678,9 @@ const artist = first?.artist ?? "Outside";
       color: var(--x2-ink);
     }
     .dock-mini-expand-svg {
-      display: none;
-    }
-    .dock[data-playing="false"] .dock-mini-play-svg,
-    .dock[data-playing="true"] .dock-mini-pause-svg {
       display: block;
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
     }
 
     /* Reserve space once, inside the footer. Keep focused links in view. */

@@ -3,7 +3,7 @@ import { mountSelectionMotion } from "./selectionMotion";
 
 const activeMotion = "(max-width: 700px) and (prefers-reduced-motion: no-preference)";
 
-/** Pull the index back towards the rail. Do not capture taps or vertical
+/** Pull the index back towards its opener. Do not capture taps or vertical
  * scrolling, including in the short landscape version of the menu. */
 export function mountIndexPull(menu: HTMLElement, close: () => void, signal: AbortSignal) {
   const motion = matchMedia(activeMotion);
@@ -33,8 +33,7 @@ export function mountIndexPull(menu: HTMLElement, close: () => void, signal: Abo
     distance = Math.max(0, Math.min(1, dx / window.innerWidth));
     if (motion.matches) {
       menu.setAttribute("data-pulling", "");
-      const inset = Math.max(0, innerHeight / 2 - 54) * distance;
-      menu.style.clipPath = `inset(${inset}px 0 ${inset}px ${(innerWidth - 36) * distance}px)`;
+      menu.style.setProperty("--index-pull", String(distance));
     }
   }, { signal });
 
@@ -45,7 +44,7 @@ export function mountIndexPull(menu: HTMLElement, close: () => void, signal: Abo
     pulling = false;
     suppressTap = true;
     menu.removeAttribute("data-pulling");
-    menu.style.removeProperty("clip-path");
+    menu.style.removeProperty("--index-pull");
     if (event.type === "pointerup" && distance > .24) close();
   };
   menu.addEventListener("pointerup", release, { signal });
