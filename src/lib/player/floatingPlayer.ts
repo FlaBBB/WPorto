@@ -17,6 +17,7 @@ import {
   type SavedTrack,
 } from "./playerSession";
 import { EASE, motionAllowed } from "../motion/motion";
+import { songThumb } from "../../data/outsideMedia";
 
 const stateLabel: Record<PlayerState, string> = {
   ready: "Ready",
@@ -131,6 +132,12 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
   let lastTime = 0;
   let lastPosition = 0;
   let lastPercent = 0;
+  let lastFillPosition = -1;
+  let lastDashOffset = "";
+  let lastAdvancing = false;
+  let lastNavDisabled: boolean | undefined;
+  let lastSeekDisabled: boolean | undefined;
+  let lastAriaPercent = -1;
   let seekHeld = false;
   let resizeFrame = 0;
 
@@ -186,10 +193,14 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
     document.documentElement.classList.toggle("dock-minimized", next);
     if (next) {
       miniFill.classList.remove("advancing");
-      miniFill.style.strokeDashoffset = String(100 - lastPercent);
+      lastAdvancing = false;
+      const offset = String(100 - lastPercent);
+      miniFill.style.strokeDashoffset = offset;
+      lastDashOffset = offset;
     } else {
       fill.style.transform = `scaleX(${lastPosition})`;
       dot.style.transform = `translate3d(${lastPercent}%, 0, 0)`;
+      lastFillPosition = lastPosition;
     }
     saveLayout();
     if (!root.hidden) clampPosition();
@@ -218,8 +229,9 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
     const active = nextState === "playing" || nextState === "loading";
     if (changed) {
       currentTrack = track;
+      const thumb = songThumb(track.cover);
       for (const cover of covers) {
-        if (cover.getAttribute("src") !== track.cover) cover.src = track.cover;
+        if (cover.getAttribute("src") !== thumb) cover.src = thumb;
       }
       title.textContent = track.title;
       artist.textContent = track.artist;
@@ -239,11 +251,20 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
         button.disabled = !track.audio;
       }
     }
-    previousButton.disabled = nextButton.disabled = queueLength <= 1;
+    const navDisabled = queueLength <= 1;
+    if (lastNavDisabled !== navDisabled) {
+      lastNavDisabled = navDisabled;
+      if (previousButton.disabled !== navDisabled) previousButton.disabled = navDisabled;
+      if (nextButton.disabled !== navDisabled) nextButton.disabled = navDisabled;
+    }
 
     const total = mediaDuration(length);
     durationValue = length > 0 ? total : 0;
-    seek.disabled = !durationValue || nextState === "error";
+    const seekDisabled = !durationValue || nextState === "error";
+    if (lastSeekDisabled !== seekDisabled) {
+      lastSeekDisabled = seekDisabled;
+      if (seek.disabled !== seekDisabled) seek.disabled = seekDisabled;
+    }
     const position = total > 0 ? clamp(current / total, 0, 1) : 0;
     const percent = position * 100;
     lastPosition = position;
@@ -253,19 +274,35 @@ export function mountFloatingPlayer(root: HTMLElement, api: LivePlayerApi) {
     const valueText = total > 0 ? `${elapsed} of ${durationText}` : "No audio";
 
     if (!minimized) {
-      fill.style.transform = `scaleX(${position})`;
-      dot.style.transform = `translate3d(${percent}%, 0, 0)`;
+      if (changed || position !== lastFillPosition) {
+        lastFillPosition = position;
+        fill.style.transform = `scaleX(${position})`;
+        dot.style.transform = `translate3d(${percent}%, 0, 0)`;
+      }
     } else {
       // Interpolate ordinary playback ticks only. Seeks and new songs snap into place.
-      miniFill.classList.toggle(
-        "advancing",
-        !changed && nextState === "playing" && current > lastTime && current - lastTime < 0.5,
-      );
-      miniFill.style.strokeDashoffset = String(100 - percent);
+      const advancing =
+        !changed && nextState === "playing" && current > lastTime && current - lastTime < 0.5;
+      if (lastAdvancing !== advancing) {
+        lastAdvancing = advancing;
+        miniFill.classList.toggle("advancing", advancing);
+      }
+      const dashOffset = String(100 - percent);
+      if (lastDashOffset !== dashOffset) {
+        lastDashOffset = dashOffset;
+        miniFill.style.strokeDashoffset = dashOffset;
+      }
     }
     lastTime = current;
-    miniProgress.setAttribute("aria-valuenow", String(Math.round(percent)));
-    if (!seekHeld) seek.value = String(Math.round(position * 1000));
+    const roundedPercent = Math.round(percent);
+    if (lastAriaPercent !== roundedPercent) {
+      lastAriaPercent = roundedPercent;
+      miniProgress.setAttribute("aria-valuenow", String(roundedPercent));
+    }
+    if (!seekHeld) {
+      const nextSeek = String(Math.round(position * 1000));
+      if (seek.value !== nextSeek) seek.value = nextSeek;
+    }
     if (time.textContent !== elapsed) time.textContent = elapsed;
     if (duration.textContent !== durationText) duration.textContent = durationText;
     if (miniProgress.getAttribute("aria-valuetext") !== valueText) {

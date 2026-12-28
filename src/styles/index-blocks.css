@@ -52,6 +52,16 @@
         .index-plates { animation: slot-grow 330ms var(--travel) both; }
         &::after { animation: slot-lift 330ms var(--travel) both; }
       }
+      &:not([data-index-label="Home"]) .index-plates i:first-child {
+        display: none;
+      }
+      &:not([data-index-label="Home"])[data-index-depart][data-state="covered"] .index-plates i:first-child {
+        display: block;
+        position: absolute;
+        inset: 0;
+        background: var(--m-acid);
+        animation: slot-acid-fade 330ms var(--travel) both;
+      }
       &[data-animate][data-state="idle"] {
         .index-plates { animation: slot-paper 405ms var(--travel) both; }
         &::after { animation: slot-land 415ms var(--travel) both; }
@@ -120,8 +130,12 @@
 
   @keyframes slot-clear { 0%,35% { opacity: 0; } to { opacity: 1; } }
   @keyframes slot-grow {
-    0%,20% { clip-path: var(--slot); background: var(--m-acid); }
-    to { clip-path: inset(0); background: var(--m-paper); }
+    0%,20% { clip-path: var(--slot); }
+    to { clip-path: inset(0); }
+  }
+  @keyframes slot-acid-fade {
+    0%,20% { opacity: 1; }
+    to { opacity: 0; }
   }
   @keyframes slot-lift {
     0%,20% {

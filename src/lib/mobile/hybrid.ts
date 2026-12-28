@@ -8,6 +8,7 @@
  * the Outside sleeves drive the same audio element across navigations.
  */
 import { motionAllowed } from "../motion/motion";
+import { songThumb } from "../../data/outsideMedia";
 import type { LivePlayerApi, PlayerSnapshot, PlayerState } from "../player/playerSession";
 import { changeRows, mountIndexPull, mountPrintMotion, turnPage } from "./printMotion";
 import { mountMobileOutside } from "./outside";
@@ -197,22 +198,58 @@ function mountChromeAudio(player: LivePlayerApi, signal: AbortSignal) {
     empty: "No audio",
   };
   let currentState: PlayerState = "ready";
+  let lastActive: boolean | undefined;
+  let lastAudio: string | undefined;
+  let lastCover: string | undefined;
+  let lastTitle: string | undefined;
+  let lastArtist: string | undefined;
+  let lastState: PlayerState | undefined;
+  let lastNextDisabled: boolean | undefined;
 
   const paint = (snap: PlayerSnapshot) => {
     currentState = snap.state;
     const active = snap.state !== "ready" && snap.state !== "empty";
-    root.hidden = !active;
-    if (!active) return;
-    if (cover && cover.getAttribute("src") !== snap.track.cover) cover.src = snap.track.cover;
-    if (title) title.textContent = snap.track.title;
-    if (artist) artist.textContent = snap.track.artist;
-    if (stateEl) stateEl.textContent = labels[snap.state];
-    const playing = snap.state === "playing" || snap.state === "loading";
-    if (toggle) {
-      toggle.setAttribute("aria-label", playing ? "Pause" : snap.state === "error" ? "Retry" : "Play");
-      toggle.dataset.playing = String(playing);
+    if (lastActive !== active) {
+      lastActive = active;
+      if (root.hidden !== !active) root.hidden = !active;
     }
-    if (next) next.disabled = snap.queueLength <= 1;
+    if (!active) return;
+
+    const track = snap.track;
+    const trackKey = `${track.audio}\0${track.title}\0${track.artist}\0${track.cover}`;
+    if (lastAudio !== trackKey) {
+      lastAudio = trackKey;
+      const thumb = songThumb(track.cover);
+      if (cover && lastCover !== thumb) {
+        lastCover = thumb;
+        if (cover.getAttribute("src") !== thumb) cover.src = thumb;
+      }
+      if (title && lastTitle !== track.title) {
+        lastTitle = track.title;
+        if (title.textContent !== track.title) title.textContent = track.title;
+      }
+      if (artist && lastArtist !== track.artist) {
+        lastArtist = track.artist;
+        if (artist.textContent !== track.artist) artist.textContent = track.artist;
+      }
+    }
+    if (lastState !== snap.state) {
+      lastState = snap.state;
+      const label = labels[snap.state];
+      if (stateEl && stateEl.textContent !== label) stateEl.textContent = label;
+      const playing = snap.state === "playing" || snap.state === "loading";
+      if (toggle) {
+        const action = playing ? "Pause" : snap.state === "error" ? "Retry" : "Play";
+        if (toggle.getAttribute("aria-label") !== action) toggle.setAttribute("aria-label", action);
+        const playingStr = String(playing);
+        if (toggle.dataset.playing !== playingStr) toggle.dataset.playing = playingStr;
+      }
+    }
+    const nextDisabled = snap.queueLength <= 1;
+    if (next && lastNextDisabled !== nextDisabled) {
+      lastNextDisabled = nextDisabled;
+      if (next.disabled !== nextDisabled) next.disabled = nextDisabled;
+    }
   };
 
   const unsubscribe = player.subscribe(paint);

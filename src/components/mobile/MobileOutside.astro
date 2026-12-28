@@ -1,5 +1,6 @@
 ---
 import { books, games, songs } from "../../data/outside";
+import { outsideSrcSet } from "../../data/outsideMedia";
 import { person } from "../../data/copy";
 import MobileIcon from "./MobileIcon.astro";
 import MobileMast from "./MobileMast.astro";
@@ -49,7 +50,7 @@ const peak = games.find((game) => game.featured)?.stamp;
               {songs.map((song, i) => (
                 <article data-m-song={i}>
                   <div class="m-sleeve">
-                    <img src={song.cover} alt="" width="320" height="320" loading={i < 6 ? "eager" : "lazy"} decoding="async" />
+                    <img src={song.cover} srcset={outsideSrcSet(song.cover)} sizes="(max-width: 700px) calc(50vw - 42px), 320px" alt="" width="320" height="320" loading={i < 6 ? "eager" : "lazy"} decoding="async" />
                     {song.audio && (
                       <button type="button" data-m-play={i} aria-label={`Play ${song.title} by ${song.artist}`}>
                         <span class="m-levels" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -83,7 +84,7 @@ const peak = games.find((game) => game.featured)?.stamp;
               {books.map((book, i) => (
                 <article data-m-book={book.kind.toLowerCase()}>
                   <div class="m-book-cover">
-                    <img src={book.cover} alt="" width="320" height="480" loading={i < 4 ? "eager" : "lazy"} decoding="async" />
+                    <img src={book.cover} srcset={outsideSrcSet(book.cover)} sizes="(max-width: 700px) calc(50vw - 42px), 320px" alt="" width="320" height="480" loading={i < 4 ? "eager" : "lazy"} decoding="async" />
                     <button type="button" data-m-preview aria-haspopup="dialog" aria-controls="m-book-view" aria-expanded="false" aria-label={`Quick view ${book.title}`}></button>
                   </div>
                   <h3>{book.title}</h3>
@@ -119,7 +120,7 @@ const peak = games.find((game) => game.featured)?.stamp;
           <span class="m-band-current" aria-hidden="true">Current</span>
         </span>
         {room.cover ? (
-          <img class="m-band-art" src={room.cover} alt="" width={i === 0 ? 112 : 86} height={i === 0 ? 112 : 129} decoding="async" />
+          <img class="m-band-art" src={room.cover} srcset={outsideSrcSet(room.cover)} sizes={i === 0 ? "112px" : "86px"} alt="" width={i === 0 ? 112 : 86} height={i === 0 ? 112 : 129} decoding="async" />
         ) : peak && (
           <span class="m-band-peak"><b>{peak}</b> CS2 peak</span>
         )}

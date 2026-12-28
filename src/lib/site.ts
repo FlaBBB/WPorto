@@ -11,6 +11,7 @@ export function initSite() {
   let page = new AbortController();
   let swup: Swup | undefined;
   let loadingSwup = false;
+  const mobile = window.matchMedia("(max-width: 700px)");
   initShellMotion(page.signal, () => !!swup);
 
   const dock = document.querySelector<HTMLElement>("[data-floating-player]")!;
@@ -23,17 +24,37 @@ export function initSite() {
     mountPageWidgets(signal);
     mountMobileHybrid(player, signal);
     const outside = document.querySelector<HTMLElement>("[data-outside]");
-    if (outside) mountOutside(outside, player, signal);
+    if (outside) {
+      let desktopOutside: AbortController | undefined;
+      const syncOutside = () => {
+        if (mobile.matches) {
+          desktopOutside?.abort();
+          desktopOutside = undefined;
+          return;
+        }
+        if (!desktopOutside) {
+          desktopOutside = new AbortController();
+          mountOutside(outside, player, desktopOutside.signal);
+        }
+      };
+      syncOutside();
+      mobile.addEventListener("change", syncOutside, { signal });
+      signal.addEventListener("abort", () => {
+        desktopOutside?.abort();
+        desktopOutside = undefined;
+      }, { once: true });
+    }
   }
   mountPage();
 
   // Keep native document loads and BFCache for visitors who never use audio.
   // Lazy-load Swup only once playback starts so silent visits skip its bundle.
-  player.subscribe(({ state }) => {
+  const stopSwupWatch = player.subscribe(({ state }) => {
     if (swup || loadingSwup || (state !== "loading" && state !== "playing" && state !== "paused")) return;
     loadingSwup = true;
     void Promise.all([import("swup"), import("@swup/head-plugin")]).then(
       ([{ default: SwupCtor }, { default: SwupHeadPlugin }]) => {
+        stopSwupWatch();
         swup = new SwupCtor({
           containers: ["#x2-bar", "#m-chrome", "#main", "#contact"],
           animationSelector: false,

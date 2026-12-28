@@ -9,6 +9,7 @@
  */
 
 import katex from "katex";
+import { writingSrcSet } from "../../data/writingMedia.mjs";
 
 const h = (tagName, properties = {}, children = []) => ({
   type: "element",
@@ -291,8 +292,10 @@ const figurePlugin = () => {
     const n = ++count;
     const id = attrs.id || extra.id || `figure-${n}`;
 
+    const srcset = writingSrcSet(src);
     const image = h("img", {
       src,
+      ...(srcset ? { srcset, sizes: "(max-width: 700px) calc(100vw - 36px), (max-width: 1100px) 92vw, 960px" } : {}),
       alt,
       ...(width ? { width } : {}),
       ...(height ? { height } : {}),

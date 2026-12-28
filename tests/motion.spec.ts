@@ -62,15 +62,24 @@ test("mobile index stays painted under the outgoing iris and closes on Back", as
   await expect(index).toHaveCSS("opacity", "1");
   await page.evaluate(() => {
     const cover = document.querySelector<HTMLElement>(".pc-cover")!;
+    const plates = cover.querySelector<HTMLElement>(".index-plates");
     const menu = document.getElementById("m-index")!;
-    cover.addEventListener("transitionstart", (event) => {
-      if (event.target !== cover || event.propertyName !== "clip-path" || event.pseudoElement) return;
+    const record = () => {
+      if (sessionStorage.getItem("indexOnExit")) return;
       const style = getComputedStyle(menu);
       sessionStorage.setItem("indexOnExit", JSON.stringify({
         open: menu.classList.contains("is-open"),
         display: style.display,
         opacity: style.opacity,
       }));
+    };
+    cover.addEventListener("transitionstart", (event) => {
+      if (event.target !== cover || event.propertyName !== "clip-path" || event.pseudoElement) return;
+      record();
+    });
+    plates?.addEventListener("animationstart", (event) => {
+      if (event.target !== plates || event.animationName !== "slot-grow") return;
+      record();
     });
   });
   const about = index.locator('[href="/about/"]');

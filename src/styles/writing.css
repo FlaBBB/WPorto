@@ -238,6 +238,11 @@ html.js .codeblock[data-minimized="true"] .cb-caption {
   background: #f7f6f1;
 }
 
+.cb-body[data-cb-cv] {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--cb-h);
+}
+
 .cb-pre {
   margin: 0;
   white-space: normal;
@@ -1812,6 +1817,11 @@ html:has(.figure-dialog[open]) {
   .cb-body,
   .cb-pre {
     overflow: visible;
+  }
+
+  .cb-body[data-cb-cv] {
+    content-visibility: visible !important;
+    contain-intrinsic-size: none !important;
   }
 
   .cb-pre {

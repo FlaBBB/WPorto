@@ -20,6 +20,8 @@ const external = (href: string) => href.startsWith("http");
   <header class="m-profile m-work-header">
     <img
       src="/art/print/work-plate.webp"
+      srcset="/art/print/work-plate-640.webp 640w, /art/print/work-plate.webp 977w"
+      sizes="(max-width: 700px) calc(100vw - 72px), 977px"
       alt=""
       width="977"
       height="1227"

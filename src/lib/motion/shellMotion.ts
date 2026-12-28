@@ -16,33 +16,58 @@ import {
 /** Marks this document as running motion; the entrance poses are gated on it. */
 const ROOT_CLASS = "night-motion";
 
-function coverage(): void {
+function coverage(signal: AbortSignal): void {
   const bar = document.querySelector<HTMLElement>("[data-progress]");
   if (!bar) return;
   // Scroll-driven animation handles progress off-main-thread where supported.
   if (typeof CSS !== "undefined" && CSS.supports?.("animation-timeline: scroll(root)")) return;
 
-  let frame = 0;
-  let max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const update = () => {
-    frame = 0;
-    const value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    bar.style.transform = `scaleX(${value.toFixed(4)})`;
-  };
-  const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(update);
-  };
-  const measure = () => {
-    max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    schedule();
+  const mobile = window.matchMedia("(max-width: 700px)");
+  let local: AbortController | undefined;
+
+  const sync = () => {
+    if (mobile.matches || signal.aborted) {
+      local?.abort();
+      local = undefined;
+      return;
+    }
+    if (local) return;
+    local = new AbortController();
+    const s = local.signal;
+    let frame = 0;
+    let max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const update = () => {
+      frame = 0;
+      const value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      bar.style.transform = `scaleX(${value.toFixed(4)})`;
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const measure = () => {
+      max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      schedule();
+    };
+
+    window.addEventListener("scroll", schedule, { passive: true, signal: s });
+    window.addEventListener("resize", measure, { passive: true, signal: s });
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(measure);
+      ro.observe(document.body);
+      s.addEventListener("abort", () => ro.disconnect(), { once: true });
+    }
+    s.addEventListener("abort", () => {
+      if (frame) cancelAnimationFrame(frame);
+    }, { once: true });
+    update();
   };
 
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", measure, { passive: true });
-  if (typeof ResizeObserver !== "undefined") {
-    new ResizeObserver(measure).observe(document.body);
-  }
-  update();
+  sync();
+  mobile.addEventListener("change", sync, { signal });
+  signal.addEventListener("abort", () => {
+    local?.abort();
+    local = undefined;
+  }, { once: true });
 }
 
 /** Resolves when the browser can paint the image, not only when it arrived. */
@@ -389,7 +414,7 @@ function watchPreference(): void {
 export function initShellMotion(signal: AbortSignal, usingSwup: () => boolean): void {
   try {
     watchPreference();
-    coverage();
+    coverage(signal);
     const arriving = document.querySelector(".pc-cover")?.getAttribute("data-state") === "covered";
     const store = readStore();
     const opening = cover(usingSwup);

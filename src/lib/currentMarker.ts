@@ -6,14 +6,21 @@ export function keepCurrentVisible(signal: AbortSignal): void {
   if (!outside || !about) return;
 
   const mobile = window.matchMedia("(max-width: 700px)");
+  let observer: ResizeObserver | undefined;
 
   const update = () => {
     if (mobile.matches) {
       // The phone SPINE rail/index owns the current marker and names Outside
       // honestly; the hidden desktop bar does not pretend Outside is About.
+      observer?.disconnect();
+      observer = undefined;
       about.removeAttribute("aria-current");
       outside.removeAttribute("aria-current");
       return;
+    }
+    if (!observer) {
+      observer = new ResizeObserver(update);
+      observer.observe(outside);
     }
     if (outside.getClientRects().length) {
       about.removeAttribute("aria-current");
@@ -26,7 +33,8 @@ export function keepCurrentVisible(signal: AbortSignal): void {
 
   update();
   mobile.addEventListener("change", update, { signal });
-  const observer = new ResizeObserver(update);
-  observer.observe(outside);
-  signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+  signal.addEventListener("abort", () => {
+    observer?.disconnect();
+    observer = undefined;
+  }, { once: true });
 }

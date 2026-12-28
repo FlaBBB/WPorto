@@ -7,9 +7,10 @@
  * Both placement and the minimized state persist in localStorage.
  */
 import { songs } from "../data/outside";
+import { songThumb } from "../data/outsideMedia";
 
 const first = songs[0];
-const cover = first?.cover;
+const cover = first?.cover ? songThumb(first.cover) : undefined;
 const title = first?.title ?? "Outside player";
 const artist = first?.artist ?? "Outside";
 ---

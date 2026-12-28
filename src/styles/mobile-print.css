@@ -166,17 +166,31 @@
   }
 
   @supports (animation-timeline: view()) {
-    /* As the sheet passes the reader, the crop moves inside its fixed frame. */
-    .x2 :is(.m-home-plate, .m-identity) {
+    /* As the sheet passes the reader, move the image on the compositor using
+       independent `translate` instead of repainting `object-position`. */
+    html[data-entrance] .x2 :is(.m-home-plate, .m-identity) {
       view-timeline: --plate block;
+      container-type: size;
     }
     html[data-entrance] .x2 :is(.m-identity, .m-home-plate) > img {
+      --crop-from: 0.14;
+      position: absolute;
+      inset: 0 0 auto 0;
+      width: 100%;
+      height: auto;
+      min-height: 100%;
+      object-position: 86% 0%;
       animation: m-impression 790ms var(--m-ease) var(--m-beat) backwards, m-crop linear both;
       animation-timeline: auto, --plate;
       animation-range: normal, exit 0% exit 100%;
     }
+    html[data-entrance] .x2 .m-identity > img {
+      --crop-from: 0.47;
+      object-position: center 0%;
+    }
     @keyframes m-crop {
-      to { object-position: 64% 75%; }
+      from { translate: 0 calc((100cqh - 100%) * var(--crop-from)); }
+      to { translate: 0 calc((100cqh - 100%) * 0.75); }
     }
   }
 

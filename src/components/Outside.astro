@@ -7,6 +7,7 @@
  * The floating player is mounted by the shell and shared with this page.
  */
 import { songs, books, games } from "../data/outside";
+import { songThumb } from "../data/outsideMedia";
 import { TRACK_PAGE_SIZE } from "../lib/outside";
 
 const first = songs[0];
@@ -80,7 +81,7 @@ const retiredGames = games.filter((g) => g.status === "retired");
               aria-label={`Play ${song.title} by ${song.artist}`}
             >
               <span class="num" aria-hidden="true">{String(i + 1).padStart(digits, "0")}</span>
-              <span class="thumb"><img src={song.cover} alt="" width="72" height="72" loading="lazy" decoding="async" /></span>
+              <span class="thumb"><img src={songThumb(song.cover)} alt="" width="72" height="72" loading="lazy" decoding="async" /></span>
               <span class="track">
                 <strong class="name">{song.title}</strong>
                 <span>{song.artist}</span>

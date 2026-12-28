@@ -30,6 +30,7 @@ const closeOnAbort = (dialog: HTMLDialogElement, signal: AbortSignal) => {
 
 /** Writing search: one client-side index over the pieces and their chapters. */
 function mountWritingSearch(signal: AbortSignal) {
+  const mobile = window.matchMedia("(max-width: 700px)");
   for (const root of document.querySelectorAll<HTMLElement>("[data-writing-search]")) {
     const dialog = root.querySelector<HTMLDialogElement>("dialog");
     const input = root.querySelector<HTMLInputElement>("[data-search-input]");
@@ -39,174 +40,195 @@ function mountWritingSearch(signal: AbortSignal) {
     if (!dialog || !input || !results || !status || !dataNode) continue;
     if (!claim(root, signal)) continue;
 
-    let index: SearchEntry[] = [];
-    try {
-      index = JSON.parse(dataNode.textContent || "[]");
-    } catch {
-      index = [];
-    }
-
-    let active = -1;
-    let visible: SearchEntry[] = [];
-
-    const clear = () => {
-      results.replaceChildren();
-      active = -1;
-    };
-
-    const mark = () => {
-      const links = [...results.querySelectorAll<HTMLAnchorElement>("a")];
-      links.forEach((link, i) => {
-        link.classList.toggle("is-active", i === active);
-        if (i === active) link.setAttribute("aria-current", "true");
-        else link.removeAttribute("aria-current");
-      });
-      if (active >= 0) links[active]?.scrollIntoView({ block: "nearest" });
-    };
-
-    const render = (query: string) => {
-      clear();
-      const needle = query.trim().toLowerCase();
-      visible = index.filter((item) => {
-        if (!needle) return true;
-        return `${item.title} ${item.meta} ${item.kind}`.toLowerCase().includes(needle);
-      }).slice(0, 24);
-
-      if (!visible.length) {
-        status.textContent = `No results for “${query.trim()}”.`;
-        return;
+    let local: AbortController | undefined;
+    const wire = (s: AbortSignal) => {
+      let index: SearchEntry[] = [];
+      try {
+        index = JSON.parse(dataNode.textContent || "[]");
+      } catch {
+        index = [];
       }
 
-      status.textContent = needle
-        ? `${visible.length} match${visible.length === 1 ? "" : "es"}.`
-        : "Start typing, or use ↑ ↓ and Enter.";
+      let active = -1;
+      let visible: SearchEntry[] = [];
 
-      const fragment = document.createDocumentFragment();
-      visible.forEach((item, i) => {
-        const li = document.createElement("li");
-        const link = document.createElement("a");
-        link.href = item.href;
-        link.innerHTML = "";
-        const title = document.createElement("span");
-        title.className = "search-result-title";
-        title.textContent = item.title;
-        const meta = document.createElement("span");
-        meta.className = "search-result-meta";
-        meta.textContent = `${item.kind} · ${item.meta}`;
-        link.append(title, meta);
-        link.addEventListener("click", () => dialog.close(), { signal });
-        li.append(link);
-        fragment.append(li);
-        if (i === 0) active = 0;
-      });
-      results.append(fragment);
-      mark();
-    };
-
-    let closing = 0;
-    let onCloseEnd: ((event: TransitionEvent) => void) | null = null;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    const cancelClose = () => {
-      if (closing) {
-        window.clearTimeout(closing);
-        closing = 0;
-      }
-      if (onCloseEnd) {
-        dialog.removeEventListener("transitionend", onCloseEnd);
-        onCloseEnd = null;
-      }
-    };
-
-    /**
-     * Close with the reverse wipe. The dialog stays open until clip-path
-     * finishes so the backdrop fades with it; transitionend ends the wait as
-     * soon as the frame completes (with a fallback timer if skipped).
-     */
-    const close = () => {
-      if (!dialog.open || closing) return;
-      if (reduced.matches) {
-        dialog.close();
-        return;
-      }
-      const finish = () => {
-        cancelClose();
-        if (dialog.open) dialog.close();
+      const clear = () => {
+        results.replaceChildren();
+        active = -1;
       };
-      onCloseEnd = (event: TransitionEvent) => {
-        if (event.target === dialog && event.propertyName === "clip-path") finish();
-      };
-      dialog.addEventListener("transitionend", onCloseEnd);
-      dialog.classList.add("is-closing");
-      closing = window.setTimeout(finish, 220);
-    };
 
-    const open = () => {
-      if (closing || onCloseEnd) {
-        cancelClose();
+      const mark = () => {
+        const links = [...results.querySelectorAll<HTMLAnchorElement>("a")];
+        links.forEach((link, i) => {
+          link.classList.toggle("is-active", i === active);
+          if (i === active) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
+        });
+        if (active >= 0) links[active]?.scrollIntoView({ block: "nearest" });
+      };
+
+      const render = (query: string) => {
+        clear();
+        const needle = query.trim().toLowerCase();
+        visible = index.filter((item) => {
+          if (!needle) return true;
+          return `${item.title} ${item.meta} ${item.kind}`.toLowerCase().includes(needle);
+        }).slice(0, 24);
+
+        if (!visible.length) {
+          status.textContent = `No results for “${query.trim()}”.`;
+          return;
+        }
+
+        status.textContent = needle
+          ? `${visible.length} match${visible.length === 1 ? "" : "es"}.`
+          : "Start typing, or use ↑ ↓ and Enter.";
+
+        const fragment = document.createDocumentFragment();
+        visible.forEach((item, i) => {
+          const li = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = item.href;
+          link.innerHTML = "";
+          const title = document.createElement("span");
+          title.className = "search-result-title";
+          title.textContent = item.title;
+          const meta = document.createElement("span");
+          meta.className = "search-result-meta";
+          meta.textContent = `${item.kind} · ${item.meta}`;
+          link.append(title, meta);
+          link.addEventListener("click", () => dialog.close(), { signal: s });
+          li.append(link);
+          fragment.append(li);
+          if (i === 0) active = 0;
+        });
+        results.append(fragment);
+        mark();
+      };
+
+      let closing = 0;
+      let onCloseEnd: ((event: TransitionEvent) => void) | null = null;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      const cancelClose = () => {
+        if (closing) {
+          window.clearTimeout(closing);
+          closing = 0;
+        }
+        if (onCloseEnd) {
+          dialog.removeEventListener("transitionend", onCloseEnd);
+          onCloseEnd = null;
+        }
+      };
+
+      /**
+       * Close with the reverse wipe. The dialog stays open until clip-path
+       * finishes so the backdrop fades with it; transitionend ends the wait as
+       * soon as the frame completes (with a fallback timer if skipped).
+       */
+      const close = () => {
+        if (!dialog.open || closing) return;
+        if (reduced.matches) {
+          dialog.close();
+          return;
+        }
+        const finish = () => {
+          cancelClose();
+          if (dialog.open) dialog.close();
+        };
+        onCloseEnd = (event: TransitionEvent) => {
+          if (event.target === dialog && event.propertyName === "clip-path") finish();
+        };
+        dialog.addEventListener("transitionend", onCloseEnd);
+        dialog.classList.add("is-closing");
+        closing = window.setTimeout(finish, 220);
+      };
+
+      const open = () => {
+        if (closing || onCloseEnd) {
+          cancelClose();
+          dialog.classList.remove("is-closing");
+        }
+        if (!dialog.open) dialog.showModal();
+        input.value = "";
+        render("");
+        input.focus();
+      };
+
+      root.querySelector("[data-search-open]")?.addEventListener("click", open, { signal: s });
+      root.querySelector("[data-search-close]")?.addEventListener("click", close, { signal: s });
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) close();
+      }, { signal: s });
+      dialog.addEventListener("close", () => {
         dialog.classList.remove("is-closing");
-      }
-      if (!dialog.open) dialog.showModal();
-      input.value = "";
-      render("");
-      input.focus();
-    };
-
-    root.querySelector("[data-search-open]")?.addEventListener("click", open, { signal });
-    root.querySelector("[data-search-close]")?.addEventListener("click", close, { signal });
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) close();
-    }, { signal });
-    dialog.addEventListener("close", () => {
-      dialog.classList.remove("is-closing");
-      // A close that was interrupted by a reopen can leave focus on a hidden
-      // input; put it back on the trigger so the keyboard path continues.
-      if (dialog.contains(document.activeElement)) {
-        root.querySelector<HTMLButtonElement>("[data-search-open]")?.focus();
-      }
-    }, { signal });
-    dialog.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      close();
-    }, { signal });
-    signal.addEventListener("abort", () => {
-      cancelClose();
-    }, { once: true });
-
-    input.addEventListener("input", () => render(input.value), { signal });
-    dialog.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
+        // A close that was interrupted by a reopen can leave focus on a hidden
+        // input; put it back on the trigger so the keyboard path continues.
+        if (dialog.contains(document.activeElement)) {
+          root.querySelector<HTMLButtonElement>("[data-search-open]")?.focus();
+        }
+      }, { signal: s });
+      dialog.addEventListener("cancel", (event) => {
         event.preventDefault();
         close();
-      }
-    }, { signal });
+      }, { signal: s });
+      s.addEventListener("abort", () => {
+        cancelClose();
+      }, { once: true });
 
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        if (!visible.length) return;
-        active = event.key === "ArrowDown"
-          ? (active + 1) % visible.length
-          : (active - 1 + visible.length) % visible.length;
-        mark();
+      input.addEventListener("input", () => render(input.value), { signal: s });
+      dialog.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          close();
+        }
+      }, { signal: s });
+
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          if (!visible.length) return;
+          active = event.key === "ArrowDown"
+            ? (active + 1) % visible.length
+            : (active - 1 + visible.length) % visible.length;
+          mark();
+          return;
+        }
+        if (event.key === "Enter" && active >= 0) {
+          event.preventDefault();
+          // A real link click stays internal navigation, so Swup and the link's
+          // own close handler both run; assigning location would bypass them.
+          results.querySelectorAll<HTMLAnchorElement>("a")[active]?.click();
+        }
+      }, { signal: s });
+
+      document.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          open();
+        }
+      }, { signal: s });
+
+      closeOnAbort(dialog, s);
+    };
+
+    const sync = () => {
+      if (mobile.matches || signal.aborted) {
+        local?.abort();
+        local = undefined;
         return;
       }
-      if (event.key === "Enter" && active >= 0) {
-        event.preventDefault();
-        // A real link click stays internal navigation, so Swup and the link's
-        // own close handler both run; assigning location would bypass them.
-        results.querySelectorAll<HTMLAnchorElement>("a")[active]?.click();
+      if (!local) {
+        local = new AbortController();
+        wire(local.signal);
       }
-    }, { signal });
-
-    document.addEventListener("keydown", (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        open();
-      }
-    }, { signal });
-
-    closeOnAbort(dialog, signal);
+    };
+    sync();
+    mobile.addEventListener("change", sync, { signal });
+    signal.addEventListener("abort", () => {
+      local?.abort();
+      local = undefined;
+    }, { once: true });
   }
 }
 
@@ -370,33 +392,132 @@ function initSidenoteRail(article: HTMLElement, signal: AbortSignal) {
   };
 
   const schedule = (remeasure = false) => {
+    if (!desktopMQ.matches) return;
     if (remeasure) dirty = true;
     if (!frame) frame = requestAnimationFrame(update);
   };
   const invalidate = () => schedule(true);
 
-  window.addEventListener("scroll", () => schedule(false), { passive: true, signal });
-  window.addEventListener("resize", invalidate, { passive: true, signal });
-  desktopMQ.addEventListener("change", invalidate, { signal });
-  if (typeof ResizeObserver !== "undefined") {
-    const ro = new ResizeObserver(invalidate);
-    ro.observe(prose);
-    signal.addEventListener("abort", () => ro.disconnect(), { once: true });
-  }
-  if (document.fonts?.ready) {
-    void document.fonts.ready.then(() => {
-      if (!signal.aborted) invalidate();
-    });
-  }
+  let railAbort: AbortController | undefined;
+  const syncRail = () => {
+    if (!desktopMQ.matches || signal.aborted) {
+      railAbort?.abort();
+      railAbort = undefined;
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      prose.removeAttribute("data-sn-rail");
+      for (const note of notes) {
+        if (lastY.has(note)) {
+          note.style.removeProperty("--sn-y");
+          lastY.delete(note);
+        }
+      }
+      return;
+    }
+    if (railAbort) return;
+    railAbort = new AbortController();
+    const s = railAbort.signal;
+    dirty = true;
+    window.addEventListener("scroll", () => schedule(false), { passive: true, signal: s });
+    window.addEventListener("resize", invalidate, { passive: true, signal: s });
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(invalidate);
+      ro.observe(prose);
+      s.addEventListener("abort", () => ro.disconnect(), { once: true });
+    }
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!s.aborted) invalidate();
+      });
+    }
+    update();
+  };
+
+  desktopMQ.addEventListener("change", syncRail, { signal });
   signal.addEventListener("abort", () => {
+    railAbort?.abort();
+    railAbort = undefined;
     if (frame) cancelAnimationFrame(frame);
   }, { once: true });
 
-  update();
+  syncRail();
   return {
     schedule: invalidate,
     isRailActive: () => desktopMQ.matches && prose.dataset.snRail === "true",
   };
+}
+
+/**
+ * Defers layout and paint of offscreen code bodies using their exact measured
+ * heights so document height, anchors, and scrollbar stay unchanged.
+ */
+function initCodeblockContainment(article: HTMLElement, signal: AbortSignal) {
+  const bodies = [...article.querySelectorAll<HTMLElement>(".codeblock .cb-body")];
+  const supported =
+    bodies.length > 0 &&
+    typeof CSS !== "undefined" &&
+    Boolean(CSS.supports?.("content-visibility", "auto"));
+  if (!supported) return { measureBody: (_body: HTMLElement | null) => {} };
+
+  const clearBody = (body: HTMLElement) => {
+    body.removeAttribute("data-cb-cv");
+    body.style.removeProperty("--cb-h");
+  };
+
+  const measureBody = (body: HTMLElement | null) => {
+    if (!body) return;
+    clearBody(body);
+    const height = body.getBoundingClientRect().height;
+    if (height > 0) {
+      body.style.setProperty("--cb-h", `${height}px`);
+      body.setAttribute("data-cb-cv", "");
+    }
+  };
+
+  let lastWidth = article.clientWidth;
+  let resizeTimer = 0;
+
+  const measureAll = () => {
+    if (signal.aborted) return;
+    for (const body of bodies) clearBody(body);
+    const heights = bodies.map((body) => body.getBoundingClientRect().height);
+    for (let i = 0; i < bodies.length; i++) {
+      const height = heights[i]!;
+      if (height > 0) {
+        bodies[i]!.style.setProperty("--cb-h", `${height}px`);
+        bodies[i]!.setAttribute("data-cb-cv", "");
+      }
+    }
+    lastWidth = article.clientWidth;
+  };
+
+  const onResize = () => {
+    const nextWidth = article.clientWidth;
+    if (Math.abs(nextWidth - lastWidth) <= 0.5) return;
+    lastWidth = nextWidth;
+    for (const body of bodies) clearBody(body);
+    if (resizeTimer) window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      resizeTimer = 0;
+      measureAll();
+    }, 120);
+  };
+
+  const start = () => {
+    if (!signal.aborted) measureAll();
+  };
+  if (document.fonts?.ready) void document.fonts.ready.then(start);
+  else start();
+
+  window.addEventListener("resize", onResize, { passive: true, signal });
+  signal.addEventListener("abort", () => {
+    if (resizeTimer) window.clearTimeout(resizeTimer);
+    for (const body of bodies) clearBody(body);
+  }, { once: true });
+
+  return { measureBody };
 }
 
 /** A writing piece: chapter rail, copy controls, tabs, pins, and figure zoom. */
@@ -405,6 +526,7 @@ function mountWritingArticle(signal: AbortSignal) {
   if (!article || !claim(article, signal)) return;
 
   const sidenoteRail = initSidenoteRail(article, signal);
+  const codeContainment = initCodeblockContainment(article, signal);
 
   const links = [...article.querySelectorAll<HTMLAnchorElement>("[data-chapter-link]")];
   const linksById = new Map(links.map((link) => [link.dataset.chapterLink, link]));
@@ -413,6 +535,8 @@ function mountWritingArticle(signal: AbortSignal) {
     .filter((item): item is { id: string; heading: HTMLElement } => Boolean(item.heading));
 
   if (headings.length) {
+    const railMQ = window.matchMedia("(min-width: 1001px)");
+    let railAbort: AbortController | undefined;
     let frame = 0;
     let dirty = true;
     let lastActive: string | null = null;
@@ -457,22 +581,43 @@ function mountWritingArticle(signal: AbortSignal) {
       schedule();
     };
 
-    window.addEventListener("scroll", schedule, { passive: true, signal });
-    window.addEventListener("resize", invalidate, { passive: true, signal });
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(invalidate);
-      ro.observe(article);
-      signal.addEventListener("abort", () => ro.disconnect(), { once: true });
-    }
-    if (document.fonts?.ready) {
-      void document.fonts.ready.then(() => {
-        if (!signal.aborted) invalidate();
-      });
-    }
+    const syncChapterRail = () => {
+      if (!railMQ.matches || signal.aborted) {
+        railAbort?.abort();
+        railAbort = undefined;
+        lastActive = null;
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+        return;
+      }
+      if (railAbort) return;
+      railAbort = new AbortController();
+      const s = railAbort.signal;
+      dirty = true;
+      window.addEventListener("scroll", schedule, { passive: true, signal: s });
+      window.addEventListener("resize", invalidate, { passive: true, signal: s });
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(invalidate);
+        ro.observe(article);
+        s.addEventListener("abort", () => ro.disconnect(), { once: true });
+      }
+      if (document.fonts?.ready) {
+        void document.fonts.ready.then(() => {
+          if (!s.aborted) invalidate();
+        });
+      }
+      update();
+    };
+
+    syncChapterRail();
+    railMQ.addEventListener("change", syncChapterRail, { signal });
     signal.addEventListener("abort", () => {
+      railAbort?.abort();
+      railAbort = undefined;
       if (frame) cancelAnimationFrame(frame);
     }, { once: true });
-    update();
   }
 
   const copyText = async (text: string, button: HTMLElement, flash: HTMLElement | null = null) => {
@@ -568,7 +713,14 @@ function mountWritingArticle(signal: AbortSignal) {
         button.setAttribute("aria-selected", selected ? "true" : "false");
         button.tabIndex = selected ? 0 : -1;
         const panel = document.getElementById(button.getAttribute("aria-controls") || "");
-        if (panel) panel.hidden = !selected;
+        if (panel) {
+          panel.hidden = !selected;
+          if (selected) {
+            for (const body of panel.querySelectorAll<HTMLElement>(".codeblock .cb-body")) {
+              codeContainment.measureBody(body);
+            }
+          }
+        }
       }
       sidenoteRail.schedule();
       return;
@@ -580,6 +732,13 @@ function mountWritingArticle(signal: AbortSignal) {
       if (!block) return;
       const minimized = block.dataset.minimized !== "true";
       block.dataset.minimized = minimized ? "true" : "false";
+      const body = block.querySelector<HTMLElement>(".cb-body");
+      if (minimized) {
+        body?.removeAttribute("data-cb-cv");
+        body?.style.removeProperty("--cb-h");
+      } else {
+        codeContainment.measureBody(body);
+      }
       const lines = codeToggle.dataset.lines || "";
       codeToggle.setAttribute("aria-expanded", minimized ? "false" : "true");
       codeToggle.textContent = minimized ? `Expand (${lines}L)` : "Minimize";
@@ -693,6 +852,7 @@ function mountWritingArticle(signal: AbortSignal) {
  * inline meta without JS; only the shared summary depends on it.
  */
 function mountAboutTimeline(signal: AbortSignal) {
+  const mobile = window.matchMedia("(max-width: 700px)");
   for (const root of document.querySelectorAll<HTMLElement>("[data-timeline]")) {
     if (!claim(root, signal)) continue;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-tl-row]")];
@@ -701,77 +861,101 @@ function mountAboutTimeline(signal: AbortSignal) {
     const meta = detail?.querySelector("span");
     if (!buttons.length || !detail || !title || !meta) continue;
 
-    let selected: HTMLButtonElement | null = null;
-    let previewed: HTMLButtonElement | null = null;
-    let hoverTimer = 0;
+    let local: AbortController | undefined;
+    const wire = (s: AbortSignal) => {
+      let selected: HTMLButtonElement | null = null;
+      let previewed: HTMLButtonElement | null = null;
+      let hoverTimer = 0;
 
-    const showDetail = (target: HTMLButtonElement | null) => {
-      if (!target) {
-        detail.hidden = true;
-        return;
-      }
-      const slot = target.nextElementSibling;
-      if (!slot?.matches("[data-tl-slot]")) return;
-      const { role, org, mode, note } = target.dataset;
-      title.textContent = `${role} · ${org}`;
-      meta.textContent = [mode, note].filter(Boolean).join(" · ");
-      slot.append(detail);
-      detail.hidden = false;
-    };
-
-    const setPreview = (target: HTMLButtonElement | null) => {
-      if (previewed === target) return;
-      previewed?.removeAttribute("data-preview");
-      previewed = target;
-      if (previewed) previewed.setAttribute("data-preview", "true");
-      root.toggleAttribute("data-previewing", Boolean(previewed));
-      showDetail(previewed ?? selected);
-    };
-
-    const select = (target: HTMLButtonElement) => {
-      window.clearTimeout(hoverTimer);
-      hoverTimer = 0;
-      if (target === selected) {
-        selected.setAttribute("aria-pressed", "false");
-        selected = null;
-        if (previewed === target) {
-          previewed.removeAttribute("data-preview");
-          previewed = null;
+      const showDetail = (target: HTMLButtonElement | null) => {
+        if (!target) {
+          detail.hidden = true;
+          return;
         }
-        root.toggleAttribute("data-previewing", Boolean(previewed));
-        showDetail(previewed);
-        return;
-      }
-      selected?.setAttribute("aria-pressed", "false");
-      target.setAttribute("aria-pressed", "true");
-      selected = target;
-      previewed?.removeAttribute("data-preview");
-      previewed = null;
-      root.removeAttribute("data-previewing");
-      showDetail(selected);
-    };
+        const slot = target.nextElementSibling;
+        if (!slot?.matches("[data-tl-slot]")) return;
+        const { role, org, mode, note } = target.dataset;
+        title.textContent = `${role} · ${org}`;
+        meta.textContent = [mode, note].filter(Boolean).join(" · ");
+        slot.append(detail);
+        detail.hidden = false;
+      };
 
-    for (const btn of buttons) {
-      btn.disabled = false;
-      btn.addEventListener("click", () => select(btn), { signal });
-      btn.addEventListener("pointerenter", (event) => {
+      const setPreview = (target: HTMLButtonElement | null) => {
+        if (previewed === target) return;
+        previewed?.removeAttribute("data-preview");
+        previewed = target;
+        if (previewed) previewed.setAttribute("data-preview", "true");
+        root.toggleAttribute("data-previewing", Boolean(previewed));
+        showDetail(previewed ?? selected);
+      };
+
+      const select = (target: HTMLButtonElement) => {
+        window.clearTimeout(hoverTimer);
+        hoverTimer = 0;
+        if (target === selected) {
+          selected.setAttribute("aria-pressed", "false");
+          selected = null;
+          if (previewed === target) {
+            previewed.removeAttribute("data-preview");
+            previewed = null;
+          }
+          root.toggleAttribute("data-previewing", Boolean(previewed));
+          showDetail(previewed);
+          return;
+        }
+        selected?.setAttribute("aria-pressed", "false");
+        target.setAttribute("aria-pressed", "true");
+        selected = target;
+        previewed?.removeAttribute("data-preview");
+        previewed = null;
+        root.removeAttribute("data-previewing");
+        showDetail(selected);
+      };
+
+      for (const btn of buttons) {
+        btn.disabled = false;
+        btn.addEventListener("click", () => select(btn), { signal: s });
+        btn.addEventListener("pointerenter", (event) => {
+          if (event.pointerType === "touch") return;
+          window.clearTimeout(hoverTimer);
+          hoverTimer = window.setTimeout(() => setPreview(btn), 40);
+        }, { signal: s });
+      }
+      root.addEventListener("pointerleave", (event) => {
         if (event.pointerType === "touch") return;
         window.clearTimeout(hoverTimer);
-        hoverTimer = window.setTimeout(() => setPreview(btn), 40);
-      }, { signal });
-    }
-    root.addEventListener("pointerleave", (event) => {
-      if (event.pointerType === "touch") return;
-      window.clearTimeout(hoverTimer);
-      hoverTimer = 0;
-      setPreview(null);
-    }, { signal });
+        hoverTimer = 0;
+        setPreview(null);
+      }, { signal: s });
+      s.addEventListener("abort", () => {
+        window.clearTimeout(hoverTimer);
+        selected?.setAttribute("aria-pressed", "false");
+        previewed?.removeAttribute("data-preview");
+        root.removeAttribute("data-previewing");
+      }, { once: true });
+      // Start neutral: rows expand on hover preview or explicit activation.
+      detail.hidden = true;
+      root.setAttribute("data-enhanced", "true");
+    };
+
+    const sync = () => {
+      if (mobile.matches || signal.aborted) {
+        local?.abort();
+        local = undefined;
+        return;
+      }
+      if (!local) {
+        local = new AbortController();
+        wire(local.signal);
+      }
+    };
+    sync();
+    mobile.addEventListener("change", sync, { signal });
     signal.addEventListener("abort", () => {
-      window.clearTimeout(hoverTimer);
+      local?.abort();
+      local = undefined;
     }, { once: true });
-    // Start neutral: rows expand on hover preview or explicit activation.
-    detail.hidden = true;
-    root.setAttribute("data-enhanced", "true");
   }
 }
 
@@ -780,31 +964,53 @@ function mountAboutTimeline(signal: AbortSignal) {
  * Without JS both states stay rendered and readable.
  */
 function mountVisualToggles(signal: AbortSignal) {
+  const mobile = window.matchMedia("(max-width: 700px)");
   for (const root of document.querySelectorAll<HTMLElement>("[data-visual-toggle]")) {
     if (!claim(root, signal)) continue;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-toggle-btn]")];
     const panels = [...root.querySelectorAll<HTMLElement>("[data-toggle-panel]")];
     if (!buttons.length || !panels.length) continue;
 
-    root.setAttribute("data-enhanced", "true");
-    const activate = (key: string) => {
-      root.dataset.state = key;
+    let local: AbortController | undefined;
+    const wire = (s: AbortSignal) => {
+      root.setAttribute("data-enhanced", "true");
+      const activate = (key: string) => {
+        root.dataset.state = key;
+        for (const btn of buttons) {
+          const active = btn.dataset.toggleBtn === key;
+          btn.setAttribute("aria-pressed", String(active));
+          btn.classList.toggle("is-active", active);
+        }
+        for (const panel of panels) {
+          panel.hidden = panel.dataset.togglePanel !== key;
+        }
+      };
+
       for (const btn of buttons) {
-        const active = btn.dataset.toggleBtn === key;
-        btn.setAttribute("aria-pressed", String(active));
-        btn.classList.toggle("is-active", active);
+        btn.addEventListener("click", () => {
+          if (btn.dataset.toggleBtn) activate(btn.dataset.toggleBtn);
+        }, { signal: s });
       }
-      for (const panel of panels) {
-        panel.hidden = panel.dataset.togglePanel !== key;
-      }
+      activate(root.dataset.defaultState || buttons[0].dataset.toggleBtn || "");
     };
 
-    for (const btn of buttons) {
-      btn.addEventListener("click", () => {
-        if (btn.dataset.toggleBtn) activate(btn.dataset.toggleBtn);
-      }, { signal });
-    }
-    activate(root.dataset.defaultState || buttons[0].dataset.toggleBtn || "");
+    const sync = () => {
+      if (mobile.matches || signal.aborted) {
+        local?.abort();
+        local = undefined;
+        return;
+      }
+      if (!local) {
+        local = new AbortController();
+        wire(local.signal);
+      }
+    };
+    sync();
+    mobile.addEventListener("change", sync, { signal });
+    signal.addEventListener("abort", () => {
+      local?.abort();
+      local = undefined;
+    }, { once: true });
   }
 }
 

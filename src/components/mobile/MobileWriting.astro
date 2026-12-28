@@ -2,6 +2,7 @@
 /** The mobile index uses the result images and placements in the posts.
  * All chapter links still work without JavaScript. */
 import { getCollection } from "astro:content";
+import { writingSrcSet } from "../../data/writingMedia.mjs";
 import MobileIcon from "./MobileIcon.astro";
 import MobileMast from "./MobileMast.astro";
 
@@ -63,7 +64,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
       <section class="m-entry" data-m-entry data-post-search={post.postSearch}>
         <a class="m-story" aria-label={`Read writeup: ${post.title}. ${post.result}`} href={`/writing/${post.id}/`}>
           <div class="m-result-photo" aria-hidden="true">
-            <img class="m-entry-cover" src={post.cover} alt={post.coverAlt} draggable="false" decoding="async" />
+            <img class="m-entry-cover" src={post.cover} srcset={writingSrcSet(post.cover)} sizes="(max-width: 700px) 690px, 1080px" alt={post.coverAlt} draggable="false" decoding="async" />
             {post.rank && (
               <span class="m-place">{post.rank[1]}<sup>{post.rank[2]}</sup></span>
             )}

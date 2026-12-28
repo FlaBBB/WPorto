@@ -12,6 +12,7 @@
 import type { Doc } from "../../layouts/Shell.astro";
 import { person } from "../../data/copy";
 import { songs } from "../../data/outside";
+import { songThumb } from "../../data/outsideMedia";
 import MobileIcon from "./MobileIcon.astro";
 import MobileSig from "./MobileSig.astro";
 
@@ -90,7 +91,7 @@ const firstSong = songs[0];
           <img
             class="m-audio-cover"
             data-m-audio-cover
-            src={firstSong?.cover}
+            src={firstSong?.cover ? songThumb(firstSong.cover) : undefined}
             alt=""
             width="44"
             height="44"

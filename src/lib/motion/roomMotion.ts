@@ -448,9 +448,6 @@ export function startRooms(delay: number, animateVisible: boolean, signal: Abort
   const root = document.documentElement;
   root.classList.add("night-motion");
   root.setAttribute("data-started", "");
-  const targets = document.querySelectorAll<HTMLElement>(
-    "#contact, [data-section], .selected > div > section, .archive > section, [data-outside] > section",
-  );
   const enabled = typeof Element.prototype.animate === "function";
   const active: Animation[] = [];
   signal.addEventListener("abort", () => {
@@ -458,7 +455,13 @@ export function startRooms(delay: number, animateVisible: boolean, signal: Abort
     active.length = 0;
   }, { once: true });
 
+  const hasMobilePage = Boolean(document.querySelector("#main > .m-page"));
+  const mobileMQ = window.matchMedia("(max-width: 700px)");
+  const isHiddenDesktop = (el: Element) =>
+    hasMobilePage && mobileMQ.matches && Boolean(el.closest("#main > :not(.m-page)"));
+
   const enter = (el: HTMLElement, beat: number) => {
+    if (el.hasAttribute("data-inview")) return;
     el.setAttribute("data-inview", "");
     if (!enabled || !motionAllowed() || el.getBoundingClientRect().bottom < 0) return;
     if (el.matches(".selected > div > section, .archive > section")) {
@@ -478,28 +481,48 @@ export function startRooms(delay: number, animateVisible: boolean, signal: Abort
       section(el, beat, active);
     }
   };
-  const observer =
-    "IntersectionObserver" in window
-      ? new IntersectionObserver(
-          (entries, current) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              current.unobserve(entry.target);
-              enter(entry.target as HTMLElement, 0);
-            }
-          },
-          { threshold: 0 },
-        )
-      : null;
-  signal.addEventListener("abort", () => observer?.disconnect(), { once: true });
-  const visible = Array.from(targets, (el) => ({ el, top: el.getBoundingClientRect().top }));
-  for (const { el, top } of visible) {
-    if (top < innerHeight) {
-      if (animateVisible) enter(el, delay);
-    } else {
-      observer?.observe(el);
+
+  // Always wire the visible shared contact footer (and articles without .m-page).
+  const allTargets = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      "#contact, [data-section], .selected > div > section, .archive > section, [data-outside] > section",
+    ),
+  );
+  const observeTargets = (list: HTMLElement[], local: AbortSignal, allowAnimate: boolean) => {
+    if (!list.length) return;
+    const observer =
+      "IntersectionObserver" in window
+        ? new IntersectionObserver(
+            (entries, current) => {
+              for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                current.unobserve(entry.target);
+                enter(entry.target as HTMLElement, 0);
+              }
+            },
+            { threshold: 0 },
+          )
+        : null;
+    local.addEventListener("abort", () => observer?.disconnect(), { once: true });
+    const visible = list.map((el) => ({ el, top: el.getBoundingClientRect().top }));
+    for (const { el, top } of visible) {
+      if (el.hasAttribute("data-inview")) continue;
+      if (top < innerHeight) {
+        if (allowAnimate) enter(el, delay);
+      } else {
+        observer?.observe(el);
+      }
     }
-  }
+  };
+
+  const sharedTargets = hasMobilePage
+    ? allTargets.filter((el) => !el.closest("#main > :not(.m-page)"))
+    : allTargets;
+  const desktopTargets = hasMobilePage
+    ? allTargets.filter((el) => Boolean(el.closest("#main > :not(.m-page)")))
+    : [];
+  observeTargets(sharedTargets, signal, animateVisible);
+
   if (!enabled) return;
   // Native hashes and history still own the destination. Only a deliberate
   // same-page jump gets smooth scrolling, never a fresh deep link.
@@ -524,34 +547,64 @@ export function startRooms(delay: number, animateVisible: boolean, signal: Abort
     },
     { signal },
   );
-  document.querySelectorAll<HTMLElement>(".index, .archive, .more-list").forEach((list) => followRows(list, signal));
-  // Long chapters trigger their one-shot explanatory diagram when the visual
-  // itself enters view rather than when the chapter header peeks at the bottom.
-  const demos = document.querySelectorAll<HTMLElement>("[data-demo]");
-  if (demos.length && "IntersectionObserver" in window) {
-    const demoObserver = new IntersectionObserver(
-      (entries, current) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          current.unobserve(entry.target);
-          entry.target.setAttribute("data-demo-inview", "");
-        }
-      },
-      { threshold: 0.2 },
-    );
-    signal.addEventListener("abort", () => demoObserver.disconnect(), { once: true });
-    const demoTops = Array.from(demos, (demo) => ({ demo, top: demo.getBoundingClientRect().top }));
-    for (const { demo, top } of demoTops) {
-      if (top < innerHeight * 0.92) {
-        demo.setAttribute("data-demo-inview", "");
-      } else {
-        demoObserver.observe(demo);
-      }
+
+  let desktop: AbortController | undefined;
+  let desktopMountedOnce = false;
+  const syncDesktop = () => {
+    if (signal.aborted) return;
+    if (hasMobilePage && mobileMQ.matches) {
+      desktop?.abort();
+      desktop = undefined;
+      return;
     }
-  } else {
-    for (const demo of demos) demo.setAttribute("data-demo-inview", "");
-  }
-  // The letter demo lives in the WordyChain room, using the room's own list.
-  const chain = document.querySelector<HTMLElement>("#wordychain .chain");
-  if (chain) loopInView(signal, chain, () => createRelay(chain));
+    if (desktop) return;
+    desktop = new AbortController();
+    const local = desktop.signal;
+    const allowAnimate = !desktopMountedOnce && animateVisible;
+    desktopMountedOnce = true;
+
+    if (desktopTargets.length) observeTargets(desktopTargets, local, allowAnimate);
+
+    document.querySelectorAll<HTMLElement>(".index, .archive, .more-list").forEach((list) => {
+      if (!isHiddenDesktop(list)) followRows(list, local);
+    });
+    // Long chapters trigger their one-shot explanatory diagram when the visual
+    // itself enters view rather than when the chapter header peeks at the bottom.
+    const demos = Array.from(document.querySelectorAll<HTMLElement>("[data-demo]")).filter(
+      (demo) => !demo.hasAttribute("data-demo-inview") && !isHiddenDesktop(demo),
+    );
+    if (demos.length && "IntersectionObserver" in window) {
+      const demoObserver = new IntersectionObserver(
+        (entries, current) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            current.unobserve(entry.target);
+            entry.target.setAttribute("data-demo-inview", "");
+          }
+        },
+        { threshold: 0.2 },
+      );
+      local.addEventListener("abort", () => demoObserver.disconnect(), { once: true });
+      const demoTops = demos.map((demo) => ({ demo, top: demo.getBoundingClientRect().top }));
+      for (const { demo, top } of demoTops) {
+        if (top < innerHeight * 0.92) {
+          demo.setAttribute("data-demo-inview", "");
+        } else {
+          demoObserver.observe(demo);
+        }
+      }
+    } else {
+      for (const demo of demos) demo.setAttribute("data-demo-inview", "");
+    }
+    // The letter demo lives in the WordyChain room, using the room's own list.
+    const chain = document.querySelector<HTMLElement>("#wordychain .chain");
+    if (chain && !isHiddenDesktop(chain)) loopInView(local, chain, () => createRelay(chain));
+  };
+
+  syncDesktop();
+  if (hasMobilePage) mobileMQ.addEventListener("change", syncDesktop, { signal });
+  signal.addEventListener("abort", () => {
+    desktop?.abort();
+    desktop = undefined;
+  }, { once: true });
 }
